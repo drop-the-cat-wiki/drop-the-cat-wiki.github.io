@@ -2083,7 +2083,7 @@ function shake(el) {
 return {Player};
 })();
 const module30 = (() => { // board/map.js
-// Reads boards written as a small map in the front matter of an entry. README.md explains the notation to authors.
+// Reads boards written as a small map in the front matter of an entry. CONTRIBUTING.md explains the notation to authors.
 const {PIECES} = module22;
 
 const TILES = new Map(PIECES.filter(p => p.tile).map(p => [p.tile.char, p.tile.make]));

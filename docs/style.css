@@ -1413,6 +1413,9 @@ footer {
 .wall p {
   margin: 0 0 4px;
 }
+.wall a {
+  color: inherit;
+}
 
 /* The page that lists all sprites and sounds. */
 .sprites {
