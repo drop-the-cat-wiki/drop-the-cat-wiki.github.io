@@ -19,7 +19,7 @@ From 10,000 on, your total is shortened. 10,880 coins is shown as 10.88K.
 |---|---|
 | Winning a level | 40 |
 | **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] |
-| [[smelt-festival]] | 50 to 400 a gift, and 5000 at the last step |
+| [[smelt-festival]] | 50 to 1000 a gift, and 5000 at the last step |
 | [[christmas-pass]], free row | 200 or 300 |
 | [[reward-wheel]] | 100 to 800 a chest |
 | [[leaderboard]] | 1000, 500 or 250 for the first three places |

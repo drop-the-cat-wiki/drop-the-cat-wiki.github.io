@@ -61,16 +61,14 @@ If you lose a level, the streak starts again at 1. The smelts already in the bar
 | 17 | 600 | Three Rockets |
 | 18 | 200 | Time Freeze |
 | 19 | 300 | Unlimited lives, 1 hour |
-| 20 | 3000 | A box with a Time Freeze in it |
-| 21 | | Time Freeze |
-| 22 | | |
-| 23 | | Churu |
-| 24 | | Unlimited lives, 2 hours |
-| 25 | | 5000 coins |
+| 20 | 3000 | Time Freeze, Balloon, Churu and Rocket |
+| 21 | 300 | Time Freeze |
+| 22 | 600 | 1000 coins |
+| 23 | 2000 | Churu |
+| 24 | 500 | Unlimited lives, 2 hours |
+| 25 | 6000 | 5000 coins |
 
-:::unknown
-The reward at step 22, and how many smelts steps 21 to 25 need.
-:::
+The smelts of steps 21 to 25 are counted from the wins between two rewards, so each may be off by up to 100.
 
 ## Seasons
 

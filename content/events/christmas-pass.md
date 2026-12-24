@@ -47,6 +47,12 @@ Rewards wait until you claim them. Unlimited lives start as soon as you claim th
 | 14 | Unlimited lives, 45 minutes |
 | 15 | Card pack |
 | 16 | Churu |
+| 17 | Unlimited lives |
+| 18 | |
+| 19 | Unlimited lives, 30 minutes |
+| 20 | Time Freeze |
+| 21 | Churu |
+| 22 | Gift box |
 
 The star tier is open from the beginning. Later tiers need more keys. Before the Card Collection opens, tier 1 holds a Time Freeze instead.
 
@@ -72,11 +78,17 @@ The row on the right belongs to people who buy the pass.
 | 14 | Churu |
 | 15 | Gift box |
 | 16 | Two Rockets |
+| 17 | Churu |
+| 18 | |
+| 19 | 750 coins |
+| 20 | Unlimited lives, 45 minutes |
+| 21 | Two Churu |
+| 22 | Gift box |
 
 :::cost
 **Activate** is a purchase. So is the **Christmas Pass Fever+** card that opens by itself now and then. Close that card with its red X. The prices are on [[offers-and-prices#the-pass|Offers and prices]].
 :::
 
 :::unknown
-What the tiers after 16 give.
+What tier 18 and the tiers after 22 give, how long the unlimited lives of tier 17 last, and what is in the gift boxes.
 :::
