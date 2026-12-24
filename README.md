@@ -89,9 +89,12 @@ The build checks that the board can be won, and with a booster also that it cann
 
 ## New levels
 
+    python3 tools/build_reader.py     # once, and again when the solver project can read new pieces
     python3 tools/import_levels.py
 
-reads the boards and plays saved by a separate solver project, which is not in this repository, and adds them to `data/levels.json`. Levels that already have a solution stay as they are.
+reads the boards and plays saved by a separate solver project, which is not in this repository, and adds them to `data/levels.json`. Levels that already have a solution stay as they are;
+add their numbers, or `--all`, to read them again. A level that then has no solution keeps the old one.
+What a scratcher hides comes from the first picture taken after it broke, in `debug/` of the solver, which is not kept for ever. Where no complete play is known, the solver makes a plan; `guess` marks one that had to guess hidden cats.
 
 ## Motion and sound
 

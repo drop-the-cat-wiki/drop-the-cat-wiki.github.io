@@ -1,7 +1,7 @@
 """What the tools share: where things are, the colours, and how to read a capture.
 
 The captures and the program that reads them belong to the solver project, which is not in this repository. It is expected
-in the folder above this one. Set DROPCAT_READER if its program is somewhere else.
+in the folder above this one. build_reader.py builds the program; set DROPCAT_READER if it is somewhere else.
 """
 import os
 import re
@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOLVER = ROOT.parent
 READER = Path(os.environ.get("DROPCAT_READER", Path.home() / ".cache/dropcat-wiki-reader/target/release/dropcat"))
+WIKI_READER = "made for the wiki, 2"  # a line in what it says, see build_reader.py. Raise the number if it says something new
 CATS = ROOT / "images/cats"
 
 # Sprites show a cell of CELL pixels and EDGE pixels around it.

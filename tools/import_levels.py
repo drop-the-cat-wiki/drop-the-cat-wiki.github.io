@@ -6,6 +6,7 @@
     import_levels.py 200 271  reads these levels again
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
-from common import OUTLINES, ROOT, SOLVER, capture, grid, read, reading
+from common import OUTLINES, READER, ROOT, SOLVER, WIKI_READER, capture, grid, read, reading
 
 LEVELS = ROOT / "data/levels.json"
 # The reader numbers what cats hold: 0 to 6 are keys, 7 is a paw, and from 8 on scissors.
@@ -113,7 +114,7 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
     (r"fence on hole (\d+): (\w+) of its cell (\d+),(\d+)", fence),
     (r"holes (\d+) and (\d+) are stitched", stitches),
     (r"(box onto|tower at) row (\d+) col (\d+): (\w*) \(first (\d+) seen\)", box),
-    (r"  key (\d+) on its cat (\d+)", held_in_box),
+    (r"  key (\d+) on its cat (\d+)$", held_in_box),  # not the lines that end in "(a guess)"
     (r"key (\d+) on the cat at row (\d+) col (\d+)", held_on_floor),
     (r"block (\d+) is a rope: (\d+) scissors of colour (\d+)", rope),
     (r"angry at row (\d+) col (\d+): (\d+)", angry),
@@ -145,7 +146,9 @@ def parse(text):
     head = re.search(r"grid .*, colours \[(.*)\]", text)
     if not head:
         raise Unreadable(text.strip().split("\n")[-1][:120])
-    colours = [nearest(rgb) + ("*" if star == "true" else "") for rgb, star in re.findall(r"\(\[(\d+, \d+, \d+)\], (true|false)\)", head[1])]
+    if WIKI_READER not in text:
+        sys.exit("The reader is an old one and leaves things out. Run tools/build_reader.py")
+    colours = colours_of(text)
 
     def colour(letter):
         i = ord(letter.lower()) - ord("a")
@@ -165,6 +168,12 @@ def parse(text):
                 read_line(b, colour, *m.groups())
                 break
     return b
+
+
+def colours_of(text):
+    """The colours that the letters a, b, c ... of the reader stand for."""
+    line = re.search(r"grid .*, colours \[(.*)\]", text)[1]
+    return [nearest(rgb) + ("*" if star == "true" else "") for rgb, star in re.findall(r"\(\[(\d+, \d+, \d+)\], (true|false)\)", line)]
 
 
 def look_under(level, b):
@@ -246,7 +255,6 @@ def plays(level, place):
     A surprise is a row of drags after which the board was not as expected: {"before", "got", "done", "drags"}. The boards
     are texts, and only the first `done` of its drags are among the drags of the play.
     """
-    left, top, pitch = place
     log, plan = SOLVER / f"levels/L{level:03}.json", SOLVER / f"target/check/L{level:03}_start.png.txt"
     found = []  # (planned, drags, surprises)
     # What was really played comes first; a plan was only worked out.
@@ -254,34 +262,69 @@ def plays(level, place):
         play = json.loads(log.read_text())
         found.append((False, play["drags"], play["surprises"]))
     if plan.exists():
-        found.append((True, [line.split("|")[0] for line in plan.read_text().splitlines() if line[:1].isdigit()], []))
+        found.append((True, drags_of(plan.read_text()), []))
+
+    return [way(place, *play) for play in found]
+
+
+def new_plan(level, b):
+    """A plan made now by the solver, which gets told what lies under the scratchers."""
+    colours, lines = colours_of(reading(level)), []
+
+    def number(k):
+        if k not in colours:
+            colours.append(k)
+        return colours.index(k)
+
+    for under in [h["under"] for h in b["holes"] if "under" in h]:
+        lines += [f"cat {number(q['k'])} {q['r']},{q['c']}" for q in under["cats"]]
+        lines += [f"hole {number(h['k'])} {h['need']} " + " ".join(f"{r},{c}" for r, c in sorted(cells_on_board(h))) for h in under["holes"]]
+    try:
+        run = subprocess.run(
+            [READER, "drags", capture(level)],
+            env={**os.environ, "DROPCAT_UNDER": "\n".join(lines)},
+            capture_output=True, text=True, cwd=SOLVER, timeout=300,
+        )
+    except subprocess.TimeoutExpired:
+        return []
+    return [way(grid(level), True, drags_of(run.stdout), [])]
+
+
+def drags_of(plan):
+    return [line.split("|")[0] for line in plan.splitlines() if line[:1].isdigit()]
+
+
+def way(place, planned, drags, surprises):
+    left, top, pitch = place
 
     def cells_of(drag):
         """"x y x y ..." in pixels -> [[row, col], ...], where whole numbers are the edges of cells."""
         v = drag.split()
         return [[(float(y) - top) / pitch, (float(x) - left) / pitch] for x, y in zip(v[::2], v[1::2])]
 
-    return [
-        {
-            "planned": planned,
-            "drags": [cells_of(d) for d in drags],
-            "surprises": [
-                {"before": s["before"], "got": s["got"], "done": s["done"], "drags": [cells_of(d) for d in s["path"].split(" then ")]}
-                for s in surprises
-                if "done" in s  # the oldest records do not say
-            ],
-        }
-        for planned, drags, surprises in found
-    ]
+    return {
+        "planned": planned,
+        "drags": [cells_of(d) for d in drags],
+        "surprises": [
+            {"before": s["before"], "got": s["got"], "done": s["done"], "drags": [cells_of(d) for d in s["path"].split(" then ")]}
+            for s in surprises
+            if "done" in s  # the oldest records do not say
+        ],
+    }
 
 
 # ---------- all levels ----------
+def solve(read):
+    run = subprocess.run(["node", ROOT / "tools/solve.mjs"], input=json.dumps(read), capture_output=True, text=True, check=True)
+    return json.loads(run.stdout)
+
+
 def main():
     facts = json.loads((SOLVER / "wiki/levels.json").read_text())
-    levels = json.loads(LEVELS.read_text()) if LEVELS.exists() and "--all" not in sys.argv else {}
+    levels = json.loads(LEVELS.read_text()) if LEVELS.exists() else {}
     captured = sorted(int(f.name[1:4]) for f in (SOLVER / "evidence").glob("L[0-9][0-9][0-9]_start.png"))
     asked = [int(a) for a in sys.argv[1:] if a.isdigit()]
-    todo = asked or [n for n in captured if not levels.get(str(n), {}).get("solution")]
+    todo = asked or [n for n in captured if "--all" in sys.argv or not levels.get(str(n), {}).get("solution")]
 
     def attempt(n):
         try:
@@ -291,8 +334,14 @@ def main():
 
     with ThreadPoolExecutor(8) as pool:
         read = {n: {"board": b, "ways": ways} for n, b, ways in filter(None, pool.map(attempt, todo))}
-    run = subprocess.run(["node", ROOT / "tools/solve.mjs"], input=json.dumps(read), capture_output=True, text=True, check=True)
-    for n, level in json.loads(run.stdout).items():
+    solved = solve(read)
+    # Where no play is known from beginning to end, the solver makes a new plan.
+    again = {n: {"board": read[n]["board"], "ways": new_plan(n, read[n]["board"])} for n in read if "solution" not in solved[str(n)]}
+    solved |= {n: level for n, level in solve(again).items() if "solution" in level}
+    for n, level in solved.items():
+        if "solution" not in level and "solution" in levels.get(n, {}):
+            print(f"level {n}: kept as it was, because the new reading has no solution")
+            continue
         # Nobody can see what a scratcher hides, so without a solution the board may be impossible as drawn.
         if "solution" not in level and any(h.get("hands") for h in level["board"]["holes"]):
             print(f"level {n}: left out, no solution to show what the scratcher hides")

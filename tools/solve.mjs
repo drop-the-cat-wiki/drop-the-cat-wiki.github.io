@@ -17,7 +17,7 @@ function stepsOf(points) {
   return out;
 }
 // The floor of a board as the solver project writes it: capitals for holes, small letters for cats, rows joined by '/'.
-function textOf(g) {
+function floorOf(g) {
   const rows = [];
   for (let r = 0; r < g.b.h; r++) {
     let row = '';
@@ -41,13 +41,36 @@ function sameLetters(text) {
     return ch === small ? name : name.toUpperCase();
   });
 }
-const floorOf = text =>
-  sameLetters(
-    text
-      .split('/')
-      .filter(part => !/^[[(<]/.test(part))
-      .join('/'),
+// Whether the board can be the one of a text by the solver project. After the floor it has a part for each box, such as
+// [0,3 x4] with row, column and number of cats. Cats may still have been jumping, so a box can have fewer by now.
+function isBoard(g, text) {
+  const parts = text.split('/'),
+    left = new Map(
+      parts
+        .map(part => part.match(/^\[(.*) x(\d+)\]$/))
+        .filter(Boolean)
+        .map(m => [m[1], +m[2]]),
+    );
+  return (
+    g.b.boxes.every(b => b.queue.length <= (left.get(`${b.r},${b.c}`) ?? 0)) &&
+    floorOf(g) === sameLetters(parts.filter(part => !/^[[(<]/.test(part)).join('/'))
   );
+}
+// What cats have to hold to open locks, cut ropes and break scratchers, but nobody is seen with.
+function unseen(board) {
+  const missing = [];
+  const holes = board.holes.flatMap(h => [h, ...(h.under?.holes ?? [])]),
+    cats = [...board.cats, ...board.holes.flatMap(h => h.under?.cats ?? []), ...board.boxes.flatMap(b => b.queue)];
+  const count = (field, value, n) => {
+    for (let i = cats.filter(q => q[field] === value).length; i < n; i++) missing.push({[field]: value});
+  };
+  for (const h of holes) {
+    if (h.lock) count('key', h.lock.key, h.lock.n);
+    if (h.rope) count('cut', h.rope.key, h.rope.n);
+    if (h.hands) count('key', 'hand', h.hands);
+  }
+  return missing;
+}
 
 // `choices` says which way to take at each doubt. `counts` is filled with how many ways there were.
 function replay(board, {drags, surprises}, choices, counts) {
@@ -59,9 +82,16 @@ function replay(board, {drags, surprises}, choices, counts) {
     counts[at] = ways;
     return choices[at++] ?? 0;
   };
+  // Only of the first cat in a box can the reader tell what it holds.
+  for (const thing of unseen(board)) {
+    const free = found.flatMap(q => q.slice(1)).filter(q => !q.key && !q.cut);
+    if (!free.length) return null;
+    Object.assign(free[choose(free.length)], thing);
+  }
   const pick = (box, near) => {
     const kinds = [...new Set(near.map(j => g.b.holes[j].k))];
-    return kinds.length ? (kinds[choose(kinds.length + 1)] ?? null) : null;
+    if (!kinds.length) return null;
+    return kinds[choose(kinds.length + 1)] ?? null;
   };
   const drag = d => {
     const i = g.holeAt(...d[0].map(Math.floor)),
@@ -71,36 +101,37 @@ function replay(board, {drags, surprises}, choices, counts) {
     return true;
   };
   // A drag that was planned for another board: it may find no hole where it begins, or be stopped on the way.
-  const dragAstray = d => {
+  const dragAstray = (d, most) => {
     const steps = stepsOf(d),
       i = g.holeAt(...d[0].map(Math.floor));
     if (i < 0 || !steps) return;
     const trial = new Game(g.b);
     let n = 0;
-    while (n < steps.length && !trial.b.holes[i].gone && trial.step(i, ...steps[n])) n++;
+    while (n < Math.min(steps.length, most) && !trial.b.holes[i].gone && trial.step(i, ...steps[n])) n++;
     const way = [d[0]];
     for (const [r, c] of steps.slice(0, n)) way.push([way.at(-1)[0] + r, way.at(-1)[1] + c]);
     if (n) drag(way);
   };
-  const waiting = surprises.map(s => ({...s, before: floorOf(s.before), got: floorOf(s.got)}));
+  const waiting = [...surprises];
   for (let n = 0, next = null; n <= drags.length; n++) {
     // The drags of a surprise were played as well, but only the first of them are among `drags`.
-    if (!next && waiting.length && textOf(g) === waiting[0].before) next = {...waiting.shift(), n};
+    if (!next && waiting.length && isBoard(g, waiting[0].before)) next = {...waiting.shift(), n};
     while (next && n === next.n + next.done) {
-      // The game sometimes ignores a drag, and then those after it go astray.
+      // The game sometimes ignores a drag, or lets go of the hole on the way, and then those after it go astray.
       const rest = next.got === next.before ? [] : next.drags.slice(next.done),
-        ignored = rest.length ? choose(rest.length + 1) - 1 : -1;
+        faults = rest.flatMap((d, i) => (stepsOf(d) ?? []).map((_, cells) => ({i, cells}))),
+        fault = rest.length ? faults[choose(faults.length + 1) - 1] : null;
       for (const [i, d] of rest.entries()) {
-        if (ignored < 0 || i < ignored) {
+        if (!fault || i < fault.i) {
           if (!drag(d)) return null;
-        } else if (i > ignored) dragAstray(d);
+        } else dragAstray(d, i === fault.i ? fault.cells : Infinity);
       }
-      if (textOf(g) !== next.got) return null;
-      next = waiting[0]?.before === next.got ? {...waiting.shift(), n} : null;
+      if (!isBoard(g, next.got)) return null;
+      next = waiting.length && isBoard(g, waiting[0].before) ? {...waiting.shift(), n} : null;
     }
     if (n < drags.length && !drag(drags[n])) return null;
   }
-  return g.left ? null : {solution: done, queues: found.map(q => q.map(c => c.k || null))};
+  return g.left ? null : {solution: done, queues: found};
 }
 function solve(board, way) {
   let choices = [];
@@ -113,7 +144,7 @@ function solve(board, way) {
       const known = structuredClone(board);
       known.boxes.forEach((b, i) =>
         b.queue.forEach((c, j) => {
-          c.k ||= r.queues[i][j];
+          Object.assign(c, r.queues[i][j]);
         }),
       );
       const g = new Game(known);
@@ -137,7 +168,7 @@ for (const [level, {board, ways}] of Object.entries(JSON.parse(readFileSync(0)))
   if (need > cats && under.length === 1) under[0][1].need = under[0][0].cells.length - (need - cats);
   let best = null;
   // A plan was never played, so where cats are hidden it is only a guess, and is marked as one.
-  const hidden = board.boxes.some(b => b.queue.some(c => !c.k));
+  const hidden = board.boxes.some(b => b.queue.some(c => !c.k)) || unseen(board).length > 0;
   let guess = false;
   for (const w of ways)
     if ((best = solve(board, w))) {
@@ -147,10 +178,9 @@ for (const [level, {board, ways}] of Object.entries(JSON.parse(readFileSync(0)))
   if (best)
     board.boxes.forEach((b, i) =>
       b.queue.forEach((c, j) => {
-        if (!c.k) {
-          c.k = best.queues[i][j];
-          if (guess) c.guess = true;
-        }
+        const known = !!c.k;
+        Object.assign(c, best.queues[i][j]);
+        if (guess && !known) c.guess = true;
       }),
     );
   out[level] = {
