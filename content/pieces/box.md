@@ -26,6 +26,7 @@ A **box** sits outside the wall and opens onto one cell of the board. The cats i
 - The number on the yarn ball is how many cats are left. With one cat left the yarn ball is gone.
 - The **colour** of the yarn ball is the colour of the second cat.
 - An empty box stays on the wall and does nothing.
+- Boxes can also stand in the middle of the board, back to back as on [[level 321]] or one above the other as on [[level 333]]. Each opens to its own side only.
 
 ![The front cat is green and the second is blue, so the yarn ball is blue](box-two-colours)
 
@@ -33,6 +34,7 @@ A **box** sits outside the wall and opens onto one cell of the board. The cats i
 
 - **[[star|Stars]]:** a star cat at the front waits for a starry hole. A plain hole of its colour can stand there and nothing happens.
 - **[[key-and-lock|Keys]]:** cats in a box can hold keys.
+- **[[rope|Scissors]]:** they can hold scissors too. If you see fewer than the rope has strands, the rest are in a box.
 - **[[layer|Layers]]:** a layer that opens while the hole is standing at a box takes nothing from it. Drag the hole away and back.
 
 ## Tips

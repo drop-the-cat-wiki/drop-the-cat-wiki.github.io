@@ -24,6 +24,7 @@ An **ice hole** is a hole under a block of ice. The ice hides its colour, and it
 - The number on the ice is how many **other holes** still have to be filled. It is not a number of cats.
 - Each hole that closes takes one off. Big or small makes no difference.
 - At zero the ice breaks and an ordinary hole is left, with its colour and its full number.
+- There can be a block of [[sand]] under the ice instead of a hole. This first happens on [[level 304]].
 - A board can have several. [[level 195]] has three, with 8, 6 and 12 on them.
 
 ![The ice counts down, breaks, and a purple hole is left](ice-melting)

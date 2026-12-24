@@ -24,6 +24,8 @@ A **rope** hangs over a strip of yellow and brown striped floor. As long as it i
 
 - Some cats hold **scissors**. When you take one of them, the rope of the same colour as the scissors is cut, and its stripes become ordinary floor.
 - The colour of the **scissors** counts, not the colour of the cat. On level 300 a white cat holds the gold scissors.
+- A rope can have several strands. Each pair of scissors cuts one, and the floor is free when the last is gone. [[level 301]] is the first with three.
+- Two ropes can have different colours. Each needs its own scissors.
 - A cat with scissors is an ordinary cat otherwise. A hole of its own colour swallows it.
 
 ## Tips
@@ -32,6 +34,8 @@ A **rope** hangs over a strip of yellow and brown striped floor. As long as it i
 Look for the scissors before anything else, and see which hole can reach that cat. Everything behind the rope has to wait for it.
 :::
 
+- Count the scissors you can see. If there are fewer than strands, the rest are with cats in a [[box]].
+
 :::unknown
-The game's own card shows a rope with three strands. It probably takes one pair of scissors for each.
+Whether cats can wait under a rope. None have been seen there.
 :::

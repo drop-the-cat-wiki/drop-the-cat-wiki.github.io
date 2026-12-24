@@ -24,6 +24,7 @@ A **sand piece** is a block of speckled sand without a colour or a number. It is
 - It swallows nothing. Every cat blocks it, and so do holes and walls.
 - It never disappears. Holes cannot pass over it.
 - From level 179 on it can have a fishbone, as an [[axis-lock]] has. Then it slides along that line only.
+- It can be frozen under ice, as an [[ice-hole]] is. Once the ice breaks, you can drag it.
 
 ![A sand piece that only moves up and down](sand-axis-lock)
 
