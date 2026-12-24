@@ -107,13 +107,20 @@ export class Game {
     for (const catTaken of hooks('catTaken')) catTaken(this, cat);
     h.need--;
     if (h.need > 0) return false;
-    if (!hooks('refill').some(refill => refill(h))) this.close(j);
+    if (hooks('refill').some(refill => refill(h))) this.filled();
+    else this.close(j);
     return true;
   }
 
   close(j) {
     this.b.holes[j].gone = true;
     for (const holeClosed of hooks('holeClosed')) holeClosed(this, j);
+    this.filled();
+  }
+
+  // A hole closed, or one layer of it is full and the next has opened.
+  filled() {
+    for (const holeFilled of hooks('holeFilled')) holeFilled(this);
   }
 
   // Lets waiting cats jump out of boxes into the holes beside them, after the holes in `moved` came to rest.

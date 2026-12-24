@@ -1,5 +1,5 @@
-// A frozen hole. It cannot be moved, and melts by one each time any hole closes.
-// hole.ice: how many holes still have to close.
+// A frozen hole. It cannot be moved, and melts by one each time any hole is full. In a layered hole every layer counts.
+// hole.ice: how many holes or layers still have to be filled.
 import {outline, ring, number, perCell} from '../draw/shapes.js';
 
 const SHARDS =
@@ -9,7 +9,7 @@ export default {
   name: 'ice-hole',
   applies: h => h.ice > 0,
   holds: h => h.ice > 0,
-  holeClosed(game) {
+  holeFilled(game) {
     for (const h of game.b.holes) if (h.ice > 0) h.ice--;
   },
   cover(h, id, {centre: [x, y]}) {

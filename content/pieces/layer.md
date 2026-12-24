@@ -25,6 +25,7 @@ A **layered hole** is one hole inside another of the same shape. The colour in t
 - Then the inner layer closes and the next one opens in the same place. The space stays taken.
 - The new layer has its own number, which you do not see before. It is usually one cat for each cell.
 - Sometimes a layer needs fewer cats than it has cells. This first happens on [[level 177]].
+- Each layer you fill takes one off the number on an [[ice-hole]].
 
 ![The white layer is full, and a red one that needs three cats opens](layer-before-after)
 

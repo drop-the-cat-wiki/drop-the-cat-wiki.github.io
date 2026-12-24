@@ -17,6 +17,7 @@
 //     hidden(hole)               how many cats it hides, which are not on the board yet
 //     refill(hole)               a hole is full; true if it stays open for more
 //     holeClosed(game, j)        a hole closed
+//     holeFilled(game)           a hole closed, or one of its layers is full
 //     tick(game)                 once a second while playing; true if the player has lost
 //     ticks(board)               true if there is anything to count down
 //   Drawing (draw/)
