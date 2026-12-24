@@ -78,7 +78,7 @@ Small letters are cats, capitals are holes, `.` floor, `#` wall, `~` sand, `%` s
 Colours: w white, k black, n dark blue, b light blue, r red, p pink, u purple, g green, y yellow, o orange.
 
 `set` adds the rest: `hole R,C` with `axis v`, `axis h`, `need 2`, `layer r`, `lock g 2`, `ice 3`, `hands 2`, `rope y 1` (colour and strands), `gate up` (or `down`, `left`, `right`) or `star`; `cat R,C` with `star`, `key g`, `key hand`, `scissors y` or `angry 30`;
-`box R,C left r g g+y b*` (`+y` holds a yellow key, `*` is a star); `tower R,C r g`; `tie R,C R,C`.
+`box R,C left r g g+y b*` (`+y` holds a yellow key, `*` is a star); `tower R,C r g`; `tie R,C R,C`; `path y R,C R,C ...` (a Color Path and its cells).
 Which words there are is up to the files in `theme/board/pieces/`.
 With `tool: balloon` (or `churu`, `rocket`) the player gets that booster.
 The build checks that the board can be won, and with a booster also that it cannot be won without.

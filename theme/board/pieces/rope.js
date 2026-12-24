@@ -18,7 +18,14 @@ function draw(h, id) {
     if (q) way.push(q);
   }
   const strand = at => {
-    const points = way.map(([r, c]) => [c * CELL + 50 + at, r * CELL + 50 + at]),
+    // Strands lie side by side: each point moves across the rope, and at a bend across both arms.
+    const across = (p, q) => (p && q ? [p[0] - q[0], q[1] - p[1]] : [0, 0]);
+    const points = way.map((q, i) => {
+        const before = across(way[i - 1], q),
+          after = across(q, way[i + 1]),
+          shift = v => (before[v] === after[v] ? before[v] : before[v] + after[v]) * at;
+        return [q[1] * CELL + 50 + shift(0), q[0] * CELL + 50 + shift(1)];
+      }),
       d = 'M' + points.map(p => p.join(' ')).join('L');
     const knot = ([x, y]) =>
       `<path d="M${x - 5} ${y}h10v24h-10Z" fill="${fill}" stroke="${line}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${line}" stroke-width="4"/>`;
@@ -30,7 +37,7 @@ function draw(h, id) {
       ([r, c]) => `<rect x="${c * CELL + 4}" y="${r * CELL + 4}" width="92" height="92" rx="9" fill="url(#r${id})"/>`,
     )
     .join('');
-  return `<defs>${stripes}</defs>${floor}${Array.from({length: h.rope.n}, (_, i) => strand((i - (h.rope.n - 1) / 2) * 24)).join('')}`;
+  return `<defs>${stripes}</defs>${floor}${Array.from({length: h.rope.n}, (_, i) => strand((i - (h.rope.n - 1) / 2) * 33)).join('')}`;
 }
 
 function scissors(k) {

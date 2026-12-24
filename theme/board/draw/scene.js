@@ -22,6 +22,12 @@ export function items(game, id) {
   ];
 }
 
+// What the pieces draw on the floor itself. It never changes.
+export const ground = board =>
+  hooks('floor')
+    .map(floor => floor(board))
+    .join('');
+
 // Wall colours for each kind of level: [front, edge, side].
 const FRAME = {
   '': ['#60b3cf', '#135672', '#4393b7'],
@@ -51,7 +57,8 @@ export function backdrop(game, kind = '') {
     at(outline(cells, 0, 1, 18), 0, 'fill="#fbe9df"') +
     cells
       .map(([r, c]) => `<rect x="${c * CELL + 3}" y="${r * CELL + 3}" width="94" height="94" rx="9" fill="#f3cfb7"/>`)
-      .join('')
+      .join('') +
+    ground(b)
   );
 }
 

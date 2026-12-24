@@ -78,7 +78,7 @@ export class Game {
       for (const [y, x] of h.cells) {
         const r = h.r + y + dr,
           c = h.c + x + dc;
-        if (!this.floor(r, c)) return false;
+        if (!this.floor(r, c) || hooks('bars').some(bars => bars(this.b, h, r, c))) return false;
         const other = this.holeAt(r, c);
         if (other >= 0 && !group.includes(other)) return false;
         const cat = this.catAt(r, c);

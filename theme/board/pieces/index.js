@@ -10,6 +10,7 @@
 //     prepare(game)              once, on the game's own copy of the board
 //     holds(hole)                true while the hole cannot be dragged
 //     blocksMove(hole, dr, dc)   true if it cannot go that way
+//     bars(board, hole, r, c)   true if the hole may not go onto this cell of the floor
 //     refuses(hole, y, x, side)  true if no cat gets into cell y, x from that side
 //     partners(board, i)         holes that move along with hole i
 //     catTaken(game, cat)        a cat fell into any hole
@@ -27,6 +28,7 @@
 //     held(cat)                  what a cat carries, also in a box
 //     onCat(cat)                 anything else on a cat that stands on the floor
 //     margins(board, margins)    make room outside the board: {left, right, top, bottom}
+//     floor(board)               on the floor, under everything else
 //     extras(board)              more things to draw: [[key, svg, x, y], ...]
 //   Boxes of waiting cats
 //     isBox(box)                 is it this kind of box?
@@ -37,6 +39,7 @@
 //     words: {hole, cat, line}   what the `set` lines understand
 //
 // The order is the order of drawing.
+import colorPath from './color-path.js';
 import layer from './layer.js';
 import star from './star.js';
 import sand from './sand.js';
@@ -52,6 +55,7 @@ import catTower from './cat-tower.js';
 import angryCat from './angry-cat.js';
 
 export const PIECES = [
+  colorPath,
   layer,
   star,
   sand,

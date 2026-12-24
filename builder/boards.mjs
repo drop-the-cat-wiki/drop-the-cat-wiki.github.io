@@ -5,7 +5,7 @@
 //        levels  {number: {board, solution}}    solutions must clear their board
 //   out: boards  {id: board}, art {id: svg}, pieces {number: [piece]}, colours, sounds, problems [text]
 import {readFileSync} from 'node:fs';
-import {Game, NAMES, items, parseMap, piecesOn} from '../theme/board/index.js';
+import {Game, NAMES, ground, items, parseMap, piecesOn} from '../theme/board/index.js';
 import {SOUNDS} from '../theme/sound.js';
 
 const {maps, art, demos, levels} = JSON.parse(readFileSync(0));
@@ -39,9 +39,11 @@ function picture(board) {
   // Flames, boxes and cats on towers stick out of their cells.
   const margin = board.boxes.length ? 26 : board.cats.some(c => c.angry) ? 18 : 4,
     size = side + 2 * margin;
-  const body = items(new Game(board), 'i')
-    .map(([, svg, x, y]) => `<g transform="translate(${hasBox ? 0 : x} ${y})">${svg}</g>`)
-    .join('');
+  const body =
+    ground(board) +
+    items(new Game(board), 'i')
+      .map(([, svg, x, y]) => `<g transform="translate(${hasBox ? 0 : x} ${y})">${svg}</g>`)
+      .join('');
   const style =
     '.num{font-family:Fredoka,sans-serif;font-weight:700;fill:#fff;text-anchor:middle;paint-order:stroke;stroke-width:7px;stroke-linejoin:round}';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(board.w * 100 - side) / 2 - margin} ${(board.h * 100 - side) / 2 - margin} ${size} ${size}"><style>${style}</style>${body}</svg>`.replace(

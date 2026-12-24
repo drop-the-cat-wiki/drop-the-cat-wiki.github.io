@@ -5,4 +5,4 @@ export {Player} from './player.js';
 export {BOOSTERS} from './boosters.js';
 export {piecesOn} from './pieces/index.js';
 export {parseMap} from './map.js';
-export {items, svg} from './draw/scene.js';
+export {ground, items, svg} from './draw/scene.js';
