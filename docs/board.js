@@ -27,6 +27,7 @@ class Game {
     this.b.holes.forEach(h => { h.layers ??= []; if (h.hands || h.rope) h.sand = true; h.need ??= h.sand ? 0 : h.cells.length; });
     this.wall = new Set(this.b.walls.map(([r, c]) => r + ',' + c));
     this.b.boxes.filter(b => b.tower).forEach(b => this.wall.add(b.r + ',' + b.c));
+    this.fell = [];  // cats that went into a hole, for the drawing: {k, j, r, c, from}, with r and c inside the hole
   }
   floor(r, c) { return r >= 0 && c >= 0 && r < this.b.h && c < this.b.w && !this.wall.has(r + ',' + c); }
   holeAt(r, c) { return this.b.holes.findIndex(h => !h.gone && h.cells.some(q => q[0] + h.r === r && q[1] + h.c === c)); }
@@ -56,7 +57,7 @@ class Game {
       }
     }
     for (const j of g) { this.b.holes[j].r += dr; this.b.holes[j].c += dc; }
-    for (const [j, cat] of eat) { cat.gone = true; cat.by = j; this.took(j, cat); }
+    for (const [j, cat] of eat) { cat.gone = true; cat.by = j; this.fell?.push({k: cat.k, j, r: cat.r - this.b.holes[j].r, c: cat.c - this.b.holes[j].c}); this.took(j, cat); }
     return true;
   }
   took(j, cat) {
@@ -92,6 +93,8 @@ class Game {
         if (!front.k && pick) front.k = pick(b, near) ?? '';
         const j = near.find(j => this.b.holes[j].k === front.k);
         if (j === undefined) break;
+        const door = doors.find(d => this.holeAt(...d) === j), h = this.b.holes[j];
+        this.fell?.push({k: front.k, j, r: door[0] - h.r, c: door[1] - h.c, from: CARDINAL[from(door)]});
         b.queue.shift(); again = true;
         if (this.took(j, front)) fresh.delete(j);
       }
@@ -113,7 +116,7 @@ class Game {
   }
   churu(r, c) {
     const j = this.holeAt(r, c), h = this.b.holes[j]; if (!h || h.sand) return false;
-    for (const cat of this.b.cats) if (!cat.gone && cat.k === h.k && h.need > 0) { cat.gone = true; cat.by = j; h.need--; }
+    for (const cat of this.b.cats) if (!cat.gone && cat.k === h.k && h.need > 0) { cat.gone = true; cat.by = j; cat.far = true; h.need--; }
     this.close(j);
     return true;
   }
@@ -164,7 +167,7 @@ function outline(cells, out, radius, hollow = radius) {
 }
 const number = (x, y, n, size = 44, edge = '#2e6001') => `<text x="${x}" y="${y}" font-size="${size}" class="num" stroke="${edge}">${n}</text>`;
 // The cats, their stars and keys are the game's own pictures, cut out by tools/make_sprites.py: one cell and a tenth around it.
-const picture = (name, y = 0) => `<image href="img/cats/${name}.webp?v=a88fae7a" x="-10" y="${y - 10}" width="120" height="120"/>`;
+const picture = (name, y = 0) => `<image href="img/cats/${name}.webp?v=366d9b3f" x="-10" y="${y - 10}" width="120" height="120"/>`;
 const STAR = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-73.500 -13)">${picture('star')}</g>`;
 const STARS = (x, y) => STAR(x - 17, y - 26, .85) + STAR(x + 18, y - 23, .5) + STAR(x + 5, y + 10, .78);
 const FLAME = '<path d="M8 62C-4 30 12 22 20 6 26 12 27 16 27 20 32 8 44 2 46-20 62-8 66 0 66 12 70 10 72 6 72 0 88 14 100 34 92 62Z" fill="#ff7a2a" opacity=".5"/><path d="M30 34C32 18 44 14 48 0 58 10 68 18 68 34Z" fill="#ffd34a" opacity=".55"/>';
@@ -227,7 +230,7 @@ function hole(h, id = 'x') {
     `<g clip-path="url(#c${id})"><path d="${outline(cells, 11 - wall - 10, 6)}" transform="translate(0 46)" fill="${deep}" filter="url(#f${id})"/></g>`;
   if (h.k[1]) s += STARS(nx, ny) + (!full && cells.length > 3 ? (ny === onRow[0] && nx === onRow[1] ? STARS(onColumn[1], onColumn[0]) : STARS(onRow[1], onRow[0])) : '');
   let badge = '';
-  if (h.need > 0) { const [x, y] = [(c1 + 1) * C - 47.7, under ? r1 * C + .3 : (r1 + 1) * C - 47.7]; badge = `<rect x="${x + 1.7}" y="${y + 1.7}" width="44" height="44" rx="12" fill="${fur}" stroke="${line}" stroke-width="3.400"/>${number(x + 22.5, y + 37.5, h.need)}`; }
+  if (h.need > 0 || h.gone) { const [x, y] = [(c1 + 1) * C - 47.7, under ? r1 * C + .3 : (r1 + 1) * C - 47.7]; badge = `<rect x="${x + 1.7}" y="${y + 1.7}" width="44" height="44" rx="12" fill="${fur}" stroke="${line}" stroke-width="3.400"/>${number(x + 22.5, y + 37.5, h.need)}`; }
   s += badge + (h.axis ? bone() : '');
   if (h.gates) s += h.gates.map(FENCE).join('');
   if (h.lock?.n > 0) {
@@ -291,33 +294,102 @@ function svg(board, {kind = '', id = 'x', label = 'A board', arrow = ''} = {}) {
 
 // ---------- on the page ----------
 let count = 0;
+const make = (tag, attrs = {}) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+const STILL = globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
+const SPARKS = ['#ff8f86', '#8fd0fb', '#b99bf7', '#a4ee86', '#ffffff', '#fb9cdc'], SPARK = 'M0-15 4.500-5 15-4 7 4 9 15 0 9-9 15-7 4-15-4-4.500-5Z';
 class Player {
   // el gets the board. done(state) is called with 'won', 'lost' or 'moved'.
   constructor(el, board, {kind = '', play = true, label = 'A board to play with', done = () => {}} = {}) {
     Object.assign(this, {el, board, kind, play, done, id: 'p' + count++ + '_', tool: null});
     const v = view(board);
-    el.innerHTML = `<svg class="board${play ? ' live' : ''}" viewBox="${v.join(' ')}" role="img" aria-label="${label}" style="--w:${v[2]};--h:${v[3]}"><g></g><g class="arrow"></g></svg>`;
-    this.svg = el.firstChild; this.layer = this.svg.children[0]; this.arrowLayer = this.svg.children[1];
+    el.innerHTML = `<svg class="board${play ? ' live' : ''}" viewBox="${v.join(' ')}" role="img" aria-label="${label}" style="--w:${v[2]};--h:${v[3]}"><g></g><g></g><g class="arrow"></g><g class="over"></g></svg>`;
+    this.svg = el.firstChild; [this.under, this.layer, this.arrowLayer, this.top] = this.svg.children; this.passing = new Set(); this.falls = 0; this.ends = [];
     this.svg.insertAdjacentHTML('afterbegin', backdrop(new Game(board), kind));
     this.reset();
     if (play) this.listen();
   }
   reset() { this.show(new Game(this.board)); this.over = false; clearInterval(this.clock); this.clock = null; }
-  show(game) { this.game = game; this.nodes ??= new Map(); this.sync(); }
-  sync() {
-    const seen = new Set();
+  show(game, goesOn = false) { this.stop(); this.game = game; this.nodes ??= new Map(); this.sync(goesOn); }
+  // With `lively`, what changed since the last time is shown the way the game shows it.
+  sync(lively = false) {
+    const seen = new Set(), b = this.game.b, now = performance.now();
+    if (!lively) { this.passing.forEach(el => el.remove()); this.passing.clear(); }
+    if (lively) b.holes.forEach((h, i) => {
+      const n = this.nodes.get('h' + i); if (!n) return;
+      const here = new Set(h.gone ? n.cells : h.cells.map(([r, c]) => (r + h.r) + ',' + (c + h.c)));
+      if (!h.sand) for (const q of n.cells) if (!here.has(q)) this.trail(q.split(','), colour(n.k)[0]);
+    });
     for (const [key, html, x, y] of items(this.game, this.id)) {
       seen.add(key);
       let n = this.nodes.get(key);
-      if (!n) { const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.dataset.key = key; n = {el}; this.nodes.set(key, n); this.layer.append(el); }
-      if (n.html !== html) { n.html = html; n.el.innerHTML = html; }
+      if (!n) { const el = make('g'); el.dataset.key = key; n = {el, body: el.appendChild(make('g')), until: 0}; this.nodes.set(key, n); this.layer.append(el); }
+      if (n.html !== html) { n.html = html; n.body.innerHTML = html; }
       n.el.style.transform = `translate(${x}px,${y}px)`;
+      if (key[0] === 'h') { const h = b.holes[key.slice(1)]; n.k = h.k; n.cells = h.cells.map(([r, c]) => (r + h.r) + ',' + (c + h.c)); }
     }
+    const fell = this.game.fell.splice(0);
+    if (lively) for (const f of fell) this.fall(f);
     for (const [key, n] of this.nodes) if (!seen.has(key)) {
-      this.nodes.delete(key); n.el.classList.add('gone'); setTimeout(() => n.el.remove(), 260);
+      this.nodes.delete(key);
+      const h = key[0] === 'h' && b.holes[key.slice(1)];
+      if (!lively || key[0] === 'c' && b.cats[key.slice(1)].by !== undefined && !b.cats[key.slice(1)].far) { n.el.remove(); continue; }
+      // A full hole shows its 0 until the last cat is down, and then closes.
+      if (h && n.until > now) { n.el.style.transform = `translate(${h.c * C}px,${h.r * C}px)`; n.body.innerHTML = hole({...h, k: n.k, need: 0}, this.id + key.slice(1)); }
+      this.pass(n.el, () => n.el.classList.add('gone'), n.until > now ? n.until - now + 300 : 0, 220);
     }
     // Later things lie on top; order only matters when something was added again.
     if (this.order !== [...seen].join()) { this.order = [...seen].join(); for (const k of seen) this.layer.append(this.nodes.get(k).el); }
+  }
+  // Keeps an element that is only there for a moment: `begin` after `wait` ms, and away `long` ms later.
+  pass(el, begin, wait, long) { this.passing.add(el); setTimeout(begin, wait); setTimeout(() => { el.remove(); this.passing.delete(el); }, wait + long); }
+  trail([r, c], fill) {
+    const el = make('rect', {x: c * C + 3, y: r * C + 3, width: 94, height: 94, rx: 9, fill, class: 'trail', style: `--strong:${fill === INK.w[0] ? .35 : .8}`});
+    this.under.append(el); this.pass(el, () => {}, 0, 300);
+  }
+  // A cat over a hole: it shuts its eyes, bows, and tumbles down behind the lower edge.
+  fall({k, j, r, c, from}) {
+    const n = this.nodes.get('h' + j), h = this.game.b.holes[j]; if (!n) return;
+    // Cats out of a box come one after the other. Cats taken together fall together, and only their voices take turns.
+    const now = performance.now(), wait = from ? Math.max(0, (n.next ?? 0) - now) : 0; if (from) n.next = now + wait + 270;
+    let low = r; while (h.cells.some(q => q[0] === low + 1 && q[1] === c)) low++;
+    const deep = (low - r + 1) * C, bow = wait + (from ? 170 : 80), tumble = bow + 130, long = 260 + (low - r) * 90, id = `${this.id}f${this.falls++}`;
+    const el = make('g', {class: 'fall'});
+    el.innerHTML = `<clipPath id="${id}">${h.cells.map(([y, x]) => `<rect x="${x * C + (h.cells.some(q => q[0] === y && q[1] === x - 1) ? 0 : 5)}" y="${y * C - 60}" width="${h.cells.some(q => q[0] === y && q[1] === x + 1) ? 100 : 90}" height="${h.cells.some(q => q[0] === y + 1 && q[1] === x) ? 160 : 152}"/>`).join('')}</clipPath><g clip-path="url(#${id})"><g transform="translate(${c * C} ${r * C})"><g class="sit" style="--wait:${wait}ms;--bow:${bow}ms;--x:${(from?.[1] ?? 0) * 80}px;--y:${(from?.[0] ?? 0) * 80}px"><g>${cat(k)}</g></g><g class="bow" style="--bow:${bow}ms;--tumble:${tumble}ms">${picture('bow-' + k[0])}</g><g class="tumble" style="--tumble:${tumble}ms;--long:${long}ms;--deep:${deep}px">${picture('tumble-' + k[0])}</g></g></g>`;
+    this.last = k; this.ends.push(n); n.el.append(el); n.until = Math.max(n.until, now + tumble + long);
+    const voice = Math.max(now + tumble, (this.voice ?? 0) + 170); this.voice = voice;
+    this.pass(el, () => { globalThis.play?.('cat', (voice - now - tumble) / 1000); this.stars(n, r, c); }, tumble, long);
+  }
+  stars(n, r, c) {
+    if (STILL?.matches || !this.svg.isConnected) return;
+    const at = new DOMMatrix(getComputedStyle(n.el).transform);
+    SPARKS.toSorted(() => Math.random() - .5).slice(0, 4).forEach((fill, i) => {
+      const el = make('path', {d: SPARK, fill}), x = at.e + c * C + 50, y = at.f + r * C + 40, vx = (Math.random() - .5) * 190, up = 130 + Math.random() * 130, frames = [];
+      for (let s = 0; s <= 10; s++) { const t = s / 10 * 1.1; frames.push({transform: `translate(${x + vx * t}px,${y - up * t * 2 + 420 * t * t}px) rotate(${vx * t}deg) scale(${Math.min(1, .35 + t * 2.5)})`, opacity: t < .5 ? .95 : .95 * (1.1 - t) / .6}); }
+      this.top.append(el); el.animate(frames, {duration: 1100, delay: 120 + i * 60, fill: 'both'}); this.pass(el, () => {}, 0, 1500);
+    });
+  }
+  // GREAT, fireworks, and a cat that jumps for joy.
+  great() {
+    const v = view(this.game.b), mx = v[0] + v[2] / 2, k = this.last ?? 'r', size = Math.min(v[2], v[3]), el = make('g', {class: 'great'});
+    const burst = (x, y, wait) => `<g transform="translate(${x} ${y})">${Array.from({length: 26}, (_, i) => `<g transform="rotate(${i * 360 / 26 + i % 2 * 5})"><rect class="ray" y="-2.500" width="17" height="5" rx="2.500" fill="${['#ffe11a', '#ff5a3c', '#8fe04a'][i % 3]}" style="--wait:${wait}ms;--far:${size * (.15 + i % 2 * .05)}px"/></g>`).join('')}</g><rect class="rocket" x="${x - 3}" y="${y}" width="6" height="${size * .13}" rx="3" fill="#ffe93b" style="--wait:${wait - 420}ms;--far:${size * .5}px"/>`;
+    el.innerHTML = `<rect class="dark" x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" rx="24"/>${burst(mx - size * .27, v[1] + v[3] * .34, 450)}${burst(mx + size * .26, v[1] + v[3] * .24, 700)}${burst(mx - size * .1, v[1] + v[3] * .55, 1150)}${burst(mx + size * .3, v[1] + v[3] * .6, 1500)}<clipPath id="${this.id}w"><rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" rx="24"/></clipPath><g clip-path="url(#${this.id}w)"><g transform="translate(${mx} ${v[1] + v[3] * .56}) scale(${size / 260})"><g class="jump" style="--from:${v[3] * 170 / size}px"><g transform="translate(-50 -50)">${picture('tumble-' + k[0])}</g></g></g></g><g transform="translate(${mx} ${v[1] + v[3] * .19}) scale(${size / 620})"><text class="num word">GREAT</text></g>`;
+    this.top.append(el); globalThis.play?.('win'); this.pass(el, () => {}, 0, 2600);
+  }
+  // Plays one drag of a solution, cell by cell.
+  run(game, {h, d}, then) {
+    this.stop(); this.show(new Game(game.b), true); const g = this.game, group = g.group(h), pace = Math.min(65, 620 / d.length); let i = 0;
+    globalThis.play?.('tap');
+    this.turn = setInterval(() => {
+      if (i < d.length && !g.b.holes[h].gone && g.step(h, ...d[i++])) return this.sync(true);
+      this.stop(); g.serve(group); this.sync(true); globalThis.play?.('drop'); this.finish(); then();
+    }, pace);
+  }
+  stop() { clearInterval(this.turn); }
+  // The time until the last cat is down, and what to do then if that was all.
+  finish(then = () => {}) {
+    if (this.game.left) return;
+    const now = performance.now(), until = Math.max(0, ...this.ends.map(n => n.until - now)), game = this.game;
+    this.ends = []; setTimeout(() => { if (this.game === game && this.svg.isConnected) { this.great(); then(); } }, until + 350);
   }
   cell(e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(this.svg.getScreenCTM().inverse()); return [p.y / C, p.x / C]; }
   tick() {
@@ -325,10 +397,10 @@ class Player {
     this.clock = setInterval(() => {
       if (this.over || !this.svg.isConnected) return clearInterval(this.clock);
       for (const c of this.game.b.cats) if (c.angry && !c.gone && --c.angry <= 0) { this.over = true; this.done('lost'); }
-      this.sync();
+      this.sync(true);
     }, 1000);
   }
-  after() { this.sync(); if (!this.game.left) { this.over = true; clearInterval(this.clock); this.done('won'); } else this.done('moved'); }
+  after() { this.sync(true); if (!this.game.left) { this.over = true; clearInterval(this.clock); this.finish(() => this.done('won')); } else this.done('moved'); }
   listen() {
     let held = null;
     this.svg.addEventListener('pointerdown', e => {
@@ -339,7 +411,7 @@ class Player {
       e.preventDefault(); this.svg.setPointerCapture(e.pointerId);
       if (this.game.stuck(i)) { const el = this.nodes.get('h' + i).el; el.classList.remove('no'); el.getBoundingClientRect(); el.classList.add('no'); return; }
       const h = this.game.b.holes[i]; held = {i, group: this.game.group(i), r: r - h.r, c: c - h.c, moved: false};
-      this.nodes.get('h' + i).el.classList.add('held');
+      this.nodes.get('h' + i).el.classList.add('held'); globalThis.play?.('tap');
     });
     this.svg.addEventListener('pointermove', e => {
       if (!held || this.over) return;
@@ -349,13 +421,13 @@ class Player {
         if (Math.abs(dy) > .55) ways.push([Math.abs(dy), Math.sign(dy), 0]);
         if (Math.abs(dx) > .55) ways.push([Math.abs(dx), 0, Math.sign(dx)]);
         if (!ways.sort((a, b) => b[0] - a[0]).some(([, y, x]) => this.game.step(held.i, y, x))) break;
-        held.moved = true;
+        held.moved = true; this.sync(true);
       }
-      if (held.moved) { this.tick(); this.sync(); }
+      if (held.moved) this.tick();
     });
     const drop = () => {
       if (!held) return;
-      this.nodes.get('h' + held.i)?.el.classList.remove('held');
+      this.nodes.get('h' + held.i)?.el.classList.remove('held'); globalThis.play?.('drop');
       if (held.moved) { this.game.serve(held.group); this.after(); }
       held = null;
     };
