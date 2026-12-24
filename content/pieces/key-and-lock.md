@@ -1,0 +1,41 @@
+---
+title: Key & Lock
+level: 70
+summary: A chained hole. It cannot move until you have swallowed the cats that hold its keys.
+says: Chained holes can't move until unlocked. Collect keys to unchain.
+also: [chain, padlock, keys, chained, unlock]
+art: {map: "BB\nBB", set: ["hole 0,0 lock y 3"]}
+picture: key-and-lock-colours
+picture_text: Two chained holes, and cats holding the keys.
+facts: {Kind: Hole, Moves: Not until it is unlocked}
+demo:
+  text: The blue hole is chained. The red cats hold the green keys.
+  map: |
+    BB.r
+    ...r
+    bRRb
+  set: ["hole 0,0 lock g 2", "cat 0,3 key g", "cat 1,3 key g"]
+---
+A **chained hole** has coloured chains across it and a padlock in the middle. Until you have collected enough keys, it is as solid as a wall.
+
+## How it works
+
+- The number on the padlock is how many keys are still needed. The hole's own number stays in the corner.
+- Swallow a cat that holds a key and you have the key. The padlock of that colour counts down at once, wherever it is.
+- At zero the chains fall off and the hole moves like any other.
+- A key fits only a padlock of its own colour. There are seven: green, dark blue, silver, red, gold, light blue and purple.
+
+:::warning
+The colour of the key has nothing to do with the colour of the cat that holds it. A red cat can hold a blue key.
+:::
+
+## With other pieces
+
+- **[[box|Boxes]] and [[cat-tower|towers]]:** the cats in them can hold keys. If you see fewer keys than the padlock asks for, the rest are in there.
+
+## Tips
+
+- Take the cats with keys first, and clear the way for the holes that need them.
+- With two padlocks, find the one that has to open first. On [[level 87]] the last red key can only be fetched by a hole that is chained itself.
+
+![Level 87: the dark blue hole has to be unlocked before the light blue one](key-and-lock-order)

@@ -1,0 +1,34 @@
+---
+title: Churu
+level: 16
+summary: Takes a whole hole off the board, with all the cats it still needs.
+says: Remove the selected hole.
+also: [remove hole, treat, snack]
+picture: churu-choose
+picture_text: Everything that stays lit can be picked.
+facts: {Used from: Third button under the board, What you pick: One hole}
+demo:
+  tool: churu
+  text: The two holes are in each other's way. Take one away.
+  map: |
+    bRBr
+---
+**Churu** takes a whole [[hole]] off the board, together with the cats it was waiting for. It opens more room than any other booster.
+
+## How to use it
+
+1. Tap Churu. The board goes dark, and every hole you can pick stays lit.
+2. Tap a hole. The cats it still needs jump in from wherever they are, over walls and other cats.
+3. The hole is gone.
+
+You can pick a hole with an [[axis-lock]] too. Using Churu starts the clock.
+
+## How to get it
+
+The first one is free on level 16. More come from the [[smelt-festival]], the [[christmas-pass]], [[sky-catstle]] and the [[reward-wheel]], or in [[offers-and-prices|packs]].
+
+:::tip
+Pick a large hole that has not swallowed anything yet. Its own cells and those of all its cats come free.
+:::
+
+The page of the [[balloon#which-booster-takes-what|Balloon]] compares the three boosters that take things away.

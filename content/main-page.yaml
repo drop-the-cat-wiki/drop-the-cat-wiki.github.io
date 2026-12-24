@@ -1,0 +1,10 @@
+# The first thing people see. The board is checked like all others: it must be possible to win it.
+intro: "Every piece, booster and event in Drop the Cat explained, and {solved} levels solved step by step."
+demo:
+  text: Go on, drag a hole. Each one swallows cats of its own colour.
+  map: |
+    GGr.g
+    ..r.g
+    oRRR.
+    o.r..
+    .OO..

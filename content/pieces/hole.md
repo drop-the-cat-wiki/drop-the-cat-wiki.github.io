@@ -1,0 +1,46 @@
+---
+title: Hole
+order: 1
+common: true
+summary: The thing you drag. It swallows cats of its own colour until its number runs out.
+also: [number, badge, swallow, drag]
+art: {map: "GG\nG."}
+facts: {Kind: Basic, Moves: "Yes, you drag it"}
+demo:
+  text: Drag the orange hole over both orange cats.
+  map: |
+    OO..
+    ...o
+    .o..
+---
+A **hole** is the only thing you move. Drag it over a [[cat]] of the same colour and the cat falls in.
+
+## How it moves
+
+- Up, down, left and right. Never diagonally, and it never turns.
+- One drag can go round corners. Keep your finger down and the hole follows.
+- The whole shape has to fit. A hole two cells wide cannot pass a gap one cell wide.
+- It stops at walls, at other holes and at cats of another colour.
+- It stays where you let go. Nothing slides or falls by itself.
+
+## The number
+
+The number in the corner is how many cats the hole **still needs**. It goes down by one for each cat. At zero the hole closes and disappears, and its space is free.
+
+- At the start the number is nearly always the same as the number of cells: a 2 × 2 hole needs four cats.
+- A hole keeps its full size until its last cat. A big one is in the way for a long time.
+
+:::tip
+Finish small numbers first. A hole that needs one or two cats is soon gone and leaves you room.
+:::
+
+## Special holes
+
+| Hole | What is different |
+|---|---|
+| [[axis-lock]] | Slides along one line only |
+| [[layer]] | A second hole waits under the first |
+| [[combined]] | Two holes move as one |
+| [[key-and-lock]] | Chained until you collect the keys |
+| [[star]] | Takes star cats only |
+| [[ice-hole]] | Frozen until other holes are full |

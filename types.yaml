@@ -1,0 +1,37 @@
+# The kinds of entry. A new kind: add a block here and make content/<folder>/ with one .md per entry.
+# colour is one of the cat colours. Its hole is the heading of the section on the main page.
+pieces:
+  title: Pieces and obstacles
+  one: Piece
+  colour: b
+  intro: Everything that can stand on a board, in the order you meet it.
+  question: What is that on my board?
+  facts: [Kind, Moves]
+boosters:
+  title: Boosters
+  one: Booster
+  colour: g
+  intro: Things you use up to get out of trouble.
+  question: What do the buttons under the board do?
+  facts: [Used from, What you pick]
+events:
+  title: Events
+  one: Event
+  colour: p
+  intro: What runs beside the levels, and what you can win.
+  question: What are all those icons on the home screen?
+  facts: [Where, Joining, Cost]
+items:
+  title: Coins, lives and more
+  one: Item
+  colour: y
+  intro: What the game counts, how to earn it and what it is good for.
+  question: What is this worth?
+  facts: [Get it from, Use it for]
+guides:
+  title: Guides
+  one: Guide
+  colour: u
+  intro: How to play, how to win, and how to close that card.
+  question: How do I…?
+  facts: []

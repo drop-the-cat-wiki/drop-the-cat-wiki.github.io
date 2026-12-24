@@ -1,0 +1,49 @@
+---
+title: Coins
+icon: coin
+common: true
+summary: The game's ordinary money. You get 40 for every win.
+also: [money, gold, currency]
+facts:
+  Per win: 40
+  Shown: Top right of the home screen and of every level
+  Mostly used for: More time after a loss
+---
+**Coins** are the ordinary money of the game. Every level you win pays 40, whether it is normal, Hard or Super Hard.
+
+From 10,000 on, your total is shortened. 10,880 coins is shown as 10.88K.
+
+## How to get coins
+
+| Source | Coins |
+|---|---|
+| Winning a level | 40 |
+| **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] |
+| [[smelt-festival]] | 50 to 400 a gift, and 5000 at the last step |
+| [[christmas-pass]], free row | 200 or 300 |
+| [[reward-wheel]] | 100 to 800 a chest |
+| [[leaderboard]] | 1000, 500 or 250 for the first three places |
+| [[heavenchase]] | A Big Prize of 10,000 or 20,000 |
+| [[free-coin]] | 100 or more, for trying other apps |
+| [[offers-and-prices|Packs]] | 1000 to 10,000, for real money |
+
+The win screen shows your total before the coins of that win are added.
+
+## What coins buy
+
+| Use | Price |
+|---|---|
+| **Keep Playing**: 20 more seconds when time runs out | 900 |
+| Starting [[heavenchase]] with a doubled prize | 300 |
+
+:::tip
+Think twice before you pay 900 coins for 20 seconds. That is the pay of more than 22 wins, and losing the level costs only one [[lives|life]] and your win streak.
+:::
+
+:::unknown
+What else the shop sells for coins.
+:::
+
+## Good to know
+
+After a win, wait a moment before you close the game. If you close it at once, the coins of that win can go missing.

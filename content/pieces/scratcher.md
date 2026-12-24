@@ -1,0 +1,38 @@
+---
+title: Scratcher
+level: 200
+common: true
+summary: A woven block that breaks when enough cats holding a paw are gone.
+says: Break scratcher by collecting hands.
+also: [scratching post, hand, paw, brown block, woven]
+art: {map: "%%\n%.", set: ["hole 0,0 hands 4"]}
+picture: scratcher
+picture_text: Four cats hold a paw, and the block says 4.
+facts: {Kind: Obstacle, Moves: "No"}
+demo:
+  text: The purple cat is walled in. Take both cats that hold a paw, and the block breaks.
+  map: |
+    PP.p
+    #%.p
+    u%.U
+  set: ["hole 1,1 hands 2", "cat 0,3 key hand", "cat 1,3 key hand"]
+---
+A **scratcher** is a brown woven block with a white number. Some cats hold a small striped paw. Each of those you take brings the block closer to breaking.
+
+## How it works
+
+- The number is how many cats **with a paw** still have to go. Other cats do not count.
+- A cat with a paw is an ordinary cat otherwise. A [[hole]] of its own colour swallows it.
+- **Cats can hide under the block.** On level 200 the two holes need four cats each, but only three of each colour are in sight.
+
+:::unknown
+Whether a whole hole can hide under a scratcher.
+:::
+
+## Tips
+
+:::tip
+Take the cats with a paw first, and keep room next to the block. What was hiding under it still needs a way out.
+:::
+
+- Compare the cats you see with the numbers on the holes. The missing ones are under the block or in a [[box]].

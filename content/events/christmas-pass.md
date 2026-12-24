@@ -1,0 +1,82 @@
+---
+title: Christmas Pass
+icon: christmas-pass
+level: 21
+summary: A ladder of rewards with a free row for everyone and a second row that costs money.
+also: [battle pass, season, premium]
+picture: christmas-pass
+picture_text: The pass page, with the free row on the left.
+facts:
+  Opens: Before level 21
+  Where: Snowman, right side of the home screen
+  Season: December 2026, until about 1 January
+  Free row: Yes
+  Second row: Costs money
+---
+The **Christmas Pass** is a ladder of rewards. Pass keys fill one tier after another, and each full tier unlocks a reward in the free row.
+
+## How it works
+
+1. Press **Start** when the new season card appears. This is free.
+2. Win levels. Winning probably gives you the pass keys that fill the bar.
+3. Tap the snowman on the home screen when it shows a red number. That is how many rewards are waiting.
+4. Tap **CLAIM** under each reward.
+
+:::tip
+Rewards wait until you claim them. Unlimited lives start as soon as you claim them, so leave those until you are about to play.
+:::
+
+## Free rewards
+
+| Tier | Free reward |
+|---|---|
+| Star | [[unlimited-lives]], 15 minutes |
+| 1 | [[card-collection|Card pack]] |
+| 2 | [[balloon]] |
+| 3 | [[churu]] |
+| 4 | 200 [[coins]] |
+| 5 | Card pack |
+| 6 | [[rocket]] |
+| 7 | [[time-freeze]] |
+| 8 | Balloon |
+| 9 | Unlimited lives, 30 minutes |
+| 10 | Card pack |
+| 11 | Churu |
+| 12 | Rocket |
+| 13 | 300 coins |
+| 14 | Unlimited lives, 45 minutes |
+| 15 | Card pack |
+| 16 | Churu |
+
+The star tier is open from the beginning. Later tiers need more keys. Before the Card Collection opens, tier 1 holds a Time Freeze instead.
+
+## The Christmas Pass row
+
+The row on the right belongs to people who buy the pass.
+
+| Tier | Christmas Pass reward |
+|---|---|
+| 1 | Gift box |
+| 2 | Unlimited lives, 15 minutes |
+| 3 | Two Balloons |
+| 4 | 400 coins |
+| 5 | Gift box |
+| 6 | Two Time Freezes |
+| 7 | Balloon |
+| 8 | Churu |
+| 9 | 500 coins |
+| 10 | Gift box |
+| 11 | Two Rockets |
+| 12 | 600 coins |
+| 13 | Unlimited lives, 1 hour |
+| 14 | Churu |
+| 15 | Gift box |
+| 16 | Two Rockets |
+
+:::cost
+**Activate** is a purchase. So is the **Christmas Pass Fever+** card that opens by itself now and then. Close that card with its red X. The prices are on [[offers-and-prices#the-pass|Offers and prices]].
+:::
+
+:::unknown
+What the tiers after 16 give.
+:::

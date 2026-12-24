@@ -1,0 +1,28 @@
+---
+title: Bubble
+icon: bubble
+summary: Saves your run in a competitive event once after you lose.
+also: [pop, wand]
+says: Failed in a competitive event? Use a Bubble! (One per challenge) Revive and keep competing!
+facts:
+  Kind: Event item
+  Use: Once per challenge
+  Where: Your bubbles are counted on the Bubble page, from the home screen
+---
+A **Bubble** saves your run in a competitive event after you lose a level. The page calls it Bubble Bubble. You can use one per challenge.
+
+## Where it works
+
+The game names these events:
+
+- [[sky-catstle]]
+- [[heavenchase]]
+- HeavenHold
+- LavaChase
+- Kitty's Fish Quest
+
+The last three do not run all the time, so you may not have seen them yet.
+
+:::unknown
+How to get more bubbles.
+:::
