@@ -12,7 +12,7 @@ There are **ten colours** of [[cat]], and each has its own markings. That helps 
 ## Easy to mix up
 
 - **Dark blue and black:** the black cat has a white chest and green eyes. The dark blue one is plain.
-- **Red and pink:** the red cat has a pale heart on its chest. The pink one has darker patches.
+- **Red and pink:** the red cat has a pale chest and shaggy sides. The pink one is smooth, with darker patches.
 - **Purple and dark blue:** the purple cat has a dark mask over its eyes.
 - **Yellow and orange:** the orange cat has brown patches. The yellow one has thin stripes.
 

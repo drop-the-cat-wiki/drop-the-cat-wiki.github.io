@@ -60,3 +60,14 @@ The build checks that the board can be won.
     python3 tools/import_levels.py
 
 reads the boards and plays saved by a separate solver project, which is not in this repository, and adds them to `data/levels.json`. Levels that already have a solution stay as they are.
+
+## Keeping the boards true to the game
+
+The cats and keys are the game's own pictures; everything else is drawn in `theme/board.js` with sizes and colours measured in the captures.
+
+    python3 tools/compare.py 16 150 -o sheet.png    # the game next to the wiki, and how far apart they are
+    python3 tools/make_sprites.py keys              # cuts pictures out again: sitting, lying, behind or keys
+
+Compare a few levels after every change to the drawing, and one with every new piece. Most levels score between 5 and 12;
+the cats blink and lean in the game, and what lies outside the board counts too, so 0 is not possible.
+Some cats seen from behind come from `debug/` of the solver, which is not kept for ever: the pictures in `images/cats` are the ones to keep.

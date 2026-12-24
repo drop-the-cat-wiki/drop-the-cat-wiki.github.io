@@ -126,6 +126,7 @@ errors += [f"the board of {k}: {v}" for k, v in drawn["check"].items() if v]
 # ---------- words ----------
 files = {}  # what goes into docs/, besides the pages
 for k, s in drawn["draw"].items(): files[f"img/{k}.svg"] = s.encode()
+for f in (HERE / "images/cats").glob("*.webp"): files[f"img/cats/{f.name}"] = f.read_bytes()
 def icon_of(e):
     if "art" in e.head: return f"img/art-{e.slug}.svg"
     for end in ("svg", "webp"):
@@ -284,10 +285,10 @@ files["board.js"] = ("{" + re.sub(r"^export ", "", code, flags=re.M) + "\nObject
 for f in ("style.css", "site.js"): files[f] = (HERE / "theme" / f).read_bytes()
 files |= {k: v.encode() for k, v in PAGES.items()}
 files[".nojekyll"] = b""  # GitHub Pages serves docs/ as it is
-SITE.mkdir(exist_ok=True); (SITE / "img").mkdir(exist_ok=True)
+SITE.mkdir(exist_ok=True); (SITE / "img/cats").mkdir(parents=True, exist_ok=True)
 for name, body in files.items():
     f = SITE / name
     if not f.exists() or f.read_bytes() != body: f.write_bytes(body)
-for f in [*SITE.glob("*.*"), *(SITE / "img").glob("*")]:
+for f in [*SITE.glob("*.*"), *(SITE / "img").rglob("*.*")]:
     if str(f.relative_to(SITE)) not in files: f.unlink()
 print(f"built {len(PAGES)} pages: {len(entries)} entries, {len(levels)} levels, {sum(map(len, files.values())) / 1e6:.1f} MB")

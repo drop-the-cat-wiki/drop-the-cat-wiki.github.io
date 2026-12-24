@@ -8,13 +8,12 @@
 // k is a colour letter, with * for stars: w k n b r p u g y o.
 
 export const NAMES = {w: 'white', k: 'black', n: 'dark blue', b: 'light blue', r: 'red', p: 'pink', u: 'purple', g: 'green', y: 'yellow', o: 'orange'};
-// fur, outline, light fur, markings, inside of a hole (top, bottom)
+// Measured in the game: rim of a hole, outline, inside of a hole (top, bottom).
 const INK = {
-  w: ['#ffffff', '#5b7681', '#ffffff', '#c6dce3', '#92a9b1', '#3c4a4f'], k: ['#40514a', '#1a2420', '#f1f6f4', '#2b3933', '#47584f', '#131a17'],
-  n: ['#5257bd', '#20225c', '#6f74d6', '#3a3e98', '#3b3f94', '#14163c'], b: ['#54a9e8', '#0e4675', '#dbf0fc', '#2b7dbd', '#1f69a5', '#07294a'],
-  r: ['#ff7b82', '#821722', '#ffe3dc', '#e04f5b', '#a3202c', '#3a070c'], p: ['#ffa3db', '#8c1859', '#ffc4e8', '#ff6fc0', '#a92068', '#430a28'],
-  u: ['#cb90ff', '#561a80', '#dcb4ff', '#64278c', '#7a33a8', '#2c0c44'], g: ['#b9e926', '#3f6900', '#f5ffd2', '#8fc20a', '#5c9410', '#1f3806'],
-  y: ['#ffdb62', '#8f5c00', '#fff5cb', '#f0b429', '#c98604', '#583600'], o: ['#f8a540', '#6d3511', '#fff0d2', '#8f4f20', '#b65a17', '#3f1c06'],
+  w: ['#f9fdff', '#577074', '#91b9c3', '#3d4e52'], k: ['#5c6862', '#242f28', '#304b32', '#141f16'], n: ['#5354b7', '#282a60', '#404187', '#1d1e44'],
+  b: ['#50a5df', '#0c4278', '#1c5893', '#093058'], r: ['#f76e74', '#80131c', '#9d2832', '#3d070b'], p: ['#ff7ec7', '#771146', '#c1498f', '#5b0d36'],
+  u: ['#d589f7', '#50186c', '#8b4bab', '#3c1250'], g: ['#bbeb13', '#2f5813', '#599106', '#25460f'], y: ['#ffe74a', '#8b5608', '#cf8b03', '#623c06'],
+  o: ['#f59b3a', '#6a3210', '#af4703', '#481e05'],
 };
 const C = 100, CARDINAL = {up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1]};
 const colour = k => INK[k[0]];
@@ -127,8 +126,8 @@ export class Game {
 }
 
 // ---------- drawing ----------
-// Rounded outline round a set of cells, moved outwards by `out`.
-function outline(cells, out, radius) {
+// Rounded outline round a set of cells, moved outwards by `out`. `hollow` is the radius of corners that point inwards.
+function outline(cells, out, radius, hollow = radius) {
   const has = new Set(cells.map(q => q[0] + ',' + q[1])), next = new Map();
   const add = (a, b) => { const k = a + ''; next.has(k) ? next.get(k).push(b) : next.set(k, [b]); };
   for (const [r, c] of cells) {
@@ -156,38 +155,22 @@ function outline(cells, out, radius) {
       corners.push({x: q[0] * C + (a[1] + b[1]) * out, y: q[1] * C - (a[0] + b[0]) * out, a, b});
     }
     corners.forEach((q, i) => {
-      const f = v => +v.toFixed(1);
-      d += `${i ? 'L' : 'M'}${f(q.x - q.a[0] * radius)} ${f(q.y - q.a[1] * radius)}Q${f(q.x)} ${f(q.y)} ${f(q.x + q.b[0] * radius)} ${f(q.y + q.b[1] * radius)}`;
+      const f = v => +v.toFixed(1), R = q.a[0] * q.b[1] > q.a[1] * q.b[0] ? radius : hollow;
+      d += `${i ? 'L' : 'M'}${f(q.x - q.a[0] * R)} ${f(q.y - q.a[1] * R)}Q${f(q.x)} ${f(q.y)} ${f(q.x + q.b[0] * R)} ${f(q.y + q.b[1] * R)}`;
     });
     d += 'Z';
   }
   return d;
 }
-const number = (x, y, n, size = 30, edge = '#2f5a10') => `<text x="${x}" y="${y}" font-size="${size}" class="num" stroke="${edge}">${n}</text>`;
-const STAR = (x, y, s) => `<path d="M0-10 3-3.5 10-3 4.600 1.700 6.300 9 0 5 -6.300 9 -4.600 1.700 -10-3 -3-3.500Z" transform="translate(${x} ${y}) scale(${s}) rotate(12)" fill="#8ff4ff" stroke="#17a8c9" stroke-width="1.600" stroke-linejoin="round"/>`;
-const keyShape = (x, y, k, s = 1) => { const [f, o] = colour(k === 'w' ? 'w' : k); return `<g transform="translate(${x} ${y}) rotate(-35) scale(${s})" fill="${k === 'w' ? '#dfeaf0' : f}" stroke="${o}" stroke-width="4" stroke-linejoin="round"><path d="M-6-5H26V5H22V13H15V5H9V11H3V5H-6Z"/><circle cx="-14" cy="0" r="12"/><circle cx="-14" cy="0" r="3.500" fill="#fff"/></g>`; };
-
+const number = (x, y, n, size = 44, edge = '#2e6001') => `<text x="${x}" y="${y}" font-size="${size}" class="num" stroke="${edge}">${n}</text>`;
+// The cats, their stars and keys are the game's own pictures, cut out by tools/make_sprites.py: one cell and a tenth around it.
+const picture = (name, y = 0) => `<image href="img/cats/${name}.webp" x="-10" y="${y - 10}" width="120" height="120"/>`;
+const STAR = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-73.500 -13)">${picture('star')}</g>`;
+const STARS = (x, y) => STAR(x - 17, y - 26, .85) + STAR(x + 18, y - 23, .5) + STAR(x + 5, y + 10, .78);
+const FLAME = '<path d="M8 62C-4 30 12 22 20 6 26 12 27 16 27 20 32 8 44 2 46-20 62-8 66 0 66 12 70 10 72 6 72 0 88 14 100 34 92 62Z" fill="#ff7a2a" opacity=".5"/><path d="M30 34C32 18 44 14 48 0 58 10 68 18 68 34Z" fill="#ffd34a" opacity=".55"/>';
+const CROSS = '<g transform="translate(77 27) scale(.8)" fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="10"><path id="a" d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16"/></g><path d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16" stroke="#f2394b" stroke-width="5"/></g>'.replace(' id="a"', '');
 export function cat(k, o = {}) {
-  const [fur, line, light, mark] = colour(k), c = k[0];
-  const eye = {w: '#1c50c8', n: '#ffe27a', u: '#9ff0ff'}[c] ?? '#2a1a1a';
-  const clip = 'M20 93C11 72 12 48 19 34L18 9Q19 6 23 8L39 21Q50 18 61 21L77 8Q81 6 82 9L81 34C88 48 89 72 80 93Q50 100 20 93Z';
-  const marks = {
-    w: `<path d="M20 93C14 84 13 76 14 70Q50 86 86 70 87 82 80 93 50 100 20 93Z" fill="${mark}"/>`,
-    k: `<path d="M50 44C62 52 66 66 58 82Q50 90 42 82C34 66 38 52 50 44Z" fill="${light}"/>`,
-    n: `<path d="M20 93C14 84 13 76 14 70Q50 86 86 70 87 82 80 93 50 100 20 93Z" fill="${mark}"/>`,
-    b: `<path d="M50 52C61 58 62 74 50 84 38 74 39 58 50 52Z" fill="${light}"/><path d="M50 20v12M40 21l2 9M60 21l-2 9M14 60l11 2M13 70l11 0M86 60l-11 2M87 70l-11 0" stroke="${mark}" stroke-width="5" stroke-linecap="round"/>`,
-    r: `<path d="M50 85C30 72 32 56 42 56 48 56 50 61 50 61S52 56 58 56C68 56 70 72 50 85Z" fill="${light}"/>`,
-    p: `<path d="M56 19 77 8 82 9 81 34C70 40 58 34 56 19ZM12 66C26 62 36 76 32 97L20 93C14 84 12 74 12 66Z" fill="${mark}"/>`,
-    u: `<ellipse cx="50" cy="42" rx="27" ry="17" fill="${mark}"/>`,
-    g: `<path d="M50 88 34 74 39 72 32 62 41 61 40 54 50 57 60 54 59 61 68 62 61 72 66 74Z" fill="${light}"/>`,
-    y: `<ellipse cx="50" cy="74" rx="21" ry="17" fill="${light}"/><path d="M50 20v11M41 21l1 8M59 21l-1 8M15 58l9 2M85 58l-9 2" stroke="${mark}" stroke-width="5" stroke-linecap="round"/>`,
-    o: `<ellipse cx="50" cy="75" rx="24" ry="19" fill="${light}"/><path d="M54 19 77 8 82 9 81 34C70 40 56 34 54 19ZM12 62C24 60 28 72 24 84L18 88C13 78 12 70 12 62Z" fill="${mark}"/>`,
-  }[c];
-  const face = c === 'u' ? '#f3e2ff' : c === 'k' ? '#f1f6f4' : line;
-  return `<g class="cat"><path d="${clip}" fill="${fur}"/><path d="M24 14 35 23 24 30ZM76 14 65 23 76 30Z" fill="#ffd3cd"/>${marks}
-<path d="${clip}" fill="none" stroke="${line}" stroke-width="4.500" stroke-linejoin="round"/><path d="M50 96V88M41 95Q41 87 50 88 59 87 59 95" fill="none" stroke="${line}" stroke-width="3.500" stroke-linecap="round"/>
-<circle cx="37" cy="40" r="4.200" fill="${c === 'k' ? '#b8f04a' : eye}"/><circle cx="63" cy="40" r="4.200" fill="${c === 'k' ? '#b8f04a' : eye}"/><path d="M43 45Q46.500 50 50 45 53.500 50 57 45" fill="none" stroke="${face}" stroke-width="3" stroke-linecap="round"/>
-${k[1] ? STAR(78, 17, 1.7) : ''}${o.cut ? scissors(o.cut) : ''}${o.key === 'hand' ? HAND : o.key ? keyShape(48, 72, o.key) : ''}${o.angry ? `<path d="M50-12C62 0 54 6 62 8 70 6 68 0 68 0 80 14 74 28 62 27H38C24 26 24 10 36 2 36 10 42 10 44 6 47 0 45-4 50-12Z" fill="#ff8a1f" stroke="#c93a00" stroke-width="3"/><path d="M50 4C56 11 58 24 50 25 42 25 42 14 50 4Z" fill="#ffe04a"/>${number(50, 78, o.angry, 40, '#7a2a2c')}` : ''}</g>`;
+  return `<g class="cat">${picture(k[0])}${k[1] ? STAR(73.5, 13, 1) : ''}${o.cut ? scissors(o.cut) : ''}${o.key === 'hand' ? HAND : o.key ? picture('key-' + o.key) : ''}${o.angry ? FLAME + CROSS + number(50, 80, o.angry, 52, '#7a2a2c') : ''}</g>`;
 }
 const scissors = k => { const [f, o] = colour(k), ring = k === 'w' ? '#c6dce3' : f; return `<g transform="translate(20 34)" stroke="${o}" stroke-width="4" stroke-linejoin="round"><path d="M-22-24Q-14-32-9-24L8 6-2 12ZM14-34Q24-34 21-24L8 10-3 4Z" fill="#959595"/><g fill="none"><circle cx="-8" cy="25" r="10" stroke-width="13"/><circle cx="23" cy="19" r="10" stroke-width="13"/><g stroke="${ring}" stroke-width="6"><circle cx="-8" cy="25" r="10"/><circle cx="23" cy="19" r="10"/></g></g></g>`; };
 // The rope over its striped floor: from one end of its cells to the other, as many times as it has strands.
@@ -199,60 +182,73 @@ function rope(h, id) {
   const stripes = `<pattern id="r${id}" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0H34V34H0Z" fill="#f7cd6e"/><path d="M0 0H15V34H0Z" fill="#a3896e"/></pattern>`;
   const strands = Array.from({length: h.rope.n}, (_, i) => (i - (h.rope.n - 1) / 2) * 24).map(at => {
     const p = way.map(([r, c]) => [c * C + 50 + at, r * C + 50 + at]), d = 'M' + p.map(q => q.join(' ')).join('L'), ends = [p[0], p.at(-1)];
-    return `<g fill="none" stroke-linejoin="round"><path d="${d}" stroke="${o}" stroke-width="14"/><path d="${d}" stroke="${f}" stroke-width="7"/></g>` + ends.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${f}" stroke="${o}" stroke-width="4"/>`).join('');
+    return `<g fill="none" stroke-linejoin="round"><path d="${d}" stroke="${o}" stroke-width="14"/><path d="${d}" stroke="${f}" stroke-width="7"/></g>` + ends.map(([x, y]) => `<path d="M${x - 5} ${y}h10v24h-10Z" fill="${f}" stroke="${o}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="14" fill="${f}" stroke="${o}" stroke-width="4"/>`).join('');
   }).join('');
   return `<defs>${stripes}</defs>${h.cells.map(([r, c]) => `<rect x="${c * C + 4}" y="${r * C + 4}" width="92" height="92" rx="9" fill="url(#r${id})"/>`).join('')}${strands}`;
 }
 const HAND = '<g transform="translate(20 70) rotate(-18)" stroke="#4d3826" stroke-width="4" stroke-linejoin="round"><path d="M-10-6H10L12 28H-12Z" fill="#fff8ea"/><path d="M-17-18Q-18-34-8-32 0-42 8-32 18-34 17-18 16-4 0-4-16-4-17-18Z" fill="#8a6a4c"/><circle cy="-15" r="5.500" fill="#ffb3b8" stroke="none"/><path d="M-9-25h.1M0-28h.1M9-25h.1" stroke="#ffb3b8" stroke-width="6" stroke-linecap="round"/></g>';
-const SAND = '<circle cx="26" cy="30" r="3" fill="#d6a"/><circle cx="70" cy="62" r="3" fill="#6cd"/><circle cx="58" cy="24" r="2.500" fill="#b99a6b"/><circle cx="34" cy="74" r="2.500" fill="#b99a6b"/>';
+const SAND = '<path d="M12 34Q34 22 56 32T100 28V52Q76 62 50 52T0 58V40Z" fill="#d9c79f" opacity=".5"/><circle cx="26" cy="30" r="3" fill="#f659e8"/><circle cx="70" cy="66" r="3" fill="#7eeaf5"/><circle cx="58" cy="22" r="2.500" fill="#fff"/><circle cx="34" cy="76" r="2.500" fill="#b9a68a"/><circle cx="80" cy="42" r="2" fill="#fff"/>';
+const ICE = '<path d="M0 22 46 0 74 40 30 62Z" fill="#fff" opacity=".28"/><path d="M74 40 100 14V74L52 100Z" fill="#00d3ef" opacity=".55"/><path d="M0 70 30 62 52 100H8Z" fill="#fff" opacity=".4"/><path d="M0 22 46 0 74 40 30 62ZM74 40 100 14M30 62 52 100 74 40M0 70 30 62" fill="none" stroke="#fff" stroke-width="1.200" opacity=".6"/>';
 // A fence along one side of a cell, seen from the front above and below and from its end left and right.
 const FENCE = ([r, c, side]) => {
   const [x, y] = [c * C, r * C], bar = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.500"/>`;
   const wood = side === 'up' || side === 'down'
-    ? (t => bar(x + 3, t + 8, 94, 6) + bar(x + 3, t + 19, 94, 6) + [3, 24.5, 46, 67.5, 86].map(o => bar(x + o, t, 11, 30)).join(''))(side === 'up' ? y - 12 : y + 68)
+    ? (t => bar(x + 3, t + 8, 94, 6) + bar(x + 3, t + 19, 94, 6) + [3, 24.5, 46, 67.5, 86].map(o => bar(x + o, t, 11, 30)).join(''))(side === 'up' ? y - 21 : y + 69)
     : (l => [2, 35, 68].map(o => bar(l, y + o, 11, 31)).join(''))(side === 'left' ? x + 1 : x + 88);
   return `<g fill="#fd8121" stroke="#811b06" stroke-width="3">${wood}</g>`;
 };
 export function hole(h, id = 'x') {
-  const cells = h.cells, [r1, c1] = [...cells].sort((a, b) => b[0] - a[0] || b[1] - a[1])[0];
+  const cells = h.cells, corner = up => [...cells].sort((a, b) => (up ? a[0] - b[0] : b[0] - a[0]) + b[1] - a[1] || b[1] - a[1])[0];
+  // The number stands on the cell furthest down and right, or up and right if a fence is in the way.
+  const low = corner(false), under = h.gates?.some(g => g[0] === low[0] && g[1] === low[1] && (g[2] === 'down' || g[2] === 'right')), [r1, c1] = corner(under);
   const mid = v => { const s = cells.map(q => q[v]); return (Math.min(...s) + Math.max(...s) + 1) * C / 2; };
-  // A lock or the number on the ice stands in the middle, or on the cell nearest to it if the middle is not on the hole.
-  const inside = (y, x) => [[-1, -1], [-1, 1], [1, -1], [1, 1]].every(([a, b]) => cells.some(q => q[0] === Math.floor((y + a * 9) / C) && q[1] === Math.floor((x + b * 9) / C)));
-  const near = [...cells].sort((a, b) => Math.hypot(a[0] * C + 50 - mid(0), a[1] * C + 50 - mid(1)) - Math.hypot(b[0] * C + 50 - mid(0), b[1] * C + 50 - mid(1)))[0];
-  const [ny, nx] = inside(mid(0), mid(1)) ? [mid(0), mid(1)] : [near[0] * C + 50, near[1] * C + 50];
+  // A lock, the number on the ice and the stars stand in the middle of a rectangle, or of the longest straight line of any other shape.
+  const lines = v => [...new Set(cells.map(q => q[v]))].flatMap(at => cells.filter(q => q[v] === at).map(q => q[1 - v]).sort((a, b) => a - b).reduce((l, p) => { const o = l.at(-1); o && o.to === p ? o.to++ : l.push({at, from: p, to: p + 1}); return l; }, [])).sort((a, b) => b.to - b.from - a.to + a.from);
+  const [row] = lines(0), [column] = lines(1), middle = l => (l.from + l.to) * C / 2;
+  const onRow = [row.at * C + 50, middle(row)], onColumn = [middle(column), column.at * C + 50], full = cells.length * C * C === mid(0) * mid(1) * 4;
+  const [ny, nx] = full ? [mid(0), mid(1)] : row.to - row.from >= column.to - column.from ? onRow : onColumn;
   const bone = () => {
-    const v = h.axis === 'v', line = v ? cells.filter(q => q[1] === near[1]) : cells.filter(q => q[0] === near[0]), s = line.map(q => q[v ? 0 : 1]), a = Math.min(...s) * C, n = (Math.max(...s) + 1) * C - a;
-    const len = Math.max(76, n - 46), ribs = Array.from({length: Math.max(1, Math.round(len / 26) - 2)}, (_, i, k = Math.max(1, Math.round(len / 26) - 2)) => `M-9 ${-len / 2 + 26 + (i + .5) * (len - 52) / k}h18`).join('');
-    return `<g transform="translate(${v ? near[1] * C + 50 : a + n / 2} ${v ? a + n / 2 : near[0] * C + 50}) rotate(${v ? 0 : 90})" stroke-linejoin="round" stroke-linecap="round"><path d="M0 ${-len / 2 + 14}V${len / 2 - 14}${ribs}" stroke="#5a4a44" stroke-width="13" fill="none"/><path d="M0 ${-len / 2}l15 20H-15ZM0 ${len / 2}l15-20H-15Z" fill="#fff8ea" stroke="#5a4a44" stroke-width="4"/><path d="M0 ${-len / 2 + 14}V${len / 2 - 14}${ribs}" stroke="#fff8ea" stroke-width="6.500" fill="none"/></g>`;
+    const v = h.axis === 'v', l = v ? column : row, n = (l.to - l.from) * C;
+    const len = n > C ? 170 : 92, t = len / 2, count = Math.max(2, Math.round((len - 58) / 19)), at = i => -t + 32 + (i + .5) * (len - 62) / count;
+    const ribs = Array.from({length: count}, (_, i) => `M-10 ${at(i).toFixed(1)}H10`).join(''), spine = `M0 ${-t + 26}V${t - 24}`;
+    const ends = `M0 ${-t}Q4 ${-t} 18 ${-t + 17} 22 ${-t + 28} 12 ${-t + 29}H-12Q-22 ${-t + 28}-18 ${-t + 17}-4 ${-t} 0 ${-t}ZM0 ${t - 28}Q8 ${t - 28} 14 ${t - 33} 22 ${t - 24} 16 ${t - 15} 6 ${t} 0 ${t}T-16 ${t - 15}Q-22 ${t - 24}-14 ${t - 33}-8 ${t - 28} 0 ${t - 28}Z`;
+    return `<g transform="translate(${full ? `${mid(1)} ${mid(0)}` : v ? `${onColumn[1]} ${onColumn[0]}` : `${onRow[1]} ${onRow[0]}`}) rotate(${v ? 0 : -90})" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${spine}${ribs}" stroke="#5a3a34" stroke-width="13"/><path d="${ends}" stroke="#5a3a34" stroke-width="5"/><path d="${spine}${ribs}" stroke="#fff8ea" stroke-width="8"/><path d="${ends}" fill="#fff8ea"/><circle cx="5" cy="${-t + 16}" r="3" fill="#3a2420"/><path d="M0 ${t - 17}v8M-8 ${t - 19}l-3 5M8 ${t - 19}l3 5" stroke="#c9b48f" stroke-width="2.500"/></g>`;
   };
+  const ring = (inset, fill) => `<path d="${outline(cells, -inset, Math.max(1.5, 13 - inset), 3 + inset * .8)}" fill="${fill}"/>`;
   if (h.rope) return rope(h, id);
   if (h.hands) return `<path d="${outline(cells, -5, 13)}" fill="#a58d70" stroke="#4d3826" stroke-width="5"/><path d="${outline(cells, -14, 8)}" fill="none" stroke="#6d553e" stroke-width="4"/>${cells.map(([r, c]) => `<path transform="translate(${c * C} ${r * C})" d="M22 32Q36 20 50 32T78 32M22 52Q36 40 50 52T78 52M22 72Q36 60 50 72T78 72" fill="none" stroke="#7d6449" stroke-width="5" stroke-linecap="round"/>`).join('')}${number(nx, ny + 17, h.hands, 50, '#4d3826')}`;
-  if (h.sand) return `<path d="${outline(cells, -5, 13)}" fill="#e9dfc9" stroke="#6b5540" stroke-width="4"/><path d="${outline(cells, -13, 8)}" fill="none" stroke="#fffaf0" stroke-width="5"/>${cells.map(([r, c]) => `<g transform="translate(${c * C} ${r * C})">${SAND}</g>`).join('')}${h.axis ? bone() : ''}`;
-  if (h.ice > 0) return `<path d="${outline(cells, -5, 14)}" fill="#6fe9f7" stroke="#007697" stroke-width="5"/><path d="${outline(cells, -13, 9)}" fill="none" stroke="#c9fbff" stroke-width="5"/>${cells.map(([r, c]) => `<path transform="translate(${c * C} ${r * C})" d="M20 24 58 18 44 52ZM62 50 82 34 78 80ZM24 80 48 62 56 84Z" fill="#fff" opacity=".55"/>`).join('')}${number(nx, ny + 15, h.ice, 46)}`;
-  const [fur, line, , , top, deep] = colour(h.k), rim = h.layers[0] && colour(h.layers[0].k), inset = rim ? 13 : 6;
-  const grad = `<linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".75" stop-color="${deep}"/></linearGradient>`;
-  const [by, bx] = [(r1 + 1) * C - inset - 21 - (h.gates?.some(g => g[2] === 'down') ? 34 : 0), (c1 + 1) * C - inset - 21];
-  let s = `<defs>${grad}</defs>` + (rim ? `<path d="${outline(cells, -4, 15)}" fill="${rim[0]}" stroke="${rim[1]}" stroke-width="4"/>` : '') +
-    `<path d="${outline(cells, -inset, 13)}" fill="url(#g${id})" stroke="${line}" stroke-width="9"/><path d="${outline(cells, -inset, 13)}" fill="none" stroke="${h.k[0] === 'k' ? '#5d7168' : fur}" stroke-width="5"/>`;
-  if (h.k[1]) s += cells.map(([r, c], i) => STAR(c * C + 34 + i * 17 % 30, r * C + 30 + i * 29 % 34, .9) + STAR(c * C + 66 - i * 13 % 26, r * C + 62 - i * 11 % 20, .6)).join('');
-  if (h.axis) s += bone();
+  if (h.sand) return `${ring(0, '#6b5540')}${ring(3.4, '#efeae0')}${ring(7.6, '#d7cfbf')}${ring(11.6, '#a99679')}<path d="${outline(cells, -14.5, 1, 12)}" fill="#e6dcc5"/><clipPath id="c${id}"><path d="${outline(cells, -14.5, 1, 12)}"/></clipPath><g clip-path="url(#c${id})">${cells.map(([r, c]) => `<g transform="translate(${c * C} ${r * C})">${SAND}</g>`).join('')}</g>${h.axis ? bone() : ''}`;
+  if (h.ice > 0) return `<clipPath id="c${id}"><path d="${outline(cells, -8, 5, 12)}"/></clipPath>${ring(0, '#007697')}${ring(3.8, '#00d7fd')}${ring(8, '#6fe7e6')}<g clip-path="url(#c${id})">${cells.map(([r, c]) => `<g transform="translate(${c * C} ${r * C})">${ICE}</g>`).join('')}</g>${number(nx, ny + 18, h.ice, 52)}`;
+  // Seen from above: the walls of the hole are lit at the top, and its dark ground is the same shape, lower down and out of focus.
+  const [fur, line, top, deep] = colour(h.k), next = h.layers[0] && colour(h.layers[0].k), e = next ? 6.4 : 0, wall = next ? 17 : 11.7;
+  let s = `<defs><clipPath id="c${id}"><path d="${outline(cells, -wall, 1.5, 12)}"/></clipPath><filter id="f${id}" filterUnits="userSpaceOnUse" x="-60" y="-60" width="${mid(1) * 2 + 160}" height="${mid(0) * 2 + 160}"><feGaussianBlur stdDeviation="9 18"/></filter></defs>` +
+    (next ? ring(0, next[1]) + ring(3.9, next[0]) : '') + ring(e, line) + ring(next ? 8.8 : 3.8, fur) + ring(wall, top) +
+    `<g clip-path="url(#c${id})"><path d="${outline(cells, 11 - wall - 10, 6)}" transform="translate(0 46)" fill="${deep}" filter="url(#f${id})"/></g>`;
+  if (h.k[1]) s += STARS(nx, ny) + (!full && cells.length > 3 ? (ny === onRow[0] && nx === onRow[1] ? STARS(onColumn[1], onColumn[0]) : STARS(onRow[1], onRow[0])) : '');
+  let badge = '';
+  if (h.need > 0) { const [x, y] = [(c1 + 1) * C - 47.7, under ? r1 * C + .3 : (r1 + 1) * C - 47.7]; badge = `<rect x="${x + 1.7}" y="${y + 1.7}" width="44" height="44" rx="12" fill="${fur}" stroke="${line}" stroke-width="3.400"/>${number(x + 22.5, y + 37.5, h.need)}`; }
+  s += badge + (h.axis ? bone() : '');
   if (h.gates) s += h.gates.map(FENCE).join('');
-  if (h.need > 0) s += `<rect x="${bx - 20}" y="${by - 20}" width="40" height="40" rx="10" fill="${fur}" stroke="${line}" stroke-width="3"/>` + number(bx, by + 11, h.need);
   if (h.lock?.n > 0) {
-    const [f, o] = colour(h.lock.key), metal = h.lock.key === 'w' ? '#dfeaf0' : f, span = (v, at) => { const q = cells.filter(q => Math.abs(q[v] * C + 50 - at) <= 50).map(q => q[1 - v]); return [Math.min(...q) * C + 12, (Math.max(...q) + 1) * C - 12]; },
-      across = span(0, ny), upright = span(1, nx), wide = across[1] - across[0] >= upright[1] - upright[0],
-      bars = [-13, 13].map(o => (wide ? `M${across[0]} ${ny + o}H${across[1]}` : `M${nx + o} ${upright[0]}V${upright[1]}`)).join('') + (across[1] - across[0] === upright[1] - upright[0] ? [-13, 13].map(o => `M${nx + o} ${upright[0]}V${upright[1]}`).join('') : '');
-    s += `<path d="${bars}" stroke="${o}" stroke-width="11"/><path d="${bars}" stroke="${metal}" stroke-width="6"/><g transform="translate(${nx} ${ny})"><path d="M-15-8V-22A15 15 0 0 1 15-22V-8" fill="none" stroke="${o}" stroke-width="13"/><path d="M-15-8V-22A15 15 0 0 1 15-22V-8" fill="none" stroke="${metal}" stroke-width="7"/><rect x="-25" y="-10" width="50" height="42" rx="9" fill="${metal}" stroke="${o}" stroke-width="4"/>${number(0, 23, h.lock.n, 32)}</g>`;
+    // Bars along both lines where they cross in the middle, else along the longer one, or the upright one.
+    const [f, o] = colour(h.lock.key), metal = h.lock.key === 'w' ? '#dfeaf0' : f, both = full ? mid(0) === mid(1) : onRow + '' === onColumn + '', wide = row.to - row.from > column.to - column.from;
+    const [ny, nx] = full ? [mid(0), mid(1)] : wide ? onRow : onColumn, bar = (l, at, flat) => [-13, 13].map(o => flat ? `M${l.from * C + 5} ${at + o}H${l.to * C - 5}` : `M${at + o} ${l.from * C + 5}V${l.to * C - 5}`).join('');
+    const bars = (wide || both ? bar(row, ny, true) : '') + (!wide || both ? bar(column, nx, false) : '');
+    s += `<path d="${bars}" stroke="${o}" stroke-width="11"/><path d="${bars}" stroke="${metal}" stroke-width="6"/><g transform="translate(${nx} ${ny})"><path d="M-15-8V-22A15 15 0 0 1 15-22V-8" fill="none" stroke="${o}" stroke-width="13"/><path d="M-15-8V-22A15 15 0 0 1 15-22V-8" fill="none" stroke="${metal}" stroke-width="7"/><rect x="-25" y="-10" width="50" height="42" rx="9" fill="${metal}" stroke="${o}" stroke-width="4"/>${number(0, 25, h.lock.n, 40)}</g>`;
   }
   return s;
 }
-export function box(b) {
-  const front = b.queue[0], second = b.queue[1], n = b.queue.length;
-  if (b.tower) return `<rect x="10" y="30" width="80" height="62" rx="16" fill="#d5bd9b" stroke="#7d654d" stroke-width="4"/><rect x="22" y="40" width="56" height="44" rx="12" fill="#ffc7c7" stroke="#d98a8f" stroke-width="3"/><g fill="#fff3cb"><ellipse cx="50" cy="66" rx="10" ry="8"/><circle cx="37" cy="57" r="4.500"/><circle cx="46" cy="51" r="4.500"/><circle cx="55" cy="51" r="4.500"/><circle cx="63" cy="57" r="4.500"/></g>${n ? `<g transform="translate(9 -14) scale(.82)">${front.k ? cat(front.k, front) : HIDDEN}</g>${number(50, 98, n, 40)}` : ''}`;
-  const yarn = second && (colour(second.k || 'w'));
-  return `<path d="M14 26H86V90H14Z" fill="#8b691b" stroke="#5d430c" stroke-width="4"/>${second ? `<g transform="translate(14 -4) scale(.72)">${second.k ? cat(second.k, second) : HIDDEN}</g>` : ''}${front ? `<g transform="translate(9 12) scale(.82)">${front.k ? cat(front.k, front) : HIDDEN}</g>` : ''}
-<path d="M14 26 0 38V84L14 90ZM86 26 100 38V84L86 90Z" fill="#e1af46" stroke="#5d430c" stroke-width="4" stroke-linejoin="round"/><path d="M12 74H88V96H12Z" fill="#e1af46" stroke="#5d430c" stroke-width="4" stroke-linejoin="round"/>
-${second ? `<path d="M2 102Q-14 116-22 104" fill="none" stroke="${yarn[1]}" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="88" r="23" fill="${yarn[0]}" stroke="${yarn[1]}" stroke-width="4"/><path d="M-4 80Q12 70 27 80M-6 92Q12 80 31 92" fill="none" stroke="${yarn[1]}" stroke-width="2.500" opacity=".5"/>${number(12, 99, n, 32)}` : ''}`;
+// Cats in a box above or beside the board show their faces, those below it their backs. A cat on a tower lies down.
+export function box(b) { // the side of a box that opens onto the board has no flap
+  const [front, second] = b.queue, n = b.queue.length, up = b.dir === 'up', down = b.dir === 'down';
+  const base = '<path d="M9 86H90V97Q90 103 84 103H15Q9 103 9 97Z" fill="#e89c9c" stroke="#cf8583" stroke-width="2"/><rect x="8" y="8" width="84" height="80" rx="8" fill="#ffc3c1"/><path d="M2 9H12V70Q12 80 22 80H78Q88 80 88 70V9H98V74Q98 92 80 92H20Q2 92 2 74Z" fill="#cdb594" stroke="#8a7155" stroke-width="3.500" stroke-linejoin="round"/>';
+  if (b.tower) return base + (n ? (front.k ? picture('lying-' + front.k[0], -30) + (front.k[1] ? STAR(76, 2, .9) : '') : `<g transform="translate(9 -14) scale(.82)">${HIDDEN}</g>`) + number(49, 103, n, 44) : '');
+  const show = (q, y) => q ? `<g transform="translate(0 ${y})">${!q.k ? HIDDEN : down ? picture('behind-' + q.k[0], -20) + (q.k[1] ? STAR(73.5, -7, 1) : '') + (q.key && q.key !== 'hand' ? picture('key-' + q.key, -20) : '') : cat(q.k, q)}</g>` : '';
+  const cats = down ? show(front, front?.k ? 0 : -19) + show(second, second?.k ? 35 : 16) : show(second, up ? -14 : -30) + show(front, up ? 19 : -8), yarn = second && colour(second.k || 'w'), top = down ? 4 : -9;
+  return `<g stroke="#7a4f12" stroke-width="4" stroke-linejoin="round"><path d="M6 ${top}H95V84H6Z" fill="#8b691b"/><path d="M8 ${top + 2}H93V${top + 24}H8Z" fill="#a57e27" stroke="none"/><path d="${b.dir === 'right' ? '' : `M6 ${top + 2} -5 ${top - 4}V66L6 74Z`}${b.dir === 'left' ? '' : `M95 ${top + 2} 106 ${top - 4}V66L95 74Z`}" fill="#e1af46"/></g>
+<svg x="-20" y="-60" width="140" height="146" viewBox="-20 -60 140 146">${cats}</svg>
+<g stroke="#7a4f12" stroke-width="4" stroke-linejoin="round"><path d="M6 74H95V96Q95 100 91 100H10Q6 100 6 96Z" fill="${up ? '#c3952f' : '#8b691b'}"/>${up ? '' : '<path d="M8 75H93V88H8Z" fill="#e1af46" stroke-width="3"/>'}</g>
+${second ? `<path d="M10 110Q2 118-6 110T-30 111" fill="none" stroke="${yarn[1]}" stroke-width="4.500" stroke-linecap="round"/><circle cx="6" cy="87" r="24" fill="${yarn[0]}" stroke="${yarn[1]}" stroke-width="4"/><path d="M-12 78Q6 66 22 74M-14 92Q8 72 27 84M-4 104Q14 86 28 94" fill="none" stroke="${second.k ? yarn[2] : '#dfe9ec'}" stroke-width="4" opacity=".5"/>${number(6, 102, n, 42)}` : ''}`;
 }
 const HIDDEN = '<path d="M20 93C11 72 12 48 19 34L18 9 39 21Q50 18 61 21L82 9 81 34C88 48 89 72 80 93Q50 100 20 93Z" fill="#b9a68f" stroke="#6b5540" stroke-width="4.500" stroke-linejoin="round"/><text x="50" y="72" font-size="46" class="num" stroke="#6b5540">?</text>';
 
@@ -269,21 +265,21 @@ export function items(game, id) {
   b.cats.forEach((q, i) => { if (!q.gone) out.push(['c' + i, cat(q.k, q), q.c * C, q.r * C]); });
   b.boxes.forEach((q, i) => {
     const d = q.tower ? [0, 0] : CARDINAL[q.dir];
-    out.push(['b' + i, box(q), (q.c + d[1] * 1.08) * C, (q.r + d[0] * 1.08) * C]);
+    out.push(['b' + i, box(q), (q.c + d[1]) * C, (q.r + d[0]) * C]);
   });
   return out;
 }
-const FRAME = {'': ['#60b2cf', '#2f7f9e', '#4694b2'], 'Hard': ['#9d60cf', '#66329a', '#7c45ad'], 'Super Hard': ['#d1608b', '#962f59', '#ad4570']};
+const FRAME = {'': ['#60b3cf', '#135672', '#4393b7'], 'Hard': ['#9d60cf', '#4b1372', '#8742b7'], 'Super Hard': ['#d1608b', '#731336', '#b9436c']};
 export function backdrop(game, kind = '') {
   const b = game.b, cells = [], [wall, edge, side] = FRAME[kind] ?? FRAME[''], inside = new Set(b.walls.map(q => q + ''));
   for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) if (!inside.has(r + ',' + c)) cells.push([r, c]);
-  const ring = outline(cells, 26, 26);
-  return `<path d="${ring}" transform="translate(0 22)" fill="${side}"/><path d="${ring}" fill="${wall}" stroke="${edge}" stroke-width="4" fill-rule="evenodd"/><path d="${outline(cells, 1, 4)}" fill="#fce9df" stroke="${edge}" stroke-width="3"/>` +
-    cells.map(([r, c]) => `<rect x="${c * C + 4}" y="${r * C + 4}" width="92" height="92" rx="9" fill="#f3d1b9"/>`).join('');
+  const ring = outline(cells, 28, 28), at = (d, y, rest) => `<path d="${d}" transform="translate(0 ${y})" ${rest}/>`, line = `stroke="${edge}" stroke-width="6" stroke-linejoin="round"`;
+  return `<g fill="${edge}" fill-opacity=".085">${Array.from({length: 15}, (_, i) => 88 - i * 3).map(y => at(ring, y, '')).join('')}</g>` + at(ring, 9, `fill="${edge}" ${line}`) + at(ring, -9, `fill="${edge}" ${line}`) + at(ring, 8, `fill="${side}"`) + at(ring, 3, `fill="${wall}"`) + at(ring, -8, `fill="${wall}"`) +
+    at(outline(cells, 3, 1, 16), -5, `fill="${side}"`) + at(outline(cells, 3, 1, 16), 0, `fill="${edge}"`) + at(outline(cells, 0, 1, 18), 0, 'fill="#fbe9df"') + cells.map(([r, c]) => `<rect x="${c * C + 3}" y="${r * C + 3}" width="94" height="94" rx="9" fill="#f3cfb7"/>`).join('');
 }
 export function view(b) {
-  const m = {l: 40, r: 40, t: 40, b: 62};
-  for (const q of b.boxes ?? []) if (!q.tower) { if (q.dir === 'left' && q.c === 0) m.l = 146; if (q.dir === 'right' && q.c === b.w - 1) m.r = 122; if (q.dir === 'up' && q.r === 0) m.t = 122; if (q.dir === 'down' && q.r === b.h - 1) m.b = 132; }
+  const m = {l: 40, r: 40, t: 44, b: 118};
+  for (const q of b.boxes ?? []) if (!q.tower) { if (q.dir === 'left' && q.c === 0) m.l = 136; if (q.dir === 'right' && q.c === b.w - 1) m.r = 116; if (q.dir === 'up' && q.r === 0) m.t = 118; if (q.dir === 'down' && q.r === b.h - 1) m.b = 124; }
   if (b.boxes?.some(q => !q.tower && q.c === 0)) m.l = Math.max(m.l, 60);
   return [-m.l, -m.t, b.w * C + m.l + m.r, b.h * C + m.t + m.b];
 }
