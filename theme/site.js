@@ -69,7 +69,7 @@ function level({board, kind, solution}) {
   const way = d => { const out = []; for (const [r, c] of d) { const w = r < 0 ? 'up' : r > 0 ? 'down' : c < 0 ? 'left' : 'right'; const l = out.at(-1); l?.[0] === w ? l[1]++ : out.push([w, 1]); } return out.map(([w, n]) => `${w} ${n}`).join(', '); };
   const states = [new Game(board)], says = [];
   for (const {h, d} of solution ?? []) {
-    const g = new Game(states.at(-1).b); states.at(-1).b.holes.forEach((o, i) => { if (o.gone) g.b.holes[i].gone = true; });
+    const g = new Game(states.at(-1).b);
     const before = g.left, o = g.b.holes[h], name = NAMES[o.k[0]], k = o.k, sand = o.sand; g.drag(h, d); const n = before - g.left;
     states.push(g); says.push({k, sand, text: `${sand ? 'Sand' : (o.k[1] || k[1] ? 'Starry ' + name : name[0].toUpperCase() + name.slice(1))}: ${way(d)}`, more: n ? ` (${n} cat${n > 1 ? 's' : ''}${o.gone ? ', done' : ''})` : ''});
   }

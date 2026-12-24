@@ -12,9 +12,9 @@ TILES = {
     "heavenchase": ("tour_home2", (38, 332, 178, 472)), "sky-catstle": ("tour_home2", (42, 560, 184, 702)), "reward-wheel": ("tour_home2", (38, 792, 178, 932)),
     "meow-chef": ("tour_home2", (33, 1008, 183, 1158)), "free-coin": ("tour_home2", (28, 1240, 178, 1390)), "christmas-pass": ("tour_home2", (915, 340, 1045, 470)),
     "no-ads": ("tour_home2", (900, 570, 1045, 715)), "infinite-time-ticket": ("tour_home2", (893, 1012, 1043, 1162)), "daily-bonus": ("tour_home2", (893, 1678, 1043, 1828)),
-    "coin-box": ("tour_home2", (892, 1455, 1042, 1605)), "bubble": ("tour_home_after_pass", (890, 1000, 1045, 1155)),
+    "bubble": ("tour_home_after_pass", (890, 1000, 1045, 1155)),
     "shop": ("tour_home2", (12, 2190, 158, 2336)), "leaderboard": ("tour_home2", (208, 2192, 358, 2342)), "home": ("tour_home2", (452, 2130, 632, 2310)),
-    "map": ("tour_home2", (716, 2196, 850, 2330)), "card-collection": ("tour_home2", (912, 2192, 1066, 2346)), "settings": ("tour_home2", (958, 138, 1046, 226)),
+    "card-collection": ("tour_home2", (912, 2192, 1066, 2346)), "settings": ("tour_home2", (958, 138, 1046, 226)),
     "smelt": ("tour_home2", (230, 318, 318, 406)),
 }
 for name, (src, area) in STICKERS.items():

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the wiki: content/ + data/ + theme/ -> docs/.   build.py new pieces "Mouse"  starts a new entry.
 Stops with a list if a link, a picture or a board is wrong, and then leaves the last good site alone."""
-import hashlib, html, json, pathlib, re, shutil, subprocess, sys
+import hashlib, html, json, pathlib, re, subprocess, sys
 import markdown, yaml
 from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
@@ -87,6 +87,7 @@ for kind in TYPES:
         e.title, e.level, e.summary = str(head.get("title", f.stem)), head.get("level"), head.get("summary") or ""
         for need in ("title", "summary"):
             if not head.get(need): errors.append(f"{e.file}: no {need}")
+        if not isinstance(e.level, (int, type(None))): errors.append(f"{e.file}: level must be a plain number, not {e.level!r}"); e.level = None
         if e.slug in entries: errors.append(f"{e.file}: there is another {e.slug}")
         entries[e.slug] = e; order[kind].append(e)
     order[kind].sort(key=lambda e: (e.head.get("order", 50), e.level or 999, e.title))
@@ -109,7 +110,7 @@ for n, l in levels.items():
 top = max(levels)
 
 # ---------- drawing, in one go through node ----------
-jobs = {"draw": {}, "check": {}}
+jobs = {"draw": {}, "check": {}, "solved": {n: l for n, l in levels.items() if "solution" in l}}
 for e in entries.values():
     if art := e.head.get("art"): jobs["draw"]["art-" + e.slug] = {"board": board_of(art, e.file), "bare": True}
     if demo := e.head.get("demo"):
@@ -212,9 +213,9 @@ def page(name, title, body, here=None, about="", scripts=""):
 <script src="index.js"></script><script src="board.js"></script><script src="site.js"></script>{scripts}</body></html>"""
 PAGES = {}
 data = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
-def play(board, demo, kind=""):
+def play(board, demo):
     tool = demo.get("tool")
-    return f'<section class="demo" data-board="{esc(data(board))}"{f" data-tool={tool}" if tool else ""} data-kind="{kind}"><div class="stage"></div><div class="side"><h2 class="try">Try it</h2><p class="hint" aria-live="polite">{inline(esc(demo.get("text", "")), "demo", False)}</p><div class="buttons">' + (f'<button class="go use">{img(entries[tool].icon, 34)}Use {esc(entries[tool].title)}</button>' if tool else "") + '<button class="again">Start again</button></div></div></section>'
+    return f'<section class="demo" data-board="{esc(data(board))}"{f" data-tool={tool}" if tool else ""}><div class="stage"></div><div class="side"><h2 class="try">Try it</h2><p class="hint" aria-live="polite">{inline(esc(demo.get("text", "")), "demo", False)}</p><div class="buttons">' + (f'<button class="go use">{img(entries[tool].icon, 34)}Use {esc(entries[tool].title)}</button>' if tool else "") + '<button class="again">Start again</button></div></div></section>'
 def yarn(e, way, href, name, k):
     return f'<a class="yarn {way}" href="{href}" style="{tint(k)}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="{"M44 46Q52 60 60 50" if way == "next" else "M16 46Q8 60 0 50"}" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="30" cy="28" r="23" fill="var(--fur)" stroke="var(--line)" stroke-width="4"/><path d="M12 18Q30 8 48 18M8 30Q30 18 52 30M12 42Q30 28 48 42" fill="none" stroke="var(--line)" stroke-width="2.500" opacity=".55"/></svg><span><small>{"Next" if way == "next" else "Before"}</small>{esc(name)}</span></a>'
 def plate(n): l = levels[n]; return f'<a class="lp {slug(l["kind"])}" href="level-{n}.html" title="Level {n}{", " + l["kind"] if l["kind"] else ""}">{n}</a>'
@@ -265,12 +266,12 @@ page("levels", "All levels", f"""<article style="{tint("o")}"><p class="crumb"><
 
 nums = sorted(levels)
 for i, n in enumerate(nums):
-    l = levels[n]; b = l["board"]; k = l["kind"]; hidden = any(c.get("guess") or not c["k"] for q in b["boxes"] for c in q["queue"])
+    l = levels[n]; b = l["board"]; k = l["kind"]; unknown = any(not c["k"] for q in b["boxes"] for c in q["queue"])
     rows = {"Kind": k or "Normal", "Time limit": l["time"] or "Not noted yet", "Board": f'{b["w"]} × {b["h"]}', "Holes": l["holes"], "Cats": l["cats"]}
     if "solution" in l: rows["Solution"] = f'{len(l["solution"])} drags'
     facts = "".join(f"<dt>{a}</dt><dd>{v}</dd>" for a, v in rows.items()) + (f'<dt>Pieces</dt><dd class="has">{"".join(link(p, None, f"level {n}") for p in l["pieces"])}</dd>' if l["pieces"] else "")
     note = '<aside class="call unknown"><b class="tag">The boxes are a guess</b><p>Some cats on this level wait where nobody can see them, and their order here is worked out, not seen. If a different cat comes up in your game, press Pause and find the nearest matching step.</p></aside>' if l.get("guess") else ""
-    boss = '<aside class="call unknown"><b class="tag">Still frozen: no solution yet</b><p>The board is here to practise on.</p></aside>' if "solution" not in l else ""
+    boss = '<aside class="call unknown"><b class="tag">Still frozen: no solution yet</b><p>' + ("Some cats in the boxes are not known yet, so this board cannot be finished." if unknown else "The board is here to practise on.") + '</p></aside>' if "solution" not in l else ""
     ends = (yarn(None, "back", f"level-{nums[i-1]}.html", f"Level {nums[i-1]}", "o") if i else "<span></span>") + (yarn(None, "next", f"level-{nums[i+1]}.html", f"Level {nums[i+1]}", "o") if i + 1 < len(nums) else "")
     page(f"level-{n}", f"Level {n}", f"""<article class="level {slug(k)}" style="{tint("o")}"><p class="crumb"><a href="index.html">Main page</a> › <a href="levels.html">All levels</a></p><h1>Level {n}{f' <em class="lp {slug(k)}">{k}</em>' if k else ""}</h1>
 <div class="solve" id="solve"><div class="stage"></div><div class="side"><div class="steps"><p class="now" id="now" aria-live="polite"></p><div class="buttons"><button id="back">Back</button><button id="run" class="go">Play</button><button id="next">Next</button></div><input id="at" type="range" min="0" value="0" aria-label="Step"></div><button id="mine">Try it yourself</button><dl>{facts}</dl></div></div>{note}{boss}<ol class="list" id="list"></ol><div class="ends">{ends}</div></article>""", here="levels", about=f"Level {n} of Drop the Cat: the board, the time limit and a step-by-step solution.",
@@ -281,7 +282,7 @@ index = [[e.title, e.slug, e.icon, TYPES[e.kind]["one"], e.summary, " ".join(e.h
 code = (HERE / "theme/board.js").read_text()
 files["index.js"] = f"const INDEX={data(index)},LEVELS={data(nums)};".encode()
 # Classic scripts, so that the pages also work when opened from a folder.
-files["board.js"] = ("{" + re.sub(r"^export ", "", code, flags=re.M) + "\nObject.assign(window,{Game,Player,NAMES,catSvg:cat})}").encode()
+files["board.js"] = ("{" + re.sub(r"^export ", "", code, flags=re.M) + "\nObject.assign(window,{Game,Player,NAMES})}").encode()
 for f in ("style.css", "site.js"): files[f] = (HERE / "theme" / f).read_bytes()
 files |= {k: v.encode() for k, v in PAGES.items()}
 # Browsers keep files for a while. A stamp made from what is in a file goes behind its address, so a changed file is fetched at once.
