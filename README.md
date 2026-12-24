@@ -51,7 +51,7 @@ In the text: `[[box]]` or `[[box|boxes]]` links to an entry, `[[level 150]]` to 
 Small letters are cats, capitals are holes, `.` floor, `#` wall, `~` sand, `%` scratcher. Cells are row,column from 0.
 Colours: w white, k black, n dark blue, b light blue, r red, p pink, u purple, g green, y yellow, o orange.
 
-`set` adds the rest: `hole R,C` with `axis v`, `axis h`, `need 2`, `layer r`, `lock g 2`, `ice 3`, `hands 2` or `star`; `cat R,C` with `star`, `key g`, `key hand` or `angry 30`;
+`set` adds the rest: `hole R,C` with `axis v`, `axis h`, `need 2`, `layer r`, `lock g 2`, `ice 3`, `hands 2`, `gate up` (or `down`, `left`, `right`) or `star`; `cat R,C` with `star`, `key g`, `key hand` or `angry 30`;
 `box R,C left r g g+y b*` (`+y` holds a yellow key, `*` is a star); `tower R,C r g`; `tie R,C R,C`.
 The build checks that the board can be won.
 

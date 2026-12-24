@@ -57,6 +57,7 @@ def board_of(spec, where):
                 elif rest[0] == "layer": h.setdefault("layers", []).append({"k": rest[1], **({"need": int(rest[2])} if rest[2:] else {})})
                 elif rest[0] == "lock": h["lock"] = {"key": rest[1], "n": int(rest[2])}
                 elif rest[0] in ("ice", "hands"): h[rest[0]] = int(rest[1])
+                elif rest[0] == "gate": h["gates"] = h.get("gates", []) + [[y, x, rest[1]] for y, x in h["cells"] if [y + {"up": -1, "down": 1}.get(rest[1], 0), x + {"left": -1, "right": 1}.get(rest[1], 0)] not in h["cells"]]
                 elif rest[0] == "star": h["k"] += "*"
             elif what == "cat":
                 q = next(q for q in b["cats"] if [q["r"], q["c"]] == at(place))
@@ -92,7 +93,7 @@ levels = {int(n): l for n, l in json.loads((HERE / "data/levels.json").read_text
 def pieces(l):
     b, s = l["board"], set()
     for h in b["holes"]:
-        for name, on in (("sand", h.get("sand")), ("scratcher", h.get("hands")), ("axis-lock", h.get("axis")), ("layer", h.get("layers")), ("ice-hole", h.get("ice")), ("key-and-lock", h.get("lock")), ("star", "*" in h["k"])):
+        for name, on in (("sand", h.get("sand")), ("scratcher", h.get("hands")), ("cat-gate", h.get("gates")), ("axis-lock", h.get("axis")), ("layer", h.get("layers")), ("ice-hole", h.get("ice")), ("key-and-lock", h.get("lock")), ("star", "*" in h["k"])):
             if on: s.add(name)
     if b["ties"]: s.add("combined")
     if any(q.get("tower") for q in b["boxes"]): s.add("cat-tower")

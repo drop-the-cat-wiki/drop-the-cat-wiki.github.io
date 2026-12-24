@@ -35,6 +35,8 @@ def board(level):
             if "left-right" in m[5]: h["axis"] = "h"
             if inner := re.findall(r"then (\w)", m[5]): h["layers"] = [{"k": of(x)} for x in inner]
             b["holes"].append(h)
+        elif m := re.match(r"fence on hole (\d+): (\w+) of its cell (\d+),(\d+)", l):
+            b["holes"][int(m[1])].setdefault("gates", []).append([int(m[3]), int(m[4]), {"top": "up", "bottom": "down"}.get(m[2], m[2])])
         elif m := re.match(r"cells (\d+): (.*)", l):
             h = b["holes"][int(m[1])]
             h["cells"] = [list(map(int, p.split(","))) for p in m[2].split() if "," in p]
