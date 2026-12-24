@@ -1,8 +1,9 @@
 {// The board: rules, drawing and playing. Used by the pages, and by tools/solve.mjs and build.py through node.
 // A board is plain data:
-// {w, h, walls:[[r,c]], cats:[{r,c,k,key,angry}], holes:[{r,c,cells:[[r,c]],k,need,layers:[{k,need}],axis:'v'|'h',lock:{key,n},ice,sand,hands}],
+// {w, h, walls:[[r,c]], cats:[{r,c,k,key,angry}], holes:[{r,c,cells:[[r,c]],k,need,layers:[{k,need}],axis:'v'|'h',lock:{key,n},ice,sand,hands,gates:[[r,c,'up|down|left|right']]}],
 //  boxes:[{r,c,dir:'up|down|left|right',tower,queue:[{k,key}],known}], ties:[[a,b]]}
 // hands: a scratcher, a block that breaks when that many cats with key 'hand' are taken.
+// gates: fenced edges of a hole's cells. No cat falls in over them.
 // k is a colour letter, with * for stars: w k n b r p u g y o.
 
 const NAMES = {w: 'white', k: 'black', n: 'dark blue', b: 'light blue', r: 'red', p: 'pink', u: 'purple', g: 'green', y: 'yellow', o: 'orange'};
@@ -16,6 +17,7 @@ const INK = {
 };
 const C = 100, CARDINAL = {up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1]};
 const colour = k => INK[k[0]];
+const fenced = (h, y, x, side) => h.gates?.some(g => g[0] === y && g[1] === x && g[2] === side);
 
 // ---------- rules ----------
 class Game {
@@ -37,7 +39,7 @@ class Game {
   stuck(i) { const h = this.b.holes[i]; return h.gone || h.lock?.n > 0 || h.ice > 0 || h.hands > 0; }
   // Moves the hole (and what is sewn to it) one cell. False if something is in the way.
   step(i, dr, dc) {
-    const g = this.group(i), eat = [];
+    const g = this.group(i), eat = [], ahead = Object.keys(CARDINAL).find(d => CARDINAL[d][0] === dr && CARDINAL[d][1] === dc);
     for (const j of g) {
       const h = this.b.holes[j];
       if (this.stuck(j) || (h.axis === 'v' && dc) || (h.axis === 'h' && dr)) return false;
@@ -49,7 +51,7 @@ class Game {
         if (o >= 0 && !g.includes(o)) return false;
         const cat = this.catAt(r, c);
         if (!cat) continue;
-        if (h.sand || cat.k !== h.k || ++n > h.need) return false;
+        if (h.sand || cat.k !== h.k || ++n > h.need || fenced(h, y, x, ahead)) return false;
         eat.push([j, cat]);
       }
     }
@@ -80,7 +82,10 @@ class Game {
       again = false;
       for (const b of this.b.boxes) while (b.queue.length) {
         const doors = b.tower ? Object.values(CARDINAL).map(d => [b.r + d[0], b.c + d[1]]) : [[b.r, b.c]];
-        const near = [...new Set(doors.map(d => this.holeAt(...d)))].filter(j => j >= 0 && !this.stuck(j) && !this.b.holes[j].sand && this.b.holes[j].need > 0 && (b.tower || fresh.has(j)))
+        // The side on which the cats come in: a box's own, and for a tower the one that faces it.
+        const from = d => b.tower ? Object.keys(CARDINAL).find(k => CARDINAL[k][0] === b.r - d[0] && CARDINAL[k][1] === b.c - d[1]) : b.dir;
+        const open = d => { const j = this.holeAt(...d), h = this.b.holes[j]; return h && !fenced(h, d[0] - h.r, d[1] - h.c, from(d)) ? j : -1; };
+        const near = [...new Set(doors.map(open))].filter(j => j >= 0 && !this.stuck(j) && !this.b.holes[j].sand && this.b.holes[j].need > 0 && (b.tower || fresh.has(j)))
           .sort((x, y) => moved.includes(y) - moved.includes(x));
         const front = b.queue[0];
         if (!front.k && pick) front.k = pick(b, near) ?? '';
@@ -184,6 +189,14 @@ ${k[1] ? STAR(78, 17, 1.7) : ''}${o.key === 'hand' ? HAND : o.key ? keyShape(48,
 }
 const HAND = '<g transform="translate(20 70) rotate(-18)" stroke="#4d3826" stroke-width="4" stroke-linejoin="round"><path d="M-10-6H10L12 28H-12Z" fill="#fff8ea"/><path d="M-17-18Q-18-34-8-32 0-42 8-32 18-34 17-18 16-4 0-4-16-4-17-18Z" fill="#8a6a4c"/><circle cy="-15" r="5.500" fill="#ffb3b8" stroke="none"/><path d="M-9-25h.1M0-28h.1M9-25h.1" stroke="#ffb3b8" stroke-width="6" stroke-linecap="round"/></g>';
 const SAND = '<circle cx="26" cy="30" r="3" fill="#d6a"/><circle cx="70" cy="62" r="3" fill="#6cd"/><circle cx="58" cy="24" r="2.500" fill="#b99a6b"/><circle cx="34" cy="74" r="2.500" fill="#b99a6b"/>';
+// A fence along one side of a cell, seen from the front above and below and from its end left and right.
+const FENCE = ([r, c, side]) => {
+  const [x, y] = [c * C, r * C], bar = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.500"/>`;
+  const wood = side === 'up' || side === 'down'
+    ? (t => bar(x + 3, t + 8, 94, 6) + bar(x + 3, t + 19, 94, 6) + [3, 24.5, 46, 67.5, 86].map(o => bar(x + o, t, 11, 30)).join(''))(side === 'up' ? y - 12 : y + 68)
+    : (l => [2, 35, 68].map(o => bar(l, y + o, 11, 31)).join(''))(side === 'left' ? x + 1 : x + 88);
+  return `<g fill="#fd8121" stroke="#811b06" stroke-width="3">${wood}</g>`;
+};
 function hole(h, id = 'x') {
   const cells = h.cells, [r1, c1] = [...cells].sort((a, b) => b[0] - a[0] || b[1] - a[1])[0];
   const mid = v => { const s = cells.map(q => q[v]); return (Math.min(...s) + Math.max(...s) + 1) * C / 2; };
@@ -201,11 +214,12 @@ function hole(h, id = 'x') {
   if (h.ice > 0) return `<path d="${outline(cells, -5, 14)}" fill="#6fe9f7" stroke="#007697" stroke-width="5"/><path d="${outline(cells, -13, 9)}" fill="none" stroke="#c9fbff" stroke-width="5"/>${cells.map(([r, c]) => `<path transform="translate(${c * C} ${r * C})" d="M20 24 58 18 44 52ZM62 50 82 34 78 80ZM24 80 48 62 56 84Z" fill="#fff" opacity=".55"/>`).join('')}${number(nx, ny + 15, h.ice, 46)}`;
   const [fur, line, , , top, deep] = colour(h.k), rim = h.layers[0] && colour(h.layers[0].k), inset = rim ? 13 : 6;
   const grad = `<linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".75" stop-color="${deep}"/></linearGradient>`;
-  const [by, bx] = [(r1 + 1) * C - inset - 21, (c1 + 1) * C - inset - 21];
+  const [by, bx] = [(r1 + 1) * C - inset - 21 - (h.gates?.some(g => g[2] === 'down') ? 34 : 0), (c1 + 1) * C - inset - 21];
   let s = `<defs>${grad}</defs>` + (rim ? `<path d="${outline(cells, -4, 15)}" fill="${rim[0]}" stroke="${rim[1]}" stroke-width="4"/>` : '') +
     `<path d="${outline(cells, -inset, 13)}" fill="url(#g${id})" stroke="${line}" stroke-width="9"/><path d="${outline(cells, -inset, 13)}" fill="none" stroke="${h.k[0] === 'k' ? '#5d7168' : fur}" stroke-width="5"/>`;
   if (h.k[1]) s += cells.map(([r, c], i) => STAR(c * C + 34 + i * 17 % 30, r * C + 30 + i * 29 % 34, .9) + STAR(c * C + 66 - i * 13 % 26, r * C + 62 - i * 11 % 20, .6)).join('');
   if (h.axis) s += bone();
+  if (h.gates) s += h.gates.map(FENCE).join('');
   if (h.need > 0) s += `<rect x="${bx - 20}" y="${by - 20}" width="40" height="40" rx="10" fill="${fur}" stroke="${line}" stroke-width="3"/>` + number(bx, by + 11, h.need);
   if (h.lock?.n > 0) {
     const [f, o] = colour(h.lock.key), metal = h.lock.key === 'w' ? '#dfeaf0' : f, span = (v, at) => { const q = cells.filter(q => Math.abs(q[v] * C + 50 - at) <= 50).map(q => q[1 - v]); return [Math.min(...q) * C + 12, (Math.max(...q) + 1) * C - 12]; },
