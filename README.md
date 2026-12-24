@@ -63,6 +63,7 @@ reads the boards and plays saved by a separate solver project, which is not in t
 
 ## Keeping the boards true to the game
 
+These two tools also need `numpy`, and `scipy` (to cut out) or Chrome (to compare), and the captures of the solver project.
 The cats and keys are the game's own pictures; everything else is drawn in `theme/board.js` with sizes and colours measured in the captures.
 
     python3 tools/compare.py 16 150 -o sheet.png    # the game next to the wiki, and how far apart they are
