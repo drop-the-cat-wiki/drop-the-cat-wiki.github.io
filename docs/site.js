@@ -1,105 +1,2456 @@
-const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
+(() => {
+const module0 = (() => { // site/dom.js
+const $ = (selector, el = document) => el.querySelector(selector);
+const $$ = (selector, el = document) => [...el.querySelectorAll(selector)];
+return {$, $$};
+})();
+const module1 = (() => { // site/search.js
+// The search box, and the two fields that take a level number.
+// index.js, written by the build, defines INDEX ([title, slug, icon, kind, summary, other words]) and LEVELS (all numbers).
+/* global INDEX, LEVELS */
+const {$} = module0;
 
-// ---------- finding things ----------
-function toLevel(text, input) {
-  const n = +String(text).replace(/\D/g, '');
-  if (LEVELS.includes(n)) location.href = `level-${n}.html`;
-  else { input.setCustomValidity(n ? `There is no page for level ${n} yet.` : 'Type the number of a level.'); input.reportValidity(); input.oninput = () => input.setCustomValidity(''); }
-}
-for (const id of ['jump', 'stuck']) $('#' + id)?.addEventListener('submit', e => { e.preventDefault(); const i = $('input', e.target); toLevel(i.value, i); });
-{
-  const q = $('#q'), hits = $('#hits'); let at = 0, links = [];
-  const line = (href, icon, title, small) => { const a = document.createElement('a'); a.href = href; a.role = 'option'; a.append(Object.assign(document.createElement('img'), {src: icon || 'img/cat-b.svg?v=bf8a6390', alt: ''})); const s = document.createElement('span'); s.append(title, Object.assign(document.createElement('small'), {textContent: small})); a.append(s); return a; };
+const MOST = 8;
+
+function initSearch() {
+  for (const id of ['jump', 'stuck'])
+    $('#' + id)?.addEventListener('submit', e => {
+      e.preventDefault();
+      openLevel($('input', e.target));
+    });
+  const input = $('#q'),
+    hits = $('#hits');
+  let links = [],
+    chosen = 0;
+
+  const mark = () => links.forEach((a, i) => a.setAttribute('aria-selected', i === chosen));
   const show = () => {
-    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean); hits.replaceChildren();
-    const number = q.value.match(/\d+/), found = [];
-    if (number && LEVELS.includes(+number[0])) found.push(line(`level-${+number[0]}.html`, 'img/cat-o.svg?v=66802439', `Level ${+number[0]}`, 'Board and solution'));
-    if (words.length) INDEX.map(e => {
-      const [t, , , , s, also] = e, title = t.toLowerCase(), all = `${title} ${also} ${s}`.toLowerCase();
-      return [words.every(w => all.includes(w)) ? (title.startsWith(words[0]) ? 0 : words.every(w => title.includes(w)) ? 1 : words.every(w => also.toLowerCase().includes(w)) ? 2 : 3) : 9, e];
-    }).filter(e => e[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 8).forEach(([, [t, slug, icon, kind, s]]) => found.push(line(slug + '.html', icon, t, `${kind}. ${s}`)));
-    links = found; at = 0; hits.append(...found);
-    if (words.length && !found.length) hits.append(Object.assign(document.createElement('p'), {textContent: 'Nothing found. Try the name of a piece, an event or a level number.'}));
-    hits.classList.toggle('on', words.length > 0); q.setAttribute('aria-expanded', words.length > 0); mark();
+    const query = q => q.toLowerCase().trim().split(/\s+/).filter(Boolean),
+      words = query(input.value);
+    links = words.length ? find(input.value, words) : [];
+    chosen = 0;
+    hits.replaceChildren(...links);
+    if (words.length && !links.length)
+      hits.append(
+        Object.assign(document.createElement('p'), {
+          textContent: 'Nothing found. Try the name of a piece, an event or a level number.',
+        }),
+      );
+    hits.classList.toggle('on', words.length > 0);
+    input.setAttribute('aria-expanded', words.length > 0);
+    mark();
   };
-  const mark = () => links.forEach((a, i) => a.setAttribute('aria-selected', i === at));
-  q.addEventListener('input', show); q.addEventListener('focus', () => q.value && show());
-  q.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % (links.length || 1); mark(); links[at]?.scrollIntoView({block: 'nearest'}); }
-    else if (e.key === 'Enter') links[at]?.click(); else if (e.key === 'Escape') { hits.classList.remove('on'); }
+  const move = by => {
+    chosen = (chosen + by + links.length) % (links.length || 1);
+    mark();
+    links[chosen]?.scrollIntoView({block: 'nearest'});
+  };
+
+  input.addEventListener('input', show);
+  input.addEventListener('focus', () => input.value && show());
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      move(1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      move(-1);
+    } else if (e.key === 'Enter') links[chosen]?.click();
+    else if (e.key === 'Escape') hits.classList.remove('on');
   });
-  document.addEventListener('click', e => { if (!e.target.closest('.find')) hits.classList.remove('on'); });
-  document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
-}
-{ const menu = $('.menu'), narrow = matchMedia('(max-width:1000px)'), fit = () => { menu.open = !narrow.matches; }; fit(); narrow.addEventListener('change', fit); $('nav [aria-current]')?.scrollIntoView({block: 'nearest'}); scrollTo(0, scrollY && !location.hash ? 0 : scrollY); }
-
-// ---------- sound ----------
-{ const b = $('#sound'), show = () => { b.setAttribute('aria-pressed', sound.on); b.title = sound.on ? 'Sound is on' : 'Sound is off'; }; show(); b.addEventListener('click', () => { sound.on = !sound.on; show(); play('tap'); }); }
-for (const b of $$('[data-sound]')) b.addEventListener('click', () => { if (!sound.on) $('#sound').click(); play(b.dataset.sound); });
-
-// ---------- boards to play with ----------
-for (const el of $$('.demo')) {
-  const hint = $('.hint', el), text = hint.innerHTML, use = $('.use', el), tool = el.dataset.tool;
-  const p = new Player($('.stage', el), JSON.parse(el.dataset.board), {done: s => {
-    el.classList.toggle('won', s === 'won');
-    if (s === 'won') hint.textContent = 'Great! Every cat is home.';
-    if (s === 'lost') hint.textContent = 'Out of time! An angry cat waited too long. Start again and take it first.';
-  }});
-  const ready = () => { el.classList.remove('aim'); if (use) use.disabled = false; };
-  use?.addEventListener('click', () => { p.tool = tool; el.classList.add('aim'); use.disabled = true; hint.textContent = {balloon: 'Now tap the cat you want to take away.', churu: 'Now tap the hole you want to take away.', rocket: 'Now tap the tile you want to knock off.'}[tool]; });
-  p.used = () => { el.classList.remove('aim'); if (!p.over) hint.textContent = 'Good. Now clear the board.'; };
-  $('.again', el).addEventListener('click', () => { p.tool = null; p.reset(); el.classList.remove('won'); hint.innerHTML = text; ready(); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.find')) hits.classList.remove('on');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
 }
 
-// ---------- all levels ----------
-if ($('#grid')) {
-  const all = $$('#grid a'), buttons = $$('.filter button'), count = $('#count'), first = count.textContent;
-  const apply = () => {
-    const on = k => buttons.filter(b => b.dataset[k] && b.getAttribute('aria-pressed') === 'true').map(b => b.dataset[k]), kinds = on('kind'), has = on('piece');
-    let n = 0; for (const a of all) { const ok = (!kinds.length || kinds.includes(a.dataset.k)) && has.every(p => a.dataset.p.split(' ').includes(p)); a.hidden = !ok; n += ok; }
-    count.textContent = kinds.length || has.length ? `${n} level${n === 1 ? '' : 's'}${has.length > 1 ? ' with all of these' : ''}` : first;
-    history.replaceState(null, '', '#' + [...kinds, ...has].map(encodeURIComponent).join('+'));
-  };
-  const wanted = location.hash.slice(1).split('+').map(decodeURIComponent);
-  buttons.forEach(b => { if (wanted.includes(b.dataset.piece ?? b.dataset.kind)) b.setAttribute('aria-pressed', 'true'); b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); apply(); }); });
-  if (location.hash && !document.getElementById(location.hash.slice(1))) apply();
-}
-
-// ---------- one level ----------
-function level({board, kind, solution}) {
-  const p = new Player($('#solve .stage'), board, {kind, play: false, label: 'The board of this level'});
-  const now = $('#now'), at = $('#at'), list = $('#list'), run = $('#run'), mine = $('#mine'); let step = 0, timer = null, own = null;
-  const way = d => { const out = []; for (const [r, c] of d) { const w = r < 0 ? 'up' : r > 0 ? 'down' : c < 0 ? 'left' : 'right'; const l = out.at(-1); l?.[0] === w ? l[1]++ : out.push([w, 1]); } return out.map(([w, n]) => `${w} ${n}`).join(', '); };
-  const states = [new Game(board)], says = [];
-  for (const {h, d} of solution ?? []) {
-    const g = new Game(states.at(-1).b);
-    const before = g.left, o = g.b.holes[h], name = NAMES[o.k[0]], k = o.k, sand = o.sand; g.drag(h, d); const n = before - g.left;
-    states.push(g); says.push({k, sand, text: `${sand ? 'Sand' : (o.k[1] || k[1] ? 'Starry ' + name : name[0].toUpperCase() + name.slice(1))}: ${way(d)}`, more: n ? ` (${n} cat${n > 1 ? 's' : ''}${o.gone ? ', done' : ''})` : ''});
+function openLevel(input) {
+  const n = +input.value.replace(/\D/g, '');
+  if (LEVELS.includes(n)) {
+    location.href = `level-${n}.html`;
+    return;
   }
-  const mini = s => s.sand ? '' : `<img src="img/cat-${s.k[0]}.svg?v=3b035239" alt="">`;
-  const show = (n, forward = false) => {
-    step = Math.max(0, Math.min(n, says.length)); const arrow = () => p.arrow(step < says.length ? solution[step].p : null);
-    if (forward && step) { p.arrow(); p.run(states[step - 1], solution[step - 1], arrow); } else { p.show(states[step]); arrow(); }
-    now.innerHTML = step < says.length ? `<small>Step ${step + 1} of ${says.length}</small><br>${mini(says[step])}${says[step].text}` : 'Great! Every cat is home.';
-    at.value = step; $('#back').disabled = !step; $('#next').disabled = step === says.length;
-    $$('li', list).forEach((l, i) => l.classList.toggle('on', i === step));
-  };
-  const stop = () => { clearInterval(timer); timer = null; run.textContent = 'Play'; };
-  const steps = $('.steps');
-  if (solution) {
-    list.innerHTML = says.map(s => `<li>${mini(s)}${s.text}${s.more}</li>`).join(''); at.max = says.length;
-    list.insertAdjacentHTML('beforebegin', '<h2 id="steps">Every step</h2><p>The number is how many cells to drag. One line is one drag, round the corners without letting go.</p>');
-    list.addEventListener('click', e => { const i = $$('li', list).indexOf(e.target.closest('li')); if (i >= 0) { stop(); show(i); $('#solve').scrollIntoView({block: 'start'}); } });
-    $('#back').onclick = () => { stop(); show(step - 1); }; $('#next').onclick = () => { stop(); show(step + 1, true); }; at.oninput = () => { stop(); show(+at.value); };
-    run.onclick = () => { if (timer) return stop(); if (step === says.length) show(0); run.textContent = 'Pause'; timer = setInterval(() => { show(step + 1, true); if (step === says.length) stop(); }, 1100); };
-    addEventListener('keydown', e => { if (own || /INPUT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#back').click(); });
-    show(0);
-  } else steps.hidden = true;
-  mine.onclick = () => {
-    stop(); if (p.turn) { p.stop(); show(step); } const stage = $('#solve .stage');
-    if (own) { clearInterval(own.clock); own = null; stage.replaceChildren(p.svg); steps.hidden = !solution; mine.textContent = 'Try it yourself'; return; }
-    own = new Player(stage, board, {kind, done: s => { mine.textContent = s === 'won' ? 'Great! Back to the solution' : s === 'lost' ? 'Out of time! Back to the solution' : solution ? 'Back to the solution' : 'Put it away'; }});
-    steps.hidden = true; mine.textContent = solution ? 'Back to the solution' : 'Put it away';
-  };
+  input.setCustomValidity(n ? `There is no page for level ${n} yet.` : 'Type the number of a level.');
+  input.reportValidity();
+  input.oninput = () => input.setCustomValidity('');
 }
+
+// Best matches first: the title starts with the first word, the title has all words, the other words do, any text does.
+function find(text, words) {
+  const rank = ([title, , , , summary, also]) => {
+    const has = s => words.every(w => s.toLowerCase().includes(w));
+    if (!has(`${title} ${also} ${summary}`)) return Infinity;
+    return title.toLowerCase().startsWith(words[0]) ? 0 : has(title) ? 1 : has(also) ? 2 : 3;
+  };
+  const level = +(text.match(/\d+/)?.[0] ?? NaN);
+  const entries = INDEX.map(e => [rank(e), e])
+    .filter(([r]) => r < Infinity)
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, MOST);
+  return [
+    ...(LEVELS.includes(level)
+      ? [hit(`level-${level}.html`, 'img/cat-o.svg?v=66802439', `Level ${level}`, 'Board and solution')]
+      : []),
+    ...entries.map(([, [title, slug, icon, kind, summary]]) =>
+      hit(`${slug}.html`, icon || 'img/cat-b.svg?v=bf8a6390', title, `${kind}. ${summary}`),
+    ),
+  ];
+}
+
+function hit(href, icon, title, detail) {
+  const a = Object.assign(document.createElement('a'), {href, role: 'option'}),
+    text = document.createElement('span');
+  text.append(title, Object.assign(document.createElement('small'), {textContent: detail}));
+  a.append(Object.assign(document.createElement('img'), {src: icon, alt: ''}), text);
+  return a;
+}
+return {initSearch};
+})();
+const module2 = (() => { // site/menu.js
+const {$} = module0;
+
+// The menu is always open beside the page, and folded above it on narrow screens.
+function initMenu() {
+  const menu = $('.menu'),
+    narrow = matchMedia('(max-width:1000px)'),
+    fit = () => {
+      menu.open = !narrow.matches;
+    };
+  fit();
+  narrow.addEventListener('change', fit);
+  // Shows the current entry in a long menu, but keeps the page itself at the top.
+  $('nav [aria-current]')?.scrollIntoView({block: 'nearest'});
+  if (!location.hash) scrollTo(0, 0);
+}
+return {initMenu};
+})();
+const module3 = (() => { // theme/sound.js
+// The sounds of the boards, made from tones and noise to resemble the game's. None is a recording: those belong to ACTIONFIT.
+// Pitches and times are measured in a recording of the game.
+//
+// To add a sound: describe it in SOUNDS, which is what the page "Sprites and sounds" lists, make it in MAKE, and call play().
+const SOUNDS = {
+  tap: ['Pick up a hole', 'A short, bright tap.'],
+  drop: ['Let go of a hole', 'A softer, higher knock.'],
+  chirp: ['A cat falls in, 1', 'A short, breathy meow.'],
+  meow: ['A cat falls in, 2', 'The meow slides up, holds and falls.'],
+  mew: ['A cat falls in, 3', 'A clear, long mew that slowly sinks.'],
+  win: ['The board is clear', 'Four rising notes and a chord.'],
+};
+let ctx, out, noise;
+// Storage can be blocked by the browser; the sound then stays on for this page only.
+const kept = {
+  get: () => {
+    try {
+      return localStorage.getItem('sound') !== 'off';
+    } catch {
+      return true;
+    }
+  },
+  set: on => {
+    try {
+      localStorage.setItem('sound', on ? 'on' : 'off');
+    } catch {}
+  },
+};
+let on = globalThis.document ? kept.get() : false;
+const sound = {
+  get on() {
+    return on;
+  },
+  set on(v) {
+    on = v;
+    kept.set(v);
+    if (out) out.gain.value = v ? 0.4 : 0;
+  },
+};
+
+function start() {
+  if (!ctx) {
+    const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Context) return false;
+    ctx = new Context();
+    out = ctx.createGain();
+    out.gain.value = 0.4;
+    const limit = ctx.createDynamicsCompressor();
+    out.connect(limit).connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return true;
+}
+// Moves an audio parameter through [[seconds, value], ...] in straight lines.
+const line = (param, at, points) => {
+  param.setValueAtTime(points[0][1], at);
+  for (const [t, v] of points) param.linearRampToValueAtTime(v, at + t);
+};
+function voice(at, long, gain, source, ...through) {
+  const g = ctx.createGain();
+  line(g.gain, at, gain);
+  [source, ...through, g].reduce((a, b) => a.connect(b));
+  g.connect(out);
+  source.start(at);
+  source.stop(at + long + 0.02);
+}
+const tone = (at, type, pitch) => {
+  const o = ctx.createOscillator();
+  o.type = type;
+  line(o.frequency, at, pitch);
+  return o;
+};
+const hiss = () => {
+  const s = ctx.createBufferSource();
+  s.buffer = noise;
+  s.loop = true;
+  return s;
+};
+const filter = (at, type, pitch, q) => {
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.Q.value = q;
+  line(f.frequency, at, pitch);
+  return f;
+};
+const knock = (at, long, loud, pitch) =>
+  voice(
+    at,
+    long,
+    [
+      [0, loud],
+      [long * 0.3, loud * 0.35],
+      [long, 0],
+    ],
+    tone(at, 'sine', [
+      [0, pitch * 1.06],
+      [long, pitch],
+    ]),
+  );
+// A meow: a buzz as the voice, filtered by two resonances that stand for the opening and closing mouth.
+// `pitch` is the voice, `mouth` the resonance, `loud` the volume; `breath` adds noise and `clear` a pure tone.
+function cat(at, long, pitch, mouth, loud, breath, clear) {
+  voice(
+    at,
+    long,
+    loud.map(([t, v]) => [t, v * clear]),
+    tone(at, 'sine', pitch),
+  );
+  for (const [share, q, v] of [
+    [1, 3.5, 1],
+    [1.6, 5, 0.45],
+  ])
+    voice(
+      at,
+      long,
+      loud.map(([t, x]) => [t, x * v * (1 - clear * 0.6)]),
+      tone(at, 'sawtooth', pitch),
+      filter(
+        at,
+        'bandpass',
+        mouth.map(([t, f]) => [t, f * share]),
+        q,
+      ),
+    );
+  if (breath)
+    voice(
+      at,
+      long,
+      loud.map(([t, v]) => [t, v * breath]),
+      hiss(),
+      filter(at, 'bandpass', mouth, 1.2),
+    );
+}
+const MAKE = {
+  tap(at) {
+    knock(at, 0.035, 0.5, 905);
+    knock(at, 0.018, 0.28, 3190);
+    voice(
+      at,
+      0.008,
+      [
+        [0, 0.25],
+        [0.008, 0],
+      ],
+      hiss(),
+    );
+  },
+  drop(at) {
+    knock(at, 0.045, 0.32, 1590);
+    voice(
+      at,
+      0.03,
+      [
+        [0, 0.3],
+        [0.03, 0],
+      ],
+      hiss(),
+      filter(at, 'bandpass', [[0, 1700]], 1),
+    );
+  },
+  chirp(at) {
+    cat(
+      at,
+      0.22,
+      [
+        [0, 500],
+        [0.08, 572],
+        [0.22, 440],
+      ],
+      [
+        [0, 1500],
+        [0.07, 2500],
+        [0.22, 1100],
+      ],
+      [
+        [0, 0],
+        [0.05, 0.5],
+        [0.11, 0.5],
+        [0.22, 0],
+      ],
+      0.7,
+      0.15,
+    );
+  },
+  meow(at) {
+    cat(
+      at,
+      0.72,
+      [
+        [0, 460],
+        [0.16, 712],
+        [0.46, 728],
+        [0.58, 690],
+        [0.72, 465],
+      ],
+      [
+        [0, 1300],
+        [0.2, 2900],
+        [0.36, 2300],
+        [0.72, 900],
+      ],
+      [
+        [0, 0],
+        [0.07, 0.3],
+        [0.2, 0.6],
+        [0.45, 0.5],
+        [0.72, 0],
+      ],
+      0.12,
+      0.3,
+    );
+  },
+  mew(at) {
+    cat(
+      at,
+      0.85,
+      [
+        [0, 775],
+        [0.12, 900],
+        [0.38, 815],
+        [0.75, 805],
+        [0.85, 710],
+      ],
+      [
+        [0, 1200],
+        [0.17, 2600],
+        [0.36, 1500],
+        [0.85, 900],
+      ],
+      [
+        [0, 0],
+        [0.06, 0.45],
+        [0.3, 0.42],
+        [0.42, 0.16],
+        [0.85, 0],
+      ],
+      0.03,
+      0.75,
+    );
+  },
+  win(at) {
+    [523, 698, 880, 1047].forEach((f, i) => {
+      const t = at + i * 0.125;
+      voice(
+        t,
+        0.5,
+        [
+          [0, 0],
+          [0.004, 0.3],
+          [0.12, 0.1],
+          [0.5, 0],
+        ],
+        tone(t, 'triangle', [[0, f]]),
+      );
+      knock(t, 0.05, 0.1, f * 4);
+    });
+    for (const f of [349, 698, 880, 1047, 1397])
+      voice(
+        at + 0.5,
+        1.1,
+        [
+          [0, 0],
+          [0.01, 0.16],
+          [0.3, 0.07],
+          [1.1, 0],
+        ],
+        tone(at + 0.5, 'triangle', [[0, f]]),
+      );
+  },
+};
+const CATS = ['chirp', 'meow', 'mew'];
+// Plays a sound after so many seconds. 'cat' is any of the three meows.
+function play(name, after = 0) {
+  if (!on || document.hidden || !start()) return;
+  MAKE[name === 'cat' ? CATS[Math.floor(Math.random() * 3)] : name](ctx.currentTime + 0.005 + after);
+}
+return {SOUNDS, sound, play};
+})();
+const module4 = (() => { // site/sound-button.js
+const {$, $$} = module0;
+const {play, sound} = module3;
+
+function initSound() {
+  const button = $('#sound');
+  const show = () => {
+    button.setAttribute('aria-pressed', sound.on);
+    button.title = sound.on ? 'Sound is on' : 'Sound is off';
+  };
+  const toggle = () => {
+    sound.on = !sound.on;
+    show();
+  };
+  button.addEventListener('click', () => {
+    toggle();
+    play('tap');
+  });
+  // The list of sounds. Who asks for a sound wants to hear it, so this also turns the sound on.
+  for (const b of $$('[data-sound]'))
+    b.addEventListener('click', () => {
+      if (!sound.on) toggle();
+      play(b.dataset.sound);
+    });
+  show();
+}
+return {initSound};
+})();
+const module5 = (() => { // board/constants.js
+// Shared by the rules and the drawing.
+
+// Colour letters used in all board data. A star after the letter ("r*") marks a starry cat or hole.
+const NAMES = {
+  w: 'white',
+  k: 'black',
+  n: 'dark blue',
+  b: 'light blue',
+  r: 'red',
+  p: 'pink',
+  u: 'purple',
+  g: 'green',
+  y: 'yellow',
+  o: 'orange',
+};
+
+// Measured in screenshots of the game: [rim, outline, inside at the top, inside at the bottom].
+const INK = {
+  w: ['#f9fdff', '#577074', '#91b9c3', '#3d4e52'],
+  k: ['#5c6862', '#242f28', '#304b32', '#141f16'],
+  n: ['#5354b7', '#282a60', '#404187', '#1d1e44'],
+  b: ['#50a5df', '#0c4278', '#1c5893', '#093058'],
+  r: ['#f76e74', '#80131c', '#9d2832', '#3d070b'],
+  p: ['#ff7ec7', '#771146', '#c1498f', '#5b0d36'],
+  u: ['#d589f7', '#50186c', '#8b4bab', '#3c1250'],
+  g: ['#bbeb13', '#2f5813', '#599106', '#25460f'],
+  y: ['#ffe74a', '#8b5608', '#cf8b03', '#623c06'],
+  o: ['#f59b3a', '#6a3210', '#af4703', '#481e05'],
+};
+const inkOf = k => INK[k[0]];
+
+// Side length of one cell in SVG units.
+const CELL = 100;
+
+// [row, column] step towards each side.
+const SIDES = {up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1]};
+const sideOf = (dr, dc) => Object.keys(SIDES).find(s => SIDES[s][0] === dr && SIDES[s][1] === dc);
+return {NAMES, INK, inkOf, CELL, SIDES, sideOf};
+})();
+const module6 = (() => { // board/boosters.js
+// The boosters that change the board. The key is the name of the booster's page in content/boosters/.
+//   aim               what the player is told to tap
+//   use(game, r, c)   returns false if the cell is no target
+// To add one: add it here, then set `tool: <key>` in the demo on its page.
+const BOOSTERS = {
+  balloon: {
+    aim: 'Now tap the cat you want to take away.',
+    use(game, r, c) {
+      const cat = game.catAt(r, c);
+      if (!cat) return false;
+      cat.gone = true;
+      const j = game.b.holes.findIndex(h => !h.gone && !h.sand && h.k === cat.k);
+      if (j >= 0) game.took(j, cat);
+      return true;
+    },
+  },
+  churu: {
+    aim: 'Now tap the hole you want to take away.',
+    use(game, r, c) {
+      const j = game.holeAt(r, c),
+        h = game.b.holes[j];
+      if (!h || h.sand) return false;
+      for (const cat of game.b.cats)
+        if (!cat.gone && cat.k === h.k && h.need > 0) {
+          cat.gone = true;
+          h.need--;
+        }
+      game.close(j);
+      return true;
+    },
+  },
+  rocket: {
+    aim: 'Now tap the tile you want to knock off.',
+    use(game, r, c) {
+      const j = game.holeAt(r, c),
+        h = game.b.holes[j];
+      if (!h || h.sand) return false;
+      h.cells = h.cells.filter(([y, x]) => y + h.r !== r || x + h.c !== c);
+      const cat = game.b.cats.find(q => !q.gone && q.k === h.k);
+      if (cat) {
+        cat.gone = true;
+        game.took(j, cat);
+      }
+      return true;
+    },
+  },
+};
+return {BOOSTERS};
+})();
+const module7 = (() => { // pieces/layer.js
+// A hole under the hole: when the top one is full, the next colour opens.
+// hole.layers: [{k, need}, ...] from the top down. Without `need` a layer takes one cat for each cell.
+const {inkOf} = module5;
+
+const exported = {
+  name: 'layer',
+  applies: h => h.layers?.length > 0,
+  refill(h) {
+    const next = h.layers.shift();
+    if (!next) return false;
+    h.k = next.k;
+    h.need = next.need ?? h.cells.length;
+    return true;
+  },
+  rim: h => h.layers[0] && inkOf(h.layers[0].k),
+  words: {
+    hole: {
+      layer(h, [k, need]) {
+        (h.layers ??= []).push(need ? {k, need: +need} : {k});
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module8 = (() => { // draw/sprites.js
+// Pictures cut from the game by tools/make_sprites.py and tools/make_poses.py, in images/cats/.
+// Each one shows a cell and a tenth of a cell around it.
+const picture = (name, y = 0) =>
+  `<image href="img/cats/${name}.webp?v=366d9b3f" x="-10" y="${y - 10}" width="120" height="120"/>`;
+
+const star = (x, y, scale) =>
+  `<g transform="translate(${x} ${y}) scale(${scale}) translate(-73.500 -13)">${picture('star')}</g>`;
+const stars = (x, y) => star(x - 17, y - 26, 0.85) + star(x + 18, y - 23, 0.5) + star(x + 5, y + 10, 0.78);
+
+// A cat whose colour nobody has seen yet.
+const UNKNOWN =
+  '<path d="M20 93C11 72 12 48 19 34L18 9 39 21Q50 18 61 21L82 9 81 34C88 48 89 72 80 93Q50 100 20 93Z" fill="#b9a68f" stroke="#6b5540" stroke-width="4.500" stroke-linejoin="round"/><text x="50" y="72" font-size="46" class="num" stroke="#6b5540">?</text>';
+return {picture, star, stars, UNKNOWN};
+})();
+const module9 = (() => { // pieces/star.js
+// Starry holes take only starry cats of their colour. The star is part of the colour: "r*" and "r" never match.
+const {star, stars} = module8;
+
+const exported = {
+  name: 'star',
+  applies: h => h.k.includes('*'),
+  inside(h, {centre, onRow, onColumn, full}) {
+    if (!h.k[1]) return '';
+    // A bent hole has a second group of stars, on its other arm.
+    const other = onRow === centre ? onColumn : onRow;
+    return stars(...centre) + (!full && h.cells.length > 3 ? stars(...other) : '');
+  },
+  onCat: q => (q.k[1] ? star(73.5, 13, 1) : ''),
+  words: {
+    hole: {
+      star(h) {
+        h.k += '*';
+      },
+    },
+    cat: {
+      star(q) {
+        q.k += '*';
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module10 = (() => { // draw/shapes.js
+// Drawing helpers that work on the cells of a hole. All return SVG text; positions are in SVG units inside the hole.
+const {CELL} = module5;
+
+// Path around a set of cells, moved outwards by `out` (inwards if negative).
+// `radius` rounds the outer corners, `hollow` the ones that point inwards.
+function outline(cells, out, radius, hollow = radius) {
+  const has = new Set(cells.map(q => q[0] + ',' + q[1])),
+    next = new Map();
+  const add = (a, b) => {
+    const k = a + '';
+    next.has(k) ? next.get(k).push(b) : next.set(k, [b]);
+  };
+  for (const [r, c] of cells) {
+    if (!has.has(r - 1 + ',' + c)) add([c, r], [c + 1, r]);
+    if (!has.has(r + ',' + (c + 1))) add([c + 1, r], [c + 1, r + 1]);
+    if (!has.has(r + 1 + ',' + c)) add([c + 1, r + 1], [c, r + 1]);
+    if (!has.has(r + ',' + (c - 1))) add([c, r + 1], [c, r]);
+  }
+  let d = '';
+  while (next.size) {
+    const start = [...next.keys()][0].split(',').map(Number),
+      loop = [start];
+    let at = start,
+      dir = null;
+    do {
+      const k = at + '',
+        outs = next.get(k);
+      // Where two cells touch by a corner, turn right to stay on the same cell.
+      let n = 0;
+      if (outs.length > 1 && dir)
+        n = Math.max(
+          0,
+          outs.findIndex(o => o[0] - at[0] === -dir[1] && o[1] - at[1] === dir[0]),
+        );
+      const to = outs.splice(n, 1)[0];
+      if (!outs.length) next.delete(k);
+      dir = [to[0] - at[0], to[1] - at[1]];
+      at = to;
+      loop.push(at);
+    } while (at + '' !== start + '');
+    loop.pop();
+    const n = loop.length,
+      corners = [];
+    for (let i = 0; i < n; i++) {
+      const p = loop[(i + n - 1) % n],
+        q = loop[i],
+        s = loop[(i + 1) % n],
+        a = [q[0] - p[0], q[1] - p[1]],
+        b = [s[0] - q[0], s[1] - q[1]];
+      if (a[0] === b[0] && a[1] === b[1]) continue;
+      corners.push({x: q[0] * CELL + (a[1] + b[1]) * out, y: q[1] * CELL - (a[0] + b[0]) * out, a, b});
+    }
+    corners.forEach((q, i) => {
+      const f = v => +v.toFixed(1),
+        R = q.a[0] * q.b[1] > q.a[1] * q.b[0] ? radius : hollow;
+      d += `${i ? 'L' : 'M'}${f(q.x - q.a[0] * R)} ${f(q.y - q.a[1] * R)}Q${f(q.x)} ${f(q.y)} ${f(q.x + q.b[0] * R)} ${f(q.y + q.b[1] * R)}`;
+    });
+    d += 'Z';
+  }
+  return d;
+}
+
+// One filled ring of a hole's rim, `inset` units inside its edge.
+const ring = (cells, inset, fill) =>
+  `<path d="${outline(cells, -inset, Math.max(1.5, 13 - inset), 3 + inset * 0.8)}" fill="${fill}"/>`;
+
+const perCell = (cells, svg) =>
+  cells.map(([r, c]) => `<g transform="translate(${c * CELL} ${r * CELL})">${svg}</g>`).join('');
+
+const number = (x, y, n, size = 44, edge = '#2e6001') =>
+  `<text x="${x}" y="${y}" font-size="${size}" class="num" stroke="${edge}">${n}</text>`;
+
+// Where the game puts things on a hole:
+//   row, column       its longest straight line of cells each way, as {at, from, to}
+//   onRow, onColumn   [x, y] of the middle of those lines
+//   full, square      is the hole a rectangle, or even a square?
+//   centre            [x, y] for a lock, a star or the number on ice: the middle of a rectangle, else of the longer line
+//   middle            [x, y] of the middle of the box around the hole
+function layoutOf(cells) {
+  const middleOf = v => {
+    const s = cells.map(q => q[v]);
+    return ((Math.min(...s) + Math.max(...s) + 1) * CELL) / 2;
+  };
+  const longest = v => {
+    const lines = [];
+    for (const at of new Set(cells.map(q => q[v]))) {
+      for (const p of cells
+        .filter(q => q[v] === at)
+        .map(q => q[1 - v])
+        .sort((a, b) => a - b)) {
+        const last = lines.at(-1);
+        if (last?.at === at && last.to === p) last.to++;
+        else lines.push({at, from: p, to: p + 1});
+      }
+    }
+    return lines.sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+  };
+  const row = longest(0),
+    column = longest(1),
+    middle = [middleOf(1), middleOf(0)];
+  const onRow = [((row.from + row.to) * CELL) / 2, row.at * CELL + 50];
+  const onColumn = [column.at * CELL + 50, ((column.from + column.to) * CELL) / 2];
+  const full = cells.length * CELL * CELL === middle[0] * middle[1] * 4;
+  const centre = full ? middle : row.to - row.from >= column.to - column.from ? onRow : onColumn;
+  return {row, column, onRow, onColumn, full, square: middle[0] === middle[1], centre, middle};
+}
+return {outline, ring, perCell, number, layoutOf};
+})();
+const module11 = (() => { // pieces/sand.js
+// A block that can be dragged about but takes no cats.
+// hole.sand: true. Ropes and scratchers set it too, because they take no cats either.
+const {outline, ring, perCell} = module10;
+
+const GRAINS =
+  '<path d="M12 34Q34 22 56 32T100 28V52Q76 62 50 52T0 58V40Z" fill="#d9c79f" opacity=".5"/><circle cx="26" cy="30" r="3" fill="#f659e8"/><circle cx="70" cy="66" r="3" fill="#7eeaf5"/><circle cx="58" cy="22" r="2.500" fill="#fff"/><circle cx="34" cy="76" r="2.500" fill="#b9a68a"/><circle cx="80" cy="42" r="2" fill="#fff"/>';
+
+const exported = {
+  name: 'sand',
+  applies: h => !!h.sand && !h.rope && !h.hands,
+  ground(h, id) {
+    if (!h.sand) return '';
+    const inner = outline(h.cells, -14.5, 1, 12);
+    return (
+      ring(h.cells, 0, '#6b5540') +
+      ring(h.cells, 3.4, '#efeae0') +
+      ring(h.cells, 7.6, '#d7cfbf') +
+      ring(h.cells, 11.6, '#a99679') +
+      `<path d="${inner}" fill="#e6dcc5"/><clipPath id="c${id}"><path d="${inner}"/></clipPath><g clip-path="url(#c${id})">${perCell(h.cells, GRAINS)}</g>`
+    );
+  },
+  tile: {char: '~', make: () => ({sand: true})},
+};
+return {default: exported};
+})();
+const module12 = (() => { // pieces/rope.js
+// Striped floor with a rope across it. It cannot be moved, and is gone once enough cats with scissors
+// of its colour have been taken.
+// hole.rope: {key: colour, n: strands left}. cat.cut: the colour of the scissors it holds.
+const {CELL, SIDES, inkOf} = module5;
+
+function draw(h, id) {
+  const [fill, line] = inkOf(h.rope.key);
+  // The strands follow the cells from one end of the shape to the other.
+  const left = new Map(h.cells.map(q => [q + '', q]));
+  const beside = q =>
+    Object.values(SIDES)
+      .map(d => left.get([q[0] + d[0], q[1] + d[1]] + ''))
+      .filter(Boolean);
+  const way = [h.cells.find(q => beside(q).length < 2) ?? h.cells[0]];
+  for (let q = way[0]; q;) {
+    left.delete(q + '');
+    q = beside(q)[0];
+    if (q) way.push(q);
+  }
+  const strand = at => {
+    const points = way.map(([r, c]) => [c * CELL + 50 + at, r * CELL + 50 + at]),
+      d = 'M' + points.map(p => p.join(' ')).join('L');
+    const knot = ([x, y]) =>
+      `<path d="M${x - 5} ${y}h10v24h-10Z" fill="${fill}" stroke="${line}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${line}" stroke-width="4"/>`;
+    return `<g fill="none" stroke-linejoin="round"><path d="${d}" stroke="${line}" stroke-width="14"/><path d="${d}" stroke="${fill}" stroke-width="7"/></g>${knot(points[0])}${knot(points.at(-1))}`;
+  };
+  const stripes = `<pattern id="r${id}" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0H34V34H0Z" fill="#f7cd6e"/><path d="M0 0H15V34H0Z" fill="#a3896e"/></pattern>`;
+  const floor = h.cells
+    .map(
+      ([r, c]) => `<rect x="${c * CELL + 4}" y="${r * CELL + 4}" width="92" height="92" rx="9" fill="url(#r${id})"/>`,
+    )
+    .join('');
+  return `<defs>${stripes}</defs>${floor}${Array.from({length: h.rope.n}, (_, i) => strand((i - (h.rope.n - 1) / 2) * 24)).join('')}`;
+}
+
+function scissors(k) {
+  const [fill, line] = inkOf(k),
+    ring = k === 'w' ? '#c6dce3' : fill;
+  return `<g transform="translate(20 34)" stroke="${line}" stroke-width="4" stroke-linejoin="round"><path d="M-22-24Q-14-32-9-24L8 6-2 12ZM14-34Q24-34 21-24L8 10-3 4Z" fill="#959595"/><g fill="none"><circle cx="-8" cy="25" r="10" stroke-width="13"/><circle cx="23" cy="19" r="10" stroke-width="13"/><g stroke="${ring}" stroke-width="6"><circle cx="-8" cy="25" r="10"/><circle cx="23" cy="19" r="10"/></g></g></g>`;
+}
+
+const exported = {
+  name: 'rope',
+  applies: h => !!h.rope,
+  prepare(game) {
+    for (const h of game.b.holes) if (h.rope) h.sand = true;
+  },
+  holds: h => h.rope?.n > 0,
+  catTaken(game, cat) {
+    if (cat.cut)
+      for (const h of game.b.holes) if (h.rope?.key === cat.cut && h.rope.n > 0 && !--h.rope.n) h.gone = true;
+  },
+  cover: (h, id) => (h.rope ? draw(h, id) : ''),
+  held: q => (q.cut ? scissors(q.cut) : ''),
+  tile: {char: '=', make: () => ({sand: true, rope: {key: 'w', n: 1}})},
+  words: {
+    hole: {
+      rope(h, [key, n]) {
+        h.rope = {key, n: +n};
+      },
+    },
+    cat: {
+      scissors(q, [k]) {
+        q.cut = k;
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module13 = (() => { // pieces/scratcher.js
+// A scratching board. It cannot be moved, and is gone once enough cats with a paw have been taken.
+// hole.hands: how many it still needs. cat.key: 'hand' marks such a cat.
+const {outline, number, perCell} = module10;
+
+const WAVES =
+  '<path d="M22 32Q36 20 50 32T78 32M22 52Q36 40 50 52T78 52M22 72Q36 60 50 72T78 72" fill="none" stroke="#7d6449" stroke-width="5" stroke-linecap="round"/>';
+const PAW =
+  '<g transform="translate(20 70) rotate(-18)" stroke="#4d3826" stroke-width="4" stroke-linejoin="round"><path d="M-10-6H10L12 28H-12Z" fill="#fff8ea"/><path d="M-17-18Q-18-34-8-32 0-42 8-32 18-34 17-18 16-4 0-4-16-4-17-18Z" fill="#8a6a4c"/><circle cy="-15" r="5.500" fill="#ffb3b8" stroke="none"/><path d="M-9-25h.1M0-28h.1M9-25h.1" stroke="#ffb3b8" stroke-width="6" stroke-linecap="round"/></g>';
+
+const exported = {
+  name: 'scratcher',
+  applies: h => h.hands > 0,
+  prepare(game) {
+    for (const h of game.b.holes) if (h.hands) h.sand = true;
+  },
+  holds: h => h.hands > 0,
+  catTaken(game, cat) {
+    if (cat.key === 'hand') for (const h of game.b.holes) if (h.hands > 0 && !--h.hands) h.gone = true;
+  },
+  cover(h, id, {centre: [x, y]}) {
+    if (!h.hands) return '';
+    return (
+      `<path d="${outline(h.cells, -5, 13)}" fill="#a58d70" stroke="#4d3826" stroke-width="5"/>` +
+      `<path d="${outline(h.cells, -14, 8)}" fill="none" stroke="#6d553e" stroke-width="4"/>` +
+      perCell(h.cells, WAVES) +
+      number(x, y + 17, h.hands, 50, '#4d3826')
+    );
+  },
+  held: q => (q.key === 'hand' ? PAW : ''),
+  tile: {char: '%', make: () => ({hands: 1})},
+  words: {
+    hole: {
+      hands(h, [n]) {
+        h.hands = +n;
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module14 = (() => { // pieces/ice-hole.js
+// A frozen hole. It cannot be moved, and melts by one each time any hole closes.
+// hole.ice: how many holes still have to close.
+const {outline, ring, number, perCell} = module10;
+
+const SHARDS =
+  '<path d="M0 22 46 0 74 40 30 62Z" fill="#fff" opacity=".28"/><path d="M74 40 100 14V74L52 100Z" fill="#00d3ef" opacity=".55"/><path d="M0 70 30 62 52 100H8Z" fill="#fff" opacity=".4"/><path d="M0 22 46 0 74 40 30 62ZM74 40 100 14M30 62 52 100 74 40M0 70 30 62" fill="none" stroke="#fff" stroke-width="1.200" opacity=".6"/>';
+
+const exported = {
+  name: 'ice-hole',
+  applies: h => h.ice > 0,
+  holds: h => h.ice > 0,
+  holeClosed(game) {
+    for (const h of game.b.holes) if (h.ice > 0) h.ice--;
+  },
+  cover(h, id, {centre: [x, y]}) {
+    if (!(h.ice > 0)) return '';
+    return (
+      `<clipPath id="c${id}"><path d="${outline(h.cells, -8, 5, 12)}"/></clipPath>` +
+      ring(h.cells, 0, '#007697') +
+      ring(h.cells, 3.8, '#00d7fd') +
+      ring(h.cells, 8, '#6fe7e6') +
+      `<g clip-path="url(#c${id})">${perCell(h.cells, SHARDS)}</g>` +
+      number(x, y + 18, h.ice, 52)
+    );
+  },
+  words: {
+    hole: {
+      ice(h, [n]) {
+        h.ice = +n;
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module15 = (() => { // pieces/axis-lock.js
+// A fish bone on a hole or a sand block: it can only be dragged along the bone.
+// hole.axis: 'v' (up and down) or 'h' (left and right).
+
+function bone(h, {row, column, onRow, onColumn, centre, full}) {
+  const upright = h.axis === 'v',
+    line = upright ? column : row,
+    cells = line.to - line.from;
+  const length = cells > 1 ? 170 : 92,
+    end = length / 2,
+    count = Math.max(2, Math.round((length - 58) / 19));
+  const ribs = Array.from(
+    {length: count},
+    (_, i) => `M-10 ${(-end + 32 + ((i + 0.5) * (length - 62)) / count).toFixed(1)}H10`,
+  ).join('');
+  const spine = `M0 ${-end + 26}V${end - 24}`;
+  const ends = `M0 ${-end}Q4 ${-end} 18 ${-end + 17} 22 ${-end + 28} 12 ${-end + 29}H-12Q-22 ${-end + 28}-18 ${-end + 17}-4 ${-end} 0 ${-end}ZM0 ${end - 28}Q8 ${end - 28} 14 ${end - 33} 22 ${end - 24} 16 ${end - 15} 6 ${end} 0 ${end}T-16 ${end - 15}Q-22 ${end - 24}-14 ${end - 33}-8 ${end - 28} 0 ${end - 28}Z`;
+  const [x, y] = full ? centre : upright ? onColumn : onRow;
+  return `<g transform="translate(${x} ${y}) rotate(${upright ? 0 : -90})" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${spine}${ribs}" stroke="#5a3a34" stroke-width="13"/><path d="${ends}" stroke="#5a3a34" stroke-width="5"/><path d="${spine}${ribs}" stroke="#fff8ea" stroke-width="8"/><path d="${ends}" fill="#fff8ea"/><circle cx="5" cy="${-end + 16}" r="3" fill="#3a2420"/><path d="M0 ${end - 17}v8M-8 ${end - 19}l-3 5M8 ${end - 19}l3 5" stroke="#c9b48f" stroke-width="2.500"/></g>`;
+}
+
+const exported = {
+  name: 'axis-lock',
+  applies: h => !!h.axis,
+  blocksMove: (h, dr, dc) => (h.axis === 'v' && dc !== 0) || (h.axis === 'h' && dr !== 0),
+  over: (h, layout) => (h.axis ? bone(h, layout) : ''),
+  words: {
+    hole: {
+      axis(h, [way]) {
+        h.axis = way;
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module16 = (() => { // pieces/cat-gate.js
+// Fences on some edges of a hole. No cat gets in over a fence.
+// hole.gates: [[y, x, side], ...] with the cell inside the hole and 'up', 'down', 'left' or 'right'.
+const {CELL, SIDES} = module5;
+
+// Fences above and below a cell are seen from the front, those beside it end on.
+function fence([r, c, side]) {
+  const x = c * CELL,
+    y = r * CELL;
+  const bar = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.500"/>`;
+  let wood;
+  if (side === 'up' || side === 'down') {
+    const top = side === 'up' ? y - 21 : y + 69;
+    wood =
+      bar(x + 3, top + 8, 94, 6) +
+      bar(x + 3, top + 19, 94, 6) +
+      [3, 24.5, 46, 67.5, 86].map(o => bar(x + o, top, 11, 30)).join('');
+  } else {
+    const left = side === 'left' ? x + 1 : x + 88;
+    wood = [2, 35, 68].map(o => bar(left, y + o, 11, 31)).join('');
+  }
+  return `<g fill="#fd8121" stroke="#811b06" stroke-width="3">${wood}</g>`;
+}
+
+const exported = {
+  name: 'cat-gate',
+  applies: h => h.gates?.length > 0,
+  refuses: (h, y, x, side) => !!h.gates?.some(g => g[0] === y && g[1] === x && g[2] === side),
+  over: h => (h.gates ?? []).map(fence).join(''),
+  words: {
+    hole: {
+      // Every outer edge on that side of the hole.
+      gate(h, [side]) {
+        const [dr, dc] = SIDES[side],
+          inside = ([y, x]) => h.cells.some(q => q[0] === y + dr && q[1] === x + dc);
+        h.gates = [...(h.gates ?? []), ...h.cells.filter(q => !inside(q)).map(([y, x]) => [y, x, side])];
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module17 = (() => { // pieces/key-and-lock.js
+// A chained hole. It cannot be moved until enough cats with a key of its colour have been taken.
+// hole.lock: {key: colour, n: keys still missing}. cat.key: the colour of the key it holds.
+const {CELL, inkOf} = module5;
+const {number} = module10;
+const {picture} = module8;
+
+function chains(h, {row, column, onRow, onColumn, centre, full, square}) {
+  const [fill, line] = inkOf(h.lock.key),
+    metal = h.lock.key === 'w' ? '#dfeaf0' : fill;
+  const wide = row.to - row.from > column.to - column.from;
+  // Chains run along both arms where these cross in the middle, else along the longer one.
+  const both = full ? square : onRow + '' === onColumn + '';
+  const [x, y] = full ? centre : wide ? onRow : onColumn;
+  const flat = [-13, 13].map(o => `M${row.from * CELL + 5} ${y + o}H${row.to * CELL - 5}`).join('');
+  const upright = [-13, 13].map(o => `M${x + o} ${column.from * CELL + 5}V${column.to * CELL - 5}`).join('');
+  const bars = (wide || both ? flat : '') + (!wide || both ? upright : '');
+  const shackle = 'M-15-8V-22A15 15 0 0 1 15-22V-8';
+  return `<path d="${bars}" stroke="${line}" stroke-width="11"/><path d="${bars}" stroke="${metal}" stroke-width="6"/><g transform="translate(${x} ${y})"><path d="${shackle}" fill="none" stroke="${line}" stroke-width="13"/><path d="${shackle}" fill="none" stroke="${metal}" stroke-width="7"/><rect x="-25" y="-10" width="50" height="42" rx="9" fill="${metal}" stroke="${line}" stroke-width="4"/>${number(0, 25, h.lock.n, 40)}</g>`;
+}
+
+const exported = {
+  name: 'key-and-lock',
+  applies: h => !!h.lock,
+  holds: h => h.lock?.n > 0,
+  catTaken(game, cat) {
+    if (cat.key) for (const h of game.b.holes) if (h.lock?.key === cat.key && h.lock.n > 0) h.lock.n--;
+  },
+  over: (h, layout) => (h.lock?.n > 0 ? chains(h, layout) : ''),
+  held: q => (q.key && q.key !== 'hand' ? picture('key-' + q.key) : ''),
+  words: {
+    hole: {
+      lock(h, [key, n]) {
+        h.lock = {key, n: +n};
+      },
+    },
+    cat: {
+      key(q, [k]) {
+        q.key = k;
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module18 = (() => { // pieces/combined.js
+// Holes sewn together: they move as one until one of them closes.
+// board.ties: [[hole, hole], ...]
+const {CELL, SIDES} = module5;
+
+const STITCH =
+  '<path d="M-9-34 9-22M9-34-9-22M-9 22 9 34M9 22-9 34" stroke="#5a2f16" stroke-width="6" stroke-linecap="round"/><path d="M0 0-18-12V12Z" fill="#46d9ff" stroke="#16708f" stroke-width="3" stroke-linejoin="round"/><path d="M0 0 18-12V12Z" fill="#ff7ad0" stroke="#8c1859" stroke-width="3" stroke-linejoin="round"/><circle r="6" fill="#d8f25a" stroke="#5c7a00" stroke-width="3"/>';
+
+const exported = {
+  name: 'combined',
+  on: board => board.ties?.length > 0,
+  partners: (board, i) => board.ties.filter(t => t.includes(i)).map(([a, b]) => (a === i ? b : a)),
+  holeClosed(game, j) {
+    game.b.ties = game.b.ties.filter(t => !t.includes(j));
+  },
+  // A bow on every edge the two holes share.
+  extras: board =>
+    board.ties.map(([p, q]) => {
+      const a = board.holes[p],
+        z = board.holes[q];
+      let svg = '';
+      for (const [r, c] of a.cells)
+        for (const [y, x] of Object.values(SIDES)) {
+          if (z.cells.some(o => o[0] + z.r === r + a.r + y && o[1] + z.c === c + a.c + x))
+            svg += `<g transform="translate(${(c + 0.5 + x / 2) * CELL} ${(r + 0.5 + y / 2) * CELL}) rotate(${y ? 90 : 0})">${STITCH}</g>`;
+        }
+      return [`t${p}_${q}`, svg, a.c * CELL, a.r * CELL];
+    }),
+  words: {
+    line: {
+      tie(board, where, [other], {holeOn}) {
+        board.ties.push([holeOn(where), holeOn(other)]);
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module19 = (() => { // pieces/box.js
+// A box at the edge of the board. Its cats jump out one by one when a hole of the right colour stops in front of it.
+// box: {r, c, dir, queue}. r and c are the cell in front of it, dir is the side of that cell it stands on.
+// queue: [{k, key, cut}, ...] with the front cat first. A cat without k is one nobody has seen yet.
+const {SIDES, inkOf} = module5;
+const {number} = module10;
+const {picture, star, UNKNOWN} = module8;
+
+function draw(b, {cat, held}) {
+  const [front, second] = b.queue,
+    up = b.dir === 'up',
+    down = b.dir === 'down',
+    top = down ? 4 : -9;
+  // Boxes below the board show their cats from behind, all others from the front.
+  const show = (q, y) => {
+    if (!q) return '';
+    const body = !q.k ? UNKNOWN : down ? picture('behind-' + q.k[0], -20) + (q.k[1] ? star(73.5, -7, 1) : '') : cat(q);
+    return `<g transform="translate(0 ${y})">${body}</g>`;
+  };
+  const cats = down
+    ? show(front, front?.k ? 0 : -19) +
+      show(second, second?.k ? 35 : 16) +
+      [front, second].map((q, i) => (q ? `<g transform="translate(0 ${35 * i - 65})">${held(q)}</g>` : '')).join('')
+    : show(second, up ? -14 : -30) + show(front, up ? 19 : -8);
+  // The side that opens onto the board has no flap.
+  const flaps =
+    (b.dir === 'right' ? '' : `M6 ${top + 2} -5 ${top - 4}V66L6 74Z`) +
+    (b.dir === 'left' ? '' : `M95 ${top + 2} 106 ${top - 4}V66L95 74Z`);
+  // A ball of yarn in the colour of the second cat carries the number of cats, unless only one is left.
+  const yarn = second && inkOf(second.k || 'w');
+  const ball = second
+    ? `<path d="M10 110Q2 118-6 110T-30 111" fill="none" stroke="${yarn[1]}" stroke-width="4.500" stroke-linecap="round"/><circle cx="6" cy="87" r="24" fill="${yarn[0]}" stroke="${yarn[1]}" stroke-width="4"/><path d="M-12 78Q6 66 22 74M-14 92Q8 72 27 84M-4 104Q14 86 28 94" fill="none" stroke="${second.k ? yarn[2] : '#dfe9ec'}" stroke-width="4" opacity=".5"/>${number(6, 102, b.queue.length, 42)}`
+    : '';
+  return `<g stroke="#7a4f12" stroke-width="4" stroke-linejoin="round"><path d="M6 ${top}H95V84H6Z" fill="#8b691b"/><path d="M8 ${top + 2}H93V${top + 24}H8Z" fill="#a57e27" stroke="none"/><path d="${flaps}" fill="#e1af46"/></g>
+<svg x="-20" y="-60" width="140" height="146" viewBox="-20 -60 140 146">${cats}</svg>
+<g stroke="#7a4f12" stroke-width="4" stroke-linejoin="round"><path d="M6 74H95V96Q95 100 91 100H10Q6 100 6 96Z" fill="${up ? '#c3952f' : '#8b691b'}"/>${up ? '' : '<path d="M8 75H93V88H8Z" fill="#e1af46" stroke-width="3"/>'}</g>
+${ball}`;
+}
+
+const exported = {
+  name: 'box',
+  on: board => board.boxes.some(b => !b.tower),
+  isBox: b => !b.tower,
+  doors: b => [[b.r, b.c]],
+  entry: b => b.dir,
+  alwaysOpen: false,
+  offset: b => SIDES[b.dir],
+  drawBox: draw,
+  // Boxes outside the board need more room on their side.
+  margins(board, m) {
+    const boxes = (board.boxes ?? []).filter(b => !b.tower);
+    for (const b of boxes) {
+      if (b.dir === 'left' && b.c === 0) m.left = 136;
+      if (b.dir === 'right' && b.c === board.w - 1) m.right = 116;
+      if (b.dir === 'up' && b.r === 0) m.top = 118;
+      if (b.dir === 'down' && b.r === board.h - 1) m.bottom = 124;
+    }
+    // The yarn hangs out to the left.
+    if (boxes.some(b => b.c === 0)) m.left = Math.max(m.left, 60);
+  },
+  words: {
+    line: {
+      box(board, where, [dir, ...cats], {place, queue}) {
+        const [r, c] = place(where);
+        board.boxes.push({r, c, dir, queue: queue(cats)});
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module20 = (() => { // pieces/cat-tower.js
+// A tower on the board with cats queueing on it. They jump into a matching hole on any side, also without a drag.
+// box: {r, c, tower: true, queue}. Nothing can move onto its cell. The queue is that of box.js.
+const {SIDES} = module5;
+const {number} = module10;
+const {picture, star, UNKNOWN} = module8;
+
+const POST =
+  '<path d="M9 86H90V97Q90 103 84 103H15Q9 103 9 97Z" fill="#e89c9c" stroke="#cf8583" stroke-width="2"/><rect x="8" y="8" width="84" height="80" rx="8" fill="#ffc3c1"/><path d="M2 9H12V70Q12 80 22 80H78Q88 80 88 70V9H98V74Q98 92 80 92H20Q2 92 2 74Z" fill="#cdb594" stroke="#8a7155" stroke-width="3.500" stroke-linejoin="round"/>';
+
+const exported = {
+  name: 'cat-tower',
+  on: board => board.boxes.some(b => b.tower),
+  prepare(game) {
+    for (const b of game.b.boxes) if (b.tower) game.wall.add(b.r + ',' + b.c);
+  },
+  isBox: b => !!b.tower,
+  doors: b => Object.values(SIDES).map(([dr, dc]) => [b.r + dr, b.c + dc]),
+  entry: (b, door) => Object.keys(SIDES).find(s => SIDES[s][0] === b.r - door[0] && SIDES[s][1] === b.c - door[1]),
+  alwaysOpen: true,
+  offset: () => [0, 0],
+  drawBox(b, {held}) {
+    const [front] = b.queue;
+    if (!front) return POST;
+    const cat = front.k
+      ? picture('lying-' + front.k[0], -30) +
+        (front.k[1] ? star(76, 2, 0.9) : '') +
+        `<g transform="translate(4 -21) scale(.92)">${held(front)}</g>`
+      : `<g transform="translate(9 -14) scale(.82)">${UNKNOWN}</g>`;
+    return POST + cat + number(49, 103, b.queue.length, 44);
+  },
+  words: {
+    line: {
+      tower(board, where, cats, {place, queue}) {
+        const [r, c] = place(where);
+        board.boxes.push({r, c, tower: true, queue: queue(cats)});
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module21 = (() => { // pieces/angry-cat.js
+// A cat with a countdown. The level is lost if it is still there when the time is up.
+// cat.angry: seconds left.
+const {number} = module10;
+
+const FLAME =
+  '<path d="M8 62C-4 30 12 22 20 6 26 12 27 16 27 20 32 8 44 2 46-20 62-8 66 0 66 12 70 10 72 6 72 0 88 14 100 34 92 62Z" fill="#ff7a2a" opacity=".5"/><path d="M30 34C32 18 44 14 48 0 58 10 68 18 68 34Z" fill="#ffd34a" opacity=".55"/>';
+const CROSS =
+  '<g transform="translate(77 27) scale(.8)" fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="10"><path d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16"/></g><path d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16" stroke="#f2394b" stroke-width="5"/></g>';
+const waiting = board => board.cats.filter(q => q.angry && !q.gone);
+
+const exported = {
+  name: 'angry-cat',
+  on: board => board.cats.some(q => q.angry),
+  ticks: board => waiting(board).length > 0,
+  tick(game) {
+    let lost = false;
+    for (const q of waiting(game.b)) if (--q.angry <= 0) lost = true;
+    return lost;
+  },
+  onCat: q => (q.angry ? FLAME + CROSS + number(50, 80, q.angry, 52, '#7a2a2c') : ''),
+  words: {
+    cat: {
+      angry(q, [seconds]) {
+        q.angry = +seconds;
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module22 = (() => { // pieces/index.js
+// Every piece that can stand on a board, one file each. The file is named after the piece's page in content/pieces/.
+//
+// To add a piece: write its file, add it to PIECES, and write its page. Rules, drawing, the map notation, the
+// "Levels with it" lists and the build's checks all follow from the file. A piece has a `name` and any of these:
+//
+//   Finding it
+//     applies(hole)              is this hole such a piece? Enough for pieces that are a kind of hole
+//     on(board)                  is the piece on this board? For all others
+//   Rules (game.js)
+//     prepare(game)              once, on the game's own copy of the board
+//     holds(hole)                true while the hole cannot be dragged
+//     blocksMove(hole, dr, dc)   true if it cannot go that way
+//     refuses(hole, y, x, side)  true if no cat gets into cell y, x from that side
+//     partners(board, i)         holes that move along with hole i
+//     catTaken(game, cat)        a cat fell into any hole
+//     refill(hole)               a hole is full; true if it stays open for more
+//     holeClosed(game, j)        a hole closed
+//     tick(game)                 once a second while playing; true if the player has lost
+//     ticks(board)               true if there is anything to count down
+//   Drawing (draw/)
+//     cover(hole, id)            the whole picture of a hole that looks nothing like one
+//     ground(hole, id)           in place of the hole's inside and its number
+//     rim(hole)                  ink of a second ring around the hole
+//     inside(hole, layout)       on the ground, below the number
+//     over(hole, layout)         on top of everything
+//     held(cat)                  what a cat carries, also in a box
+//     onCat(cat)                 anything else on a cat that stands on the floor
+//     margins(board, margins)    make room outside the board: {left, right, top, bottom}
+//     extras(board)              more things to draw: [[key, svg, x, y], ...]
+//   Boxes of waiting cats
+//     isBox(box)                 is it this kind of box?
+//     doors(box), entry(box, door), alwaysOpen     where cats jump to, from which side, and if they also do unasked
+//     drawBox(box, {cat, held}), offset(box)       the picture, and how many cells it stands off its own cell
+//   Boards written as a map (map.js)
+//     tile: {char, make()}       a letter of its own for the map
+//     words: {hole, cat, line}   what the `set` lines understand
+//
+// The order is the order of drawing.
+const layer = module7.default;
+const star = module9.default;
+const sand = module11.default;
+const rope = module12.default;
+const scratcher = module13.default;
+const iceHole = module14.default;
+const axisLock = module15.default;
+const catGate = module16.default;
+const keyAndLock = module17.default;
+const combined = module18.default;
+const box = module19.default;
+const catTower = module20.default;
+const angryCat = module21.default;
+
+const PIECES = [
+  layer,
+  star,
+  sand,
+  rope,
+  scratcher,
+  iceHole,
+  axisLock,
+  catGate,
+  keyAndLock,
+  combined,
+  box,
+  catTower,
+  angryCat,
+];
+
+const found = new Map();
+// All pieces' functions of that name. Kept, because the solver asks millions of times.
+function hooks(name) {
+  if (!found.has(name))
+    found.set(
+      name,
+      PIECES.filter(p => p[name]).map(p => p[name]),
+    );
+  return found.get(name);
+}
+const boxKind = b => PIECES.find(p => p.isBox?.(b));
+const piecesOn = board =>
+  PIECES.filter(p => (p.on ? p.on(board) : board.holes.some(h => p.applies(h)))).map(p => p.name);
+return {PIECES, hooks, boxKind, piecesOn};
+})();
+const module23 = (() => { // board/game.js
+// The rules of the game, without any drawing. Also runs in node, where the build uses it to check every board.
+//
+// A board is plain data:
+//   w, h      size in cells
+//   walls     [[r, c], ...]
+//   cats      [{r, c, k}, ...]             k is a colour letter, see constants.js
+//   holes     [{r, c, cells, k, need}, ...] cells are [row, column] offsets from r, c; need is the number of cats it takes
+//   boxes     [{r, c, queue: [{k}, ...]}, ...]
+//   ties      [[hole, hole], ...]
+// Pieces add their own fields to these. Each file in pieces/ describes the fields it adds.
+const {SIDES, sideOf} = module5;
+const {BOOSTERS} = module6;
+const {hooks, boxKind} = module22;
+
+class Game {
+  constructor(board) {
+    const b = (this.b = structuredClone(board));
+    b.walls ??= [];
+    b.boxes ??= [];
+    b.ties ??= [];
+    b.cats ??= [];
+    this.wall = new Set(b.walls.map(([r, c]) => r + ',' + c));
+    b.holes.forEach(h => {
+      h.layers ??= [];
+    });
+    for (const prepare of hooks('prepare')) prepare(this);
+    b.holes.forEach(h => {
+      h.need ??= h.sand ? 0 : h.cells.length;
+    });
+    // Every cat that fell into a hole since the drawing last looked: {k, j, r, c, from}.
+    // j is the hole, r and c are the cell inside it, from is the direction it came from if it left a box.
+    this.fell = [];
+  }
+
+  floor(r, c) {
+    return r >= 0 && c >= 0 && r < this.b.h && c < this.b.w && !this.wall.has(r + ',' + c);
+  }
+  holeAt(r, c) {
+    return this.b.holes.findIndex(h => !h.gone && h.cells.some(([y, x]) => y + h.r === r && x + h.c === c));
+  }
+  catAt(r, c) {
+    return this.b.cats.find(q => !q.gone && q.r === r && q.c === c);
+  }
+  get left() {
+    return this.b.cats.filter(c => !c.gone).length + this.b.boxes.reduce((n, b) => n + b.queue.length, 0);
+  }
+
+  // The hole and all others that move along with it.
+  group(i) {
+    const group = new Set([i]);
+    for (const j of group) for (const partners of hooks('partners')) for (const o of partners(this.b, j)) group.add(o);
+    return [...group].filter(j => !this.b.holes[j].gone);
+  }
+
+  stuck(i) {
+    const h = this.b.holes[i];
+    return !!h.gone || hooks('holds').some(holds => holds(h));
+  }
+
+  // Can a cat fall into this cell of the hole when it comes in from `side`?
+  open(h, y, x, side) {
+    return !hooks('refuses').some(refuses => refuses(h, y, x, side));
+  }
+
+  // Moves a hole and its group by one cell. Returns false and changes nothing if something is in the way.
+  step(i, dr, dc) {
+    const group = this.group(i),
+      ahead = sideOf(dr, dc),
+      caught = [];
+    for (const j of group) {
+      const h = this.b.holes[j];
+      if (this.stuck(j) || hooks('blocksMove').some(blocks => blocks(h, dr, dc))) return false;
+      let count = 0;
+      for (const [y, x] of h.cells) {
+        const r = h.r + y + dr,
+          c = h.c + x + dc;
+        if (!this.floor(r, c)) return false;
+        const other = this.holeAt(r, c);
+        if (other >= 0 && !group.includes(other)) return false;
+        const cat = this.catAt(r, c);
+        if (!cat) continue;
+        if (h.sand || cat.k !== h.k || ++count > h.need || !this.open(h, y, x, ahead)) return false;
+        caught.push([j, cat]);
+      }
+    }
+    for (const j of group) {
+      this.b.holes[j].r += dr;
+      this.b.holes[j].c += dc;
+    }
+    for (const [j, cat] of caught) {
+      const h = this.b.holes[j];
+      cat.gone = true;
+      cat.by = j;
+      this.fell.push({k: cat.k, j, r: cat.r - h.r, c: cat.c - h.c});
+      this.took(j, cat);
+    }
+    return true;
+  }
+
+  // Counts a cat for hole j. Returns true if that filled the hole, or its current layer.
+  took(j, cat) {
+    const h = this.b.holes[j];
+    for (const catTaken of hooks('catTaken')) catTaken(this, cat);
+    h.need--;
+    if (h.need > 0) return false;
+    if (!hooks('refill').some(refill => refill(h))) this.close(j);
+    return true;
+  }
+
+  close(j) {
+    this.b.holes[j].gone = true;
+    for (const holeClosed of hooks('holeClosed')) holeClosed(this, j);
+  }
+
+  // Lets waiting cats jump out of boxes into the holes beside them, after the holes in `moved` came to rest.
+  // pick(box, holes) is asked for the colour of a cat whose colour is not known.
+  serve(moved, pick) {
+    const fresh = new Set(moved);
+    for (let again = true; again;) {
+      again = false;
+      for (const b of this.b.boxes) {
+        const kind = boxKind(b),
+          doors = kind.doors(b);
+        while (b.queue.length) {
+          const holeBehind = d => {
+            const j = this.holeAt(...d),
+              h = this.b.holes[j];
+            return h && this.open(h, d[0] - h.r, d[1] - h.c, kind.entry(b, d)) ? j : -1;
+          };
+          const ready = j =>
+            j >= 0 &&
+            !this.stuck(j) &&
+            !this.b.holes[j].sand &&
+            this.b.holes[j].need > 0 &&
+            (kind.alwaysOpen || fresh.has(j));
+          const near = [...new Set(doors.map(holeBehind))]
+            .filter(ready)
+            .sort((x, y) => moved.includes(y) - moved.includes(x));
+          const front = b.queue[0];
+          if (!front.k && pick) front.k = pick(b, near) ?? '';
+          const j = near.find(j => this.b.holes[j].k === front.k);
+          if (j === undefined) break;
+          const door = doors.find(d => this.holeAt(...d) === j),
+            h = this.b.holes[j];
+          this.fell.push({k: front.k, j, r: door[0] - h.r, c: door[1] - h.c, from: SIDES[kind.entry(b, door)]});
+          b.queue.shift();
+          again = true;
+          // A hole that changed its layer only takes cats from boxes again after its next move.
+          if (this.took(j, front)) fresh.delete(j);
+        }
+      }
+    }
+  }
+
+  // One whole drag: a list of [row, column] steps, then the boxes. Returns false if it is blocked on the way.
+  drag(i, steps, pick) {
+    const group = this.group(i);
+    for (const [r, c] of steps) if (this.b.holes[i].gone || !this.step(i, r, c)) return false;
+    this.serve(group, pick);
+    return true;
+  }
+
+  // Uses a booster on a cell. Returns false if there is nothing it works on.
+  use(booster, r, c) {
+    return BOOSTERS[booster].use(this, r, c);
+  }
+}
+return {Game};
+})();
+const module24 = (() => { // draw/cat.js
+const {hooks} = module22;
+const {picture} = module8;
+
+const held = q =>
+  hooks('held')
+    .map(held => held(q))
+    .join('');
+const drawCat = q =>
+  `<g class="cat">${picture(q.k[0])}${held(q)}${hooks('onCat')
+    .map(onCat => onCat(q))
+    .join('')}</g>`;
+return {held, drawCat};
+})();
+const module25 = (() => { // draw/hole.js
+const {CELL, inkOf} = module5;
+const {hooks} = module22;
+const {layoutOf, number, outline, ring} = module10;
+
+const first = (name, ...args) => {
+  for (const hook of hooks(name)) {
+    const svg = hook(...args);
+    if (svg) return svg;
+  }
+  return '';
+};
+const all = (name, ...args) =>
+  hooks(name)
+    .map(hook => hook(...args))
+    .join('');
+
+// A hole seen from above. Its walls are lit at the top; the dark ground is the same shape, moved down and blurred.
+function openGround(h, id, layout) {
+  const [fur, line, top, deep] = inkOf(h.k),
+    rim = first('rim', h),
+    edge = rim ? 6.4 : 0,
+    wall = rim ? 17 : 11.7,
+    [x, y] = layout.middle;
+  return (
+    `<defs><clipPath id="c${id}"><path d="${outline(h.cells, -wall, 1.5, 12)}"/></clipPath><filter id="f${id}" filterUnits="userSpaceOnUse" x="-60" y="-60" width="${x * 2 + 160}" height="${y * 2 + 160}"><feGaussianBlur stdDeviation="9 18"/></filter></defs>` +
+    (rim ? ring(h.cells, 0, rim[1]) + ring(h.cells, 3.9, rim[0]) : '') +
+    ring(h.cells, edge, line) +
+    ring(h.cells, rim ? 8.8 : 3.8, fur) +
+    ring(h.cells, wall, top) +
+    `<g clip-path="url(#c${id})"><path d="${outline(h.cells, 1 - wall, 6)}" transform="translate(0 46)" fill="${deep}" filter="url(#f${id})"/></g>`
+  );
+}
+
+// The number of cats still missing. It stands on the cell furthest down and right, or up and right if a fence is in the way.
+function badge(h) {
+  const corner = way => [...h.cells].sort((a, b) => way * (b[0] - a[0]) + b[1] - a[1] || b[1] - a[1])[0];
+  const low = corner(1),
+    fenced = h.gates?.some(([y, x, side]) => y === low[0] && x === low[1] && (side === 'down' || side === 'right'));
+  const [r, c] = fenced ? corner(-1) : low,
+    [fur, line] = inkOf(h.k);
+  const x = (c + 1) * CELL - 47.7,
+    y = fenced ? r * CELL + 0.3 : (r + 1) * CELL - 47.7;
+  return `<rect x="${x + 1.7}" y="${y + 1.7}" width="44" height="44" rx="12" fill="${fur}" stroke="${line}" stroke-width="3.400"/>${number(x + 22.5, y + 37.5, h.need)}`;
+}
+
+// `id` must be unique on the page, because SVG clips and filters are found by id.
+function drawHole(h, id = 'x') {
+  const layout = layoutOf(h.cells),
+    cover = first('cover', h, id, layout);
+  if (cover) return cover;
+  const ground =
+    first('ground', h, id) ||
+    openGround(h, id, layout) + all('inside', h, layout) + (h.need > 0 || h.gone ? badge(h) : '');
+  return ground + all('over', h, layout);
+}
+return {drawHole};
+})();
+const module26 = (() => { // draw/scene.js
+// Puts a whole board together.
+const {CELL} = module5;
+const {Game} = module23;
+const {hooks, boxKind} = module22;
+const {drawCat, held} = module24;
+const {drawHole} = module25;
+const {outline} = module10;
+
+// Everything on the board that can move or change, from the lowest to the topmost: [key, svg, x, y].
+// The first letter of the key tells what it is: h hole, c cat, b box. The number after it is its place in the board data.
+function items(game, id) {
+  const b = game.b;
+  return [
+    ...b.holes.flatMap((h, i) => (h.gone ? [] : [['h' + i, drawHole(h, id + i), h.c * CELL, h.r * CELL]])),
+    ...hooks('extras').flatMap(extras => extras(b)),
+    ...b.cats.flatMap((q, i) => (q.gone ? [] : [['c' + i, drawCat(q), q.c * CELL, q.r * CELL]])),
+    ...b.boxes.map((q, i) => {
+      const kind = boxKind(q),
+        [dr, dc] = kind.offset(q);
+      return ['b' + i, kind.drawBox(q, {cat: drawCat, held}), (q.c + dc) * CELL, (q.r + dr) * CELL];
+    }),
+  ];
+}
+
+// Wall colours for each kind of level: [front, edge, side].
+const FRAME = {
+  '': ['#60b3cf', '#135672', '#4393b7'],
+  Hard: ['#9d60cf', '#4b1372', '#8742b7'],
+  'Super Hard': ['#d1608b', '#731336', '#b9436c'],
+};
+function backdrop(game, kind = '') {
+  const b = game.b,
+    cells = [],
+    [wall, edge, side] = FRAME[kind] ?? FRAME[''],
+    inside = new Set(b.walls.map(q => q + ''));
+  for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) if (!inside.has(r + ',' + c)) cells.push([r, c]);
+  const ring = outline(cells, 28, 28),
+    at = (d, y, rest) => `<path d="${d}" transform="translate(0 ${y})" ${rest}/>`,
+    line = `stroke="${edge}" stroke-width="6" stroke-linejoin="round"`;
+  return (
+    `<g fill="${edge}" fill-opacity=".085">${Array.from({length: 15}, (_, i) => 88 - i * 3)
+      .map(y => at(ring, y, ''))
+      .join('')}</g>` +
+    at(ring, 9, `fill="${edge}" ${line}`) +
+    at(ring, -9, `fill="${edge}" ${line}`) +
+    at(ring, 8, `fill="${side}"`) +
+    at(ring, 3, `fill="${wall}"`) +
+    at(ring, -8, `fill="${wall}"`) +
+    at(outline(cells, 3, 1, 16), -5, `fill="${side}"`) +
+    at(outline(cells, 3, 1, 16), 0, `fill="${edge}"`) +
+    at(outline(cells, 0, 1, 18), 0, 'fill="#fbe9df"') +
+    cells
+      .map(([r, c]) => `<rect x="${c * CELL + 3}" y="${r * CELL + 3}" width="94" height="94" rx="9" fill="#f3cfb7"/>`)
+      .join('')
+  );
+}
+
+// The part of the plane a board needs, as an SVG viewBox.
+function view(b) {
+  const m = {left: 40, right: 40, top: 44, bottom: 118};
+  for (const margins of hooks('margins')) margins(b, m);
+  return [-m.left, -m.top, b.w * CELL + m.left + m.right, b.h * CELL + m.top + m.bottom];
+}
+
+// A board as one picture, for tools that do not play on it.
+function svg(board, {kind = '', id = 'x', label = 'A board', arrow = ''} = {}) {
+  const g = new Game(board),
+    v = view(board);
+  return `<svg class="board" viewBox="${v.join(' ')}" role="img" aria-label="${label}">${backdrop(g, kind)}${items(
+    g,
+    id,
+  )
+    .map(([, s, x, y]) => `<g transform="translate(${x} ${y})">${s}</g>`)
+    .join('')}${arrow}</svg>`;
+}
+return {items, backdrop, view, svg};
+})();
+const module27 = (() => { // board/svg-element.js
+function svgElement(tag, attributes = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const name in attributes) el.setAttribute(name, attributes[name]);
+  return el;
+}
+return {svgElement};
+})();
+const module28 = (() => { // board/effects.js
+// Animations of a board. The times are measured in a 30 fps recording of the game; the movements themselves are in
+// styles/60-motion.css, which gets its times from here as CSS variables.
+const {CELL, inkOf} = module5;
+const {drawCat} = module24;
+const {picture} = module8;
+const {svgElement} = module27;
+const {play} = module3;
+
+// All in milliseconds.
+const TRAIL = 300;
+const SIT = 80,
+  SLIDE = 170; // before the bow: a cat from the floor, a cat that comes out of a box
+const BOW = 130;
+const TUMBLE = 260,
+  TUMBLE_PER_CELL = 90; // deeper holes take longer
+const NEXT_FROM_BOX = 270; // between two cats out of the same box
+const NEXT_VOICE = 170; // between two meows
+const FULL = 300,
+  CLOSE = 220; // a full hole shows its 0, then shrinks
+const STARS = 1100;
+const WIN = 2600;
+
+const STAR_COLOURS = ['#ff8f86', '#8fd0fb', '#b99bf7', '#a4ee86', '#ffffff', '#fb9cdc'];
+const STAR_SHAPE = 'M0-15 4.500-5 15-4 7 4 9 15 0 9-9 15-7 4-15-4-4.500-5Z';
+const BURST_COLOURS = ['#ffe11a', '#ff5a3c', '#8fe04a'];
+const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
+
+class Effects {
+  // svg is the board; trails and top are the groups below and above its pieces; area is its viewBox.
+  constructor({svg, trails, top, area, id}) {
+    Object.assign(this, {svg, trails, top, area, id});
+    this.temporary = new Set(); // elements that remove themselves, or go at once with clear()
+    this.falls = 0;
+    this.lastLanding = 0;
+    this.nextVoice = 0;
+  }
+
+  clear() {
+    this.temporary.forEach(el => el.remove());
+    this.temporary.clear();
+    this.lastLanding = 0;
+  }
+
+  // Runs start() after `wait` and removes the element `duration` later.
+  temporarily(el, {wait = 0, duration, start}) {
+    this.temporary.add(el);
+    if (start) setTimeout(start, wait);
+    setTimeout(() => {
+      el.remove();
+      this.temporary.delete(el);
+    }, wait + duration);
+  }
+
+  // Are cats still falling into this hole?
+  busy(node) {
+    return node.landing > performance.now();
+  }
+  // Time until the last cat on the board has landed.
+  remaining() {
+    return Math.max(0, this.lastLanding - performance.now());
+  }
+
+  // Tints a cell that a hole just left.
+  trail([r, c], k) {
+    // The white of the game's white holes hardly shows on the floor.
+    const strength = k[0] === 'w' ? 0.35 : 0.8;
+    const el = svgElement('rect', {
+      x: c * CELL + 3,
+      y: r * CELL + 3,
+      width: 94,
+      height: 94,
+      rx: 9,
+      fill: inkOf(k)[0],
+      class: 'trail',
+      style: `--strength:${strength}`,
+    });
+    this.trails.append(el);
+    this.temporarily(el, {duration: TRAIL});
+  }
+
+  // Shrinks a hole, or anything else that disappears, once no cat is falling into it any more.
+  close(node) {
+    const wait = this.busy(node) ? node.landing - performance.now() + FULL : 0;
+    this.temporarily(node.el, {wait, duration: CLOSE, start: () => node.el.classList.add('gone')});
+  }
+
+  // A cat over a hole shuts its eyes, bows and tumbles down. `cat` is an entry of game.fell.
+  fall(node, h, {k, r, c, from}) {
+    if (!node) return;
+    const now = performance.now();
+    // Cats taken by one move fall together; cats out of a box wait for the one in front.
+    const wait = from ? Math.max(0, (node.nextFromBox ?? 0) - now) : 0;
+    if (from) node.nextFromBox = now + wait + NEXT_FROM_BOX;
+    let floor = r;
+    while (h.cells.some(q => q[0] === floor + 1 && q[1] === c)) floor++;
+    const bow = wait + (from ? SLIDE : SIT),
+      tumble = bow + BOW,
+      duration = TUMBLE + (floor - r) * TUMBLE_PER_CELL;
+    const clip = `${this.id}f${this.falls++}`,
+      [dy, dx] = from ?? [0, 0];
+
+    const el = svgElement('g', {
+      class: 'fall',
+      style: `--wait:${wait}ms;--bow:${bow}ms;--tumble:${tumble}ms;--duration:${duration}ms;--depth:${(floor - r + 1) * CELL}px;--from-x:${dx * 80}px;--from-y:${dy * 80}px`,
+    });
+    el.innerHTML =
+      `<clipPath id="${clip}">${insideOf(h.cells)}</clipPath><g clip-path="url(#${clip})"><g transform="translate(${c * CELL} ${r * CELL})">` +
+      `<g class="sit"><g>${drawCat({k})}</g></g><g class="bow">${picture('bow-' + k[0])}</g><g class="tumble">${picture('tumble-' + k[0])}</g></g></g>`;
+    node.el.append(el);
+
+    node.landing = Math.max(node.landing ?? 0, now + tumble + duration);
+    this.lastLanding = Math.max(this.lastLanding, node.landing);
+    this.lastCat = k[0];
+    const voice = Math.max(now + tumble, this.nextVoice);
+    this.nextVoice = voice + NEXT_VOICE;
+    this.temporarily(el, {
+      wait: tumble,
+      duration,
+      start: () => {
+        play('cat', (voice - now - tumble) / 1000);
+        this.stars(node, r, c);
+      },
+    });
+  }
+
+  // A few stars that fly up from a cell of a hole and drop.
+  stars(node, r, c) {
+    if (reducedMotion?.matches || !this.svg.isConnected) return;
+    const hole = new DOMMatrix(getComputedStyle(node.el).transform),
+      x = hole.e + c * CELL + 50,
+      y = hole.f + r * CELL + 40;
+    STAR_COLOURS.toSorted(() => Math.random() - 0.5)
+      .slice(0, 4)
+      .forEach((fill, i) => {
+        const el = svgElement('path', {d: STAR_SHAPE, fill}),
+          sideways = (Math.random() - 0.5) * 190,
+          up = 260 + Math.random() * 260;
+        const frames = Array.from({length: 11}, (_, n) => {
+          const t = (n / 10) * (STARS / 1000);
+          return {
+            transform: `translate(${x + sideways * t}px,${y - up * t + 420 * t * t}px) rotate(${sideways * t}deg) scale(${Math.min(1, 0.35 + t * 2.5)})`,
+            opacity: Math.min(0.95, (0.95 * (1.1 - t)) / 0.6),
+          };
+        });
+        this.top.append(el);
+        el.animate(frames, {duration: STARS, delay: 120 + i * 60, fill: 'both'});
+        this.temporarily(el, {duration: STARS + 400});
+      });
+  }
+
+  // The board goes dark: GREAT, fireworks, and the last cat jumps for joy.
+  win() {
+    const [left, top, width, height] = this.area,
+      size = Math.min(width, height),
+      middle = left + width / 2,
+      clip = `${this.id}w`;
+    const at = (x, y) => [middle + x * size, top + y * height];
+    const frame = `<rect x="${left}" y="${top}" width="${width}" height="${height}" rx="24"`;
+    const fireworks = [
+      [-0.27, 0.34, 450],
+      [0.26, 0.24, 700],
+      [-0.1, 0.55, 1150],
+      [0.3, 0.6, 1500],
+    ]
+      .map(([x, y, wait]) => firework(...at(x, y), size, wait))
+      .join('');
+    const el = svgElement('g', {class: 'win'});
+    el.innerHTML =
+      `${frame} class="dark"/>${fireworks}<clipPath id="${clip}">${frame}/></clipPath>` +
+      `<g clip-path="url(#${clip})"><g transform="translate(${at(0, 0.56)}) scale(${size / 260})"><g class="jump" style="--from:${(height * 170) / size}px"><g transform="translate(-50 -50)">${picture('tumble-' + (this.lastCat ?? 'r'))}</g></g></g></g>` +
+      `<g transform="translate(${at(0, 0.19)}) scale(${size / 620})"><text class="num word">GREAT</text></g>`;
+    this.top.append(el);
+    play('win');
+    this.temporarily(el, {duration: WIN});
+  }
+}
+
+// Clip shape for cats in a hole: open at the top, so that ears stick out, and closed at the lower edge.
+function insideOf(cells) {
+  const has = (r, c) => cells.some(q => q[0] === r && q[1] === c);
+  return cells
+    .map(([r, c]) => {
+      const x = c * CELL + (has(r, c - 1) ? 0 : 5),
+        width = has(r, c + 1) ? 100 : 90,
+        height = has(r + 1, c) ? 160 : 152;
+      return `<rect x="${x}" y="${r * CELL - 60}" width="${width}" height="${height}"/>`;
+    })
+    .join('');
+}
+
+// A rocket that rises to x, y and bursts there after `wait`.
+function firework(x, y, size, wait) {
+  const RAYS = 26,
+    RISE = 420;
+  const rays = Array.from(
+    {length: RAYS},
+    (_, i) =>
+      `<g transform="rotate(${(i * 360) / RAYS + (i % 2) * 5})"><rect class="ray" y="-2.500" width="17" height="5" rx="2.500" fill="${BURST_COLOURS[i % 3]}" style="--wait:${wait}ms;--far:${size * (0.15 + (i % 2) * 0.05)}px"/></g>`,
+  ).join('');
+  return `<g transform="translate(${x} ${y})">${rays}</g><rect class="rocket" x="${x - 3}" y="${y}" width="6" height="${size * 0.13}" rx="3" fill="#ffe93b" style="--wait:${wait - RISE}ms;--far:${size * 0.5}px"/>`;
+}
+return {Effects};
+})();
+const module29 = (() => { // board/player.js
+// A board on the page: shows a Game as SVG, keeps it up to date, and lets the visitor drag the holes.
+const {CELL} = module5;
+const {Game} = module23;
+const {hooks} = module22;
+const {backdrop, items, view} = module26;
+const {drawHole} = module25;
+const {Effects} = module28;
+const {svgElement} = module27;
+const {play} = module3;
+
+let count = 0;
+const cellsOf = h => h.cells.map(([r, c]) => r + h.r + ',' + (c + h.c));
+
+class Player {
+  // Fills `el` with the board. done(state) is called after each move with 'moved', 'won' or 'lost'.
+  constructor(el, board, {kind = '', interactive = true, label = 'A board to play with', done = () => {}} = {}) {
+    Object.assign(this, {board, done, id: `p${count++}_`, booster: null});
+    const area = view(board);
+    el.innerHTML = `<svg class="board${interactive ? ' live' : ''}" viewBox="${area.join(' ')}" role="img" aria-label="${label}">${backdrop(new Game(board), kind)}</svg>`;
+    this.svg = el.firstChild;
+    // From the lowest to the topmost.
+    const [trails, pieces, arrow, top] = ['trails', 'pieces', 'arrow', 'over'].map(name =>
+      this.svg.appendChild(svgElement('g', {class: name})),
+    );
+    Object.assign(this, {
+      pieces,
+      arrowLayer: arrow,
+      nodes: new Map(),
+      effects: new Effects({svg: this.svg, trails, top, area, id: this.id}),
+    });
+    this.reset();
+    if (interactive) this.listen();
+  }
+
+  reset() {
+    this.show(new Game(this.board));
+    this.over = false;
+    this.stopClock();
+  }
+
+  // Shows another state of the board at once, without animation.
+  show(game) {
+    this.stop();
+    this.game = game;
+    this.sync(false);
+  }
+
+  // Brings the drawing in line with the game. With `lively`, the changes are animated the way the game does it.
+  sync(lively = true) {
+    const b = this.game.b,
+      seen = new Set();
+    if (!lively) this.effects.clear();
+    else b.holes.forEach((h, i) => this.trail(h, this.nodes.get('h' + i)));
+
+    for (const [key, svg, x, y] of items(this.game, this.id)) {
+      seen.add(key);
+      const node = this.nodes.get(key) ?? this.addNode(key);
+      if (node.svg !== svg) {
+        node.svg = svg;
+        node.body.innerHTML = svg;
+      }
+      node.el.style.transform = `translate(${x}px,${y}px)`;
+      if (key[0] === 'h') {
+        const h = b.holes[key.slice(1)];
+        node.k = h.k;
+        node.cells = cellsOf(h);
+      }
+    }
+
+    const fell = this.game.fell.splice(0);
+    if (lively) for (const cat of fell) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
+
+    for (const [key, node] of this.nodes) {
+      if (seen.has(key)) continue;
+      this.nodes.delete(key);
+      this.removeNode(key, node, lively);
+    }
+    // Elements added later lie on top, so the order has to be restored when the set of pieces changed.
+    const order = [...seen].join();
+    if (this.order !== order) {
+      this.order = order;
+      for (const key of seen) this.pieces.append(this.nodes.get(key).el);
+    }
+  }
+
+  addNode(key) {
+    const el = svgElement('g', {'data-key': key}),
+      node = {el, body: el.appendChild(svgElement('g'))};
+    this.nodes.set(key, node);
+    this.pieces.append(el);
+    return node;
+  }
+
+  removeNode(key, node, lively) {
+    const i = key.slice(1),
+      caught = key[0] === 'c' && this.game.b.cats[i].by !== undefined;
+    // A caught cat goes on as part of the falling animation in its hole.
+    if (!lively || caught) return node.el.remove();
+    if (key[0] === 'h' && this.effects.busy(node)) {
+      const h = this.game.b.holes[i];
+      node.el.style.transform = `translate(${h.c * CELL}px,${h.r * CELL}px)`;
+      node.body.innerHTML = drawHole({...h, k: node.k, need: 0}, this.id + i);
+    }
+    this.effects.close(node);
+  }
+
+  trail(h, node) {
+    if (!node || h.sand) return;
+    const here = new Set(h.gone ? node.cells : cellsOf(h));
+    for (const cell of node.cells) if (!here.has(cell)) this.effects.trail(cell.split(','), node.k);
+  }
+
+  // Plays one drag of a solution cell by cell, starting from `game`. Calls then() when the hole has arrived.
+  run(game, {h, d: steps}, then) {
+    this.stop();
+    this.game = new Game(game.b);
+    this.sync();
+    const group = this.game.group(h),
+      pace = Math.min(65, 620 / steps.length);
+    let i = 0;
+    play('tap');
+    this.timer = setInterval(() => {
+      if (i < steps.length && !this.game.b.holes[h].gone && this.game.step(h, ...steps[i++])) return this.sync();
+      this.stop();
+      this.game.serve(group);
+      this.sync();
+      play('drop');
+      this.celebrate();
+      then();
+    }, pace);
+  }
+
+  stop() {
+    clearInterval(this.timer);
+  }
+
+  // If the board is clear, waits for the last cat to land and shows the win.
+  celebrate(then = () => {}) {
+    if (this.game.left) return;
+    const game = this.game;
+    setTimeout(() => {
+      if (this.game !== game || !this.svg.isConnected) return;
+      this.effects.win();
+      then();
+    }, this.effects.remaining() + 350);
+  }
+
+  afterMove() {
+    this.sync();
+    if (this.game.left) return this.done('moved');
+    this.over = true;
+    this.stopClock();
+    this.celebrate(() => this.done('won'));
+  }
+
+  // Pieces with a countdown only start to count after the first move.
+  startClock() {
+    if (this.clock || !hooks('ticks').some(ticks => ticks(this.game.b))) return;
+    this.clock = setInterval(() => {
+      if (this.over || !this.svg.isConnected) return this.stopClock();
+      if (
+        hooks('tick')
+          .map(tick => tick(this.game))
+          .some(Boolean)
+      ) {
+        this.over = true;
+        this.done('lost');
+      }
+      this.sync();
+    }, 1000);
+  }
+
+  stopClock() {
+    clearInterval(this.clock);
+    this.clock = null;
+  }
+
+  // The next tap on the board uses this booster. used() is called when it hit something.
+  aim(booster, used) {
+    this.booster = booster && {name: booster, used};
+  }
+
+  // Where a pointer event is on the board, as fractional [row, column].
+  cellAt(e) {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
+    return [p.y / CELL, p.x / CELL];
+  }
+
+  listen() {
+    let held = null;
+    this.svg.addEventListener('pointerdown', e => {
+      if (this.over) return;
+      const [r, c] = this.cellAt(e).map(Math.floor);
+      if (this.booster) return this.useBooster(r, c);
+      const i = this.game.holeAt(r, c);
+      if (i < 0) return;
+      e.preventDefault();
+      this.svg.setPointerCapture(e.pointerId);
+      const {el} = this.nodes.get('h' + i);
+      if (this.game.stuck(i)) return shake(el);
+      const h = this.game.b.holes[i];
+      held = {i, group: this.game.group(i), r: r - h.r, c: c - h.c, moved: false};
+      el.classList.add('held');
+      play('tap');
+    });
+    this.svg.addEventListener('pointermove', e => {
+      if (!held || this.over) return;
+      if (this.follow(held, this.cellAt(e))) {
+        held.moved = true;
+        this.startClock();
+      }
+    });
+    const drop = () => {
+      if (!held) return;
+      this.nodes.get('h' + held.i)?.el.classList.remove('held');
+      play('drop');
+      if (held.moved) {
+        this.game.serve(held.group);
+        this.afterMove();
+      }
+      held = null;
+    };
+    this.svg.addEventListener('pointerup', drop);
+    this.svg.addEventListener('pointercancel', drop);
+  }
+
+  // Moves the held hole towards the pointer, a cell at a time, along the longer way first. True if it moved.
+  follow(held, [r, c]) {
+    const h = this.game.b.holes[held.i];
+    let moved = false;
+    // The limit only matters if the pointer jumps right across the board between two events.
+    for (let n = 0; n < 12 && !h.gone; n++) {
+      const dy = r - 0.5 - (h.r + held.r),
+        dx = c - 0.5 - (h.c + held.c),
+        ways = [];
+      // A little more than half a cell, so that a hole does not flicker between two places.
+      if (Math.abs(dy) > 0.55) ways.push([Math.abs(dy), Math.sign(dy), 0]);
+      if (Math.abs(dx) > 0.55) ways.push([Math.abs(dx), 0, Math.sign(dx)]);
+      if (!ways.sort((a, b) => b[0] - a[0]).some(([, y, x]) => this.game.step(held.i, y, x))) break;
+      moved = true;
+      this.sync();
+    }
+    return moved;
+  }
+
+  useBooster(r, c) {
+    const {name, used} = this.booster;
+    if (!this.game.use(name, r, c)) return;
+    this.booster = null;
+    this.afterMove();
+    used?.();
+  }
+
+  // Draws the way of the next drag over the board: a list of [row, column] points, or nothing to remove it.
+  arrow(points) {
+    if (!points) {
+      this.arrowLayer.innerHTML = '';
+      return;
+    }
+    const d = 'M' + points.map(p => `${p[1] * CELL} ${p[0] * CELL}`).join('L'),
+      head = `${this.id}m`;
+    const line = (colour, width, rest = '') =>
+      `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"${rest}/>`;
+    this.arrowLayer.innerHTML =
+      `<defs><marker id="${head}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.200" markerHeight="3.200" orient="auto"><path d="M1 0 10 5 1 10Z" fill="#fff" stroke="#123" stroke-width="1"/></marker></defs>` +
+      line('#12303f', 19) +
+      line('#fff', 11, ` marker-end="url(#${head})"`) +
+      `<circle cx="${points[0][1] * CELL}" cy="${points[0][0] * CELL}" r="15" fill="#fff" stroke="#12303f" stroke-width="5"/>`;
+  }
+}
+
+function shake(el) {
+  el.classList.remove('no');
+  el.getBoundingClientRect(); // makes the browser notice the removal, so that the animation starts again
+  el.classList.add('no');
+}
+return {Player};
+})();
+const module30 = (() => { // board/map.js
+// Reads boards written as a small map in the front matter of an entry. README.md explains the notation to authors.
+const {PIECES} = module22;
+
+const TILES = new Map(PIECES.filter(p => p.tile).map(p => [p.tile.char, p.tile.make]));
+const wordsFor = what => Object.assign({}, ...PIECES.map(p => p.words?.[what]));
+const LINES = wordsFor('line');
+const ON_HOLE = {
+  ...wordsFor('hole'),
+  need(h, [n]) {
+    h.need = +n;
+  },
+};
+const ON_CAT = wordsFor('cat');
+
+const place = text => text.split(',').map(Number);
+// Cats waiting in a box: "r" red, "r*" starry red, "g+y" green with a yellow key.
+const queue = words =>
+  words.map(w => ({k: w[0] + (w.includes('*') ? '*' : ''), ...(w.includes('+') ? {key: w[w.indexOf('+') + 1]} : {})}));
+
+function parseMap({map, set = []}) {
+  const lines = map.replace(/^\n+|\n+$/g, '').split('\n'),
+    w = Math.max(...lines.map(l => l.length)),
+    rows = lines.map(l => l.padEnd(w, '#'));
+  const board = {w, h: rows.length, walls: [], cats: [], holes: [], boxes: [], ties: []},
+    seen = new Set();
+  rows.forEach((row, r) =>
+    [...row].forEach((ch, c) => {
+      if (ch === '#') board.walls.push([r, c]);
+      else if (/[a-z]/.test(ch)) board.cats.push({r, c, k: ch});
+      else if ((/[A-Z]/.test(ch) || TILES.has(ch)) && !seen.has(r + ',' + c)) {
+        const shape = connected(rows, r, c, seen),
+          r0 = Math.min(...shape.map(q => q[0])),
+          c0 = Math.min(...shape.map(q => q[1]));
+        const cells = shape.map(([y, x]) => [y - r0, x - c0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        board.holes.push({r: r0, c: c0, cells, k: TILES.has(ch) ? 'w' : ch.toLowerCase(), ...TILES.get(ch)?.()});
+      }
+    }),
+  );
+
+  const holeOn = text => {
+    const [r, c] = place(text),
+      i = board.holes.findIndex(h => h.cells.some(q => q[0] + h.r === r && q[1] + h.c === c));
+    if (i < 0) throw Error('no hole there');
+    return i;
+  };
+  const catOn = text => board.cats.find(q => q.r + ',' + q.c === text) ?? fail('no cat there');
+  for (const line of set) {
+    const [what, where, ...rest] = line.trim().split(/\s+/);
+    try {
+      if (what === 'hole')
+        (ON_HOLE[rest[0]] ?? fail(`unknown word '${rest[0]}'`))(board.holes[holeOn(where)], rest.slice(1));
+      else if (what === 'cat') (ON_CAT[rest[0]] ?? fail(`unknown word '${rest[0]}'`))(catOn(where), rest.slice(1));
+      else (LINES[what] ?? fail(`unknown word '${what}'`))(board, where, rest, {holeOn, place, queue});
+    } catch (e) {
+      throw Error(`cannot read the line '${line}': ${e.message}`);
+    }
+  }
+  return board;
+}
+
+function fail(message) {
+  throw Error(message);
+}
+
+// All cells with the same letter that hang together with this one.
+function connected(rows, r, c, seen) {
+  const shape = [],
+    todo = [[r, c]];
+  while (todo.length) {
+    const [y, x] = todo.pop();
+    if (seen.has(y + ',' + x) || rows[y]?.[x] !== rows[r][c]) continue;
+    seen.add(y + ',' + x);
+    shape.push([y, x]);
+    todo.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
+  }
+  return shape;
+}
+return {parseMap};
+})();
+const module31 = (() => { // board/index.js
+// What the pages, the build and the tools use of the board code.
+const {NAMES} = module5;
+const {Game} = module23;
+const {Player} = module29;
+const {BOOSTERS} = module6;
+const {piecesOn} = module22;
+const {parseMap} = module30;
+const {items, svg} = module26;
+return {NAMES, Game, Player, BOOSTERS, piecesOn, parseMap, items, svg};
+})();
+const module32 = (() => { // site/demo.js
+// The boards to play with on the pages of the entries.
+const {$, $$} = module0;
+const {BOOSTERS, Player} = module31;
+
+function initDemos() {
+  $$('.demo').forEach(demo);
+}
+
+function demo(el) {
+  const hint = $('.hint', el),
+    text = hint.innerHTML,
+    use = $('.use', el),
+    {booster} = el.dataset;
+  const player = new Player($('.stage', el), JSON.parse(el.dataset.board), {
+    done(state) {
+      el.classList.toggle('won', state === 'won');
+      if (state === 'won') hint.textContent = 'Great! Every cat is home.';
+      if (state === 'lost')
+        hint.textContent = 'Out of time! An angry cat waited too long. Start again and take it first.';
+    },
+  });
+  const aiming = on => {
+    el.classList.toggle('aim', on);
+  };
+  use?.addEventListener('click', () => {
+    player.aim(booster, () => {
+      aiming(false);
+      if (!player.over) hint.textContent = 'Good. Now clear the board.';
+    });
+    aiming(true);
+    use.disabled = true;
+    hint.textContent = BOOSTERS[booster].aim;
+  });
+  $('.again', el).addEventListener('click', () => {
+    player.aim(null);
+    player.reset();
+    aiming(false);
+    if (use) use.disabled = false;
+    el.classList.remove('won');
+    hint.innerHTML = text;
+  });
+}
+return {initDemos};
+})();
+const module33 = (() => { // site/level-list.js
+// The filters on the page with all levels. The chosen ones are kept in the address, so that a filtered list can be shared.
+const {$, $$} = module0;
+
+function initLevelList() {
+  if (!$('#grid')) return;
+  const levels = $$('#grid a'),
+    buttons = $$('.filter button'),
+    count = $('#count'),
+    hint = count.textContent;
+  const pressed = b => b.getAttribute('aria-pressed') === 'true';
+  const chosen = key => buttons.filter(b => b.dataset[key] && pressed(b)).map(b => b.dataset[key]);
+
+  const apply = () => {
+    const kinds = chosen('kind'),
+      pieces = chosen('piece');
+    // Any of the kinds, but all of the pieces.
+    const fits = a =>
+      (!kinds.length || kinds.includes(a.dataset.kind)) && pieces.every(p => a.dataset.pieces.split(' ').includes(p));
+    for (const a of levels) a.hidden = !fits(a);
+    const n = levels.filter(a => !a.hidden).length;
+    count.textContent =
+      kinds.length || pieces.length
+        ? `${n} level${n === 1 ? '' : 's'}${pieces.length > 1 ? ' with all of these' : ''}`
+        : hint;
+    history.replaceState(null, '', '#' + [...kinds, ...pieces].map(encodeURIComponent).join('+'));
+  };
+
+  const wanted = fromAddress();
+  for (const b of buttons) {
+    if (wanted.includes(b.dataset.piece ?? b.dataset.kind)) b.setAttribute('aria-pressed', 'true');
+    b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', !pressed(b));
+      apply();
+    });
+  }
+  if (buttons.some(pressed)) apply();
+}
+
+function fromAddress() {
+  try {
+    return location.hash.slice(1).split('+').map(decodeURIComponent);
+  } catch {
+    return [];
+  } // a mangled link
+}
+return {initLevelList};
+})();
+const module34 = (() => { // site/level.js
+// The page of one level: steps through the solution, or lets the visitor play the board.
+const {$, $$} = module0;
+const {Game, NAMES, Player} = module31;
+
+const PAUSE = 1100; // ms between two steps of "Play"
+
+function initLevel() {
+  const data = $('#level-data');
+  if (!data) return;
+  const {board, kind, solution} = JSON.parse(data.textContent);
+  const stage = $('#solve .stage'),
+    viewer = new Player(stage, board, {kind, interactive: false, label: 'The board of this level'});
+  const steps = solution ? stepper(viewer, board, solution) : null,
+    panel = $('.steps'),
+    button = $('#mine');
+  panel.hidden = !steps;
+
+  const toSolution = steps ? 'Back to the solution' : 'Put it away';
+  let own = null;
+  button.addEventListener('click', () => {
+    if (own) {
+      own.stopClock();
+      own = null;
+      stage.replaceChildren(viewer.svg);
+    } else {
+      steps?.settle();
+      const say = {won: `Great! ${toSolution}`, lost: `Out of time! ${toSolution}`, moved: toSolution};
+      own = new Player(stage, board, {
+        kind,
+        done: state => {
+          button.textContent = say[state];
+        },
+      });
+    }
+    panel.hidden = !steps || !!own;
+    button.textContent = own ? toSolution : 'Try it yourself';
+  });
+  addEventListener('keydown', e => {
+    if (own || !steps || document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') steps.next();
+    if (e.key === 'ArrowLeft') steps.back();
+  });
+}
+
+function stepper(viewer, board, solution) {
+  const {states, texts} = replay(board, solution),
+    now = $('#now'),
+    slider = $('#at'),
+    list = $('#list'),
+    run = $('#run'),
+    back = $('#back'),
+    next = $('#next');
+  const last = solution.length;
+  let step = 0,
+    timer = null;
+
+  const arrow = () => viewer.arrow(solution[step]?.p);
+  const label = () => {
+    now.innerHTML =
+      step < last
+        ? `<small>Step ${step + 1} of ${last}</small><br>${texts[step].icon}${texts[step].what}`
+        : 'Great! Every cat is home.';
+    slider.value = step;
+    back.disabled = step === 0;
+    next.disabled = step === last;
+    $$('li', list).forEach((li, i) => li.classList.toggle('on', i === step));
+  };
+  const jump = n => {
+    step = Math.max(0, Math.min(n, last));
+    viewer.show(states[step]);
+    arrow();
+    label();
+  };
+  const forward = () => {
+    if (step === last) return;
+    viewer.arrow();
+    viewer.run(states[step], solution[step], arrow);
+    step++;
+    label();
+  };
+  const pause = () => {
+    clearInterval(timer);
+    timer = null;
+    run.textContent = 'Play';
+  };
+
+  list.innerHTML = texts.map(t => `<li>${t.icon}${t.what}${t.result}</li>`).join('');
+  list.insertAdjacentHTML(
+    'beforebegin',
+    '<h2 id="steps">Every step</h2><p>The number is how many cells to drag. One line is one drag, round the corners without letting go.</p>',
+  );
+  list.addEventListener('click', e => {
+    const i = $$('li', list).indexOf(e.target.closest('li'));
+    if (i >= 0) {
+      pause();
+      jump(i);
+      $('#solve').scrollIntoView({block: 'start'});
+    }
+  });
+  slider.max = last;
+  slider.addEventListener('input', () => {
+    pause();
+    jump(+slider.value);
+  });
+  run.addEventListener('click', () => {
+    if (timer) return pause();
+    if (step === last) jump(0);
+    run.textContent = 'Pause';
+    timer = setInterval(() => {
+      forward();
+      if (step === last) pause();
+    }, PAUSE);
+  });
+
+  const steps = {
+    next() {
+      pause();
+      forward();
+    },
+    back() {
+      pause();
+      jump(step - 1);
+    },
+    settle() {
+      pause();
+      jump(step);
+    },
+  };
+  next.addEventListener('click', steps.next);
+  back.addEventListener('click', steps.back);
+  jump(0);
+  return steps;
+}
+
+// The board before every step and after the last one, and what to say about each step.
+function replay(board, solution) {
+  const states = [new Game(board)],
+    texts = [];
+  for (const {h, d} of solution) {
+    const game = new Game(states.at(-1).b),
+      hole = game.b.holes[h],
+      {k, sand} = hole,
+      before = game.left;
+    game.drag(h, d);
+    const cats = before - game.left,
+      name = NAMES[k[0]];
+    states.push(game);
+    texts.push({
+      icon: sand ? '' : `<img src="img/cat-${k[0]}.svg?v=3b035239" alt="">`,
+      what: `${sand ? 'Sand' : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
+      result: cats ? ` (${cats} cat${cats > 1 ? 's' : ''}${hole.gone ? ', done' : ''})` : '',
+    });
+  }
+  return {states, texts};
+}
+
+// [[-1, 0], [-1, 0], [0, 1]] becomes "up 2, right 1".
+function wayInWords(steps) {
+  const out = [];
+  for (const [r, c] of steps) {
+    const word = r < 0 ? 'up' : r > 0 ? 'down' : c < 0 ? 'left' : 'right',
+      last = out.at(-1);
+    if (last?.word === word) last.cells++;
+    else out.push({word, cells: 1});
+  }
+  return out.map(({word, cells}) => `${word} ${cells}`).join(', ');
+}
+return {initLevel};
+})();
+const module35 = (() => { // site/index.js
+// The script of every page. Each part looks for its own elements and does nothing on pages without them.
+const {initSearch} = module1;
+const {initMenu} = module2;
+const {initSound} = module4;
+const {initDemos} = module32;
+const {initLevelList} = module33;
+const {initLevel} = module34;
+
+initSearch();
+initMenu();
+initSound();
+initDemos();
+initLevelList();
+initLevel();
+return {};
+})();
+})();
