@@ -7,6 +7,7 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent.parent; TOP = HERE.parent
 READER = pathlib.Path(os.environ.get("DROPCAT_READER", pathlib.Path.home() / ".cache/dropcat-wiki-reader/target/release/dropcat"))
 RIMS = {(80, 24, 108): "u", (40, 42, 96): "n", (47, 88, 19): "g", (36, 47, 40): "k", (12, 66, 120): "b", (119, 17, 70): "p", (106, 50, 16): "o", (87, 112, 116): "w", (128, 19, 28): "r", (139, 86, 8): "y"}
+ROPES = "kbgwpourny"  # the reader's order of outline colours, from key 8 on
 KEYS = [*"gnwrybu", "hand"]  # a cat with a paw counts for the scratchers
 WOOD = [(225, 175, 70), (195, 149, 48), (139, 105, 27), (165, 126, 39)]
 SIDES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
@@ -45,9 +46,12 @@ def board(level):
         elif m := re.match(r"(box onto|tower at) row (\d+) col (\d+): (\w*) \(first (\d+) seen\)", l):
             q = [{"k": of(ch) if i < int(m[5]) else None} for i, ch in enumerate(m[4])]
             b["boxes"].append({"r": int(m[2]), "c": int(m[3]), "queue": q, **({"tower": True} if m[1] == "tower at" else {})})
-        elif m := re.match(r"  key (\d) on its cat (\d+)", l): b["boxes"][-1]["queue"][int(m[2]) - 1]["key"] = KEYS[int(m[1])]
-        elif m := re.match(r"key (\d) on the cat at row (\d+) col (\d+)", l):
-            next(q for q in b["cats"] if (q["r"], q["c"]) == (int(m[2]), int(m[3])))["key"] = KEYS[int(m[1])]
+        elif m := re.match(r"  key (\d+) on its cat (\d+)", l): b["boxes"][-1]["queue"][int(m[2]) - 1].update({"key": KEYS[int(m[1])]} if int(m[1]) < 8 else {"cut": ROPES[int(m[1]) - 8]})
+        elif m := re.match(r"key (\d+) on the cat at row (\d+) col (\d+)", l):
+            q, k = next(q for q in b["cats"] if (q["r"], q["c"]) == (int(m[2]), int(m[3]))), int(m[1])
+            if k < 8: q["key"] = KEYS[k]
+            else: q["cut"] = ROPES[k - 8]
+        elif m := re.match(r"block (\d+) is a rope: (\d+) scissors of colour (\d+)", l): b["holes"][int(m[1])]["rope"] = {"key": ROPES[int(m[3]) - 8], "n": int(m[2])}
         elif m := re.match(r"angry at row (\d+) col (\d+): (\d+)", l):
             next(q for q in b["cats"] if (q["r"], q["c"]) == (int(m[1]), int(m[2])))["angry"] = int(m[3])
         elif m := re.match(r"hole (\d+) is under ice: (\d+)", l): b["holes"][int(m[1])]["ice"] = int(m[2])

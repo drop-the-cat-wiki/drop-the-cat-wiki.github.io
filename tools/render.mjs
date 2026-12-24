@@ -3,7 +3,7 @@
 import {Game, svg, items, cat} from '../theme/board.js';
 import {readFileSync} from 'node:fs';
 const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-const key = g => g.b.holes.map(h => h.gone ? '-' : [h.r, h.c, h.need, h.layers.length, h.ice ?? '', h.lock?.n ?? '', h.hands ?? '']).join('|') + '/' + g.b.cats.map(c => +!!c.gone).join('') + '/' + g.b.boxes.map(b => b.queue.length);
+const key = g => g.b.holes.map(h => h.gone ? '-' : [h.r, h.c, h.need, h.layers.length, h.ice ?? '', h.lock?.n ?? '', h.hands ?? '', h.rope?.n ?? '']).join('|') + '/' + g.b.cats.map(c => +!!c.gone).join('') + '/' + g.b.boxes.map(b => b.queue.length);
 const copy = g => { const n = Object.create(Game.prototype); n.b = structuredClone(g.b); n.wall = g.wall; return n; };
 // Shortest number of one-cell moves to an empty board, -1 if there is none, null if the search was given up.
 function solve(start) {

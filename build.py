@@ -33,14 +33,14 @@ def board_of(spec, where):
         for c, ch in enumerate(row):
             if ch == "#": b["walls"].append([r, c])
             elif ch.islower(): b["cats"].append({"r": r, "c": c, "k": ch})
-            elif (ch.isupper() or ch in "~%") and (r, c) not in seen:
+            elif (ch.isupper() or ch in "~%=") and (r, c) not in seen:
                 shape, todo = [], [(r, c)]
                 while todo:
                     p = todo.pop()
                     if p in seen or not (0 <= p[0] < len(rows) and 0 <= p[1] < w) or rows[p[0]][p[1]] != ch: continue
                     seen.add(p); shape.append(p); todo += [(p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)]
                 r0, c0 = min(p[0] for p in shape), min(p[1] for p in shape)
-                b["holes"].append({"r": r0, "c": c0, "cells": sorted([p[0] - r0, p[1] - c0] for p in shape), "k": "w" if ch in "~%" else ch.lower(), **({"sand": True} if ch == "~" else {"hands": 1} if ch == "%" else {})})
+                b["holes"].append({"r": r0, "c": c0, "cells": sorted([p[0] - r0, p[1] - c0] for p in shape), "k": "w" if ch in "~%=" else ch.lower(), **({"sand": True} if ch == "~" else {"hands": 1} if ch == "%" else {"sand": True, "rope": {"key": "w", "n": 1}} if ch == "=" else {})})
     at = lambda t: [int(v) for v in t.split(",")]
     hole = lambda t: next(i for i, h in enumerate(b["holes"]) if [at(t)[0] - h["r"], at(t)[1] - h["c"]] in h["cells"])
     def cats(words):
@@ -56,6 +56,7 @@ def board_of(spec, where):
                 elif rest[0] == "need": h["need"] = int(rest[1])
                 elif rest[0] == "layer": h.setdefault("layers", []).append({"k": rest[1], **({"need": int(rest[2])} if rest[2:] else {})})
                 elif rest[0] == "lock": h["lock"] = {"key": rest[1], "n": int(rest[2])}
+                elif rest[0] == "rope": h["rope"] = {"key": rest[1], "n": int(rest[2])}
                 elif rest[0] in ("ice", "hands"): h[rest[0]] = int(rest[1])
                 elif rest[0] == "gate": h["gates"] = h.get("gates", []) + [[y, x, rest[1]] for y, x in h["cells"] if [y + {"up": -1, "down": 1}.get(rest[1], 0), x + {"left": -1, "right": 1}.get(rest[1], 0)] not in h["cells"]]
                 elif rest[0] == "star": h["k"] += "*"
@@ -63,6 +64,7 @@ def board_of(spec, where):
                 q = next(q for q in b["cats"] if [q["r"], q["c"]] == at(place))
                 if rest[0] == "star": q["k"] += "*"
                 elif rest[0] == "key": q["key"] = rest[1]
+                elif rest[0] == "scissors": q["cut"] = rest[1]
                 elif rest[0] == "angry": q["angry"] = int(rest[1])
             elif what == "box": b["boxes"].append({"r": at(place)[0], "c": at(place)[1], "dir": rest[0], "queue": cats(rest[1:])})
             elif what == "tower": b["boxes"].append({"r": at(place)[0], "c": at(place)[1], "tower": True, "queue": cats(rest)})
@@ -93,7 +95,7 @@ levels = {int(n): l for n, l in json.loads((HERE / "data/levels.json").read_text
 def pieces(l):
     b, s = l["board"], set()
     for h in b["holes"]:
-        for name, on in (("sand", h.get("sand")), ("scratcher", h.get("hands")), ("cat-gate", h.get("gates")), ("axis-lock", h.get("axis")), ("layer", h.get("layers")), ("ice-hole", h.get("ice")), ("key-and-lock", h.get("lock")), ("star", "*" in h["k"])):
+        for name, on in (("rope", h.get("rope")), ("sand", h.get("sand") and not h.get("rope")), ("scratcher", h.get("hands")), ("cat-gate", h.get("gates")), ("axis-lock", h.get("axis")), ("layer", h.get("layers")), ("ice-hole", h.get("ice")), ("key-and-lock", h.get("lock")), ("star", "*" in h["k"])):
             if on: s.add(name)
     if b["ties"]: s.add("combined")
     if any(q.get("tower") for q in b["boxes"]): s.add("cat-tower")
