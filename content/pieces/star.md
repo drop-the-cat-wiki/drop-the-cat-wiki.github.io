@@ -25,9 +25,10 @@ A **star cat** has a small light-blue star on its ear. A **starry hole** has the
 - A star cat falls only into a starry hole of its own colour.
 - To a plain hole it is an obstacle, even if the colours match.
 - The number on a starry hole counts star cats only.
+- A plain cat in a [[box]] stays where it is when a starry hole of its colour stops there. Only a plain hole gets it out.
 
 :::unknown
-Whether a plain cat would fall into a starry hole. The numbers suggest that it does not.
+Whether a plain cat on the floor stops a starry hole of its colour in the same way. The numbers suggest that it does.
 :::
 
 ## With other pieces
