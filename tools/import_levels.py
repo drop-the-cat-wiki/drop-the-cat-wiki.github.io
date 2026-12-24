@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
-from common import OUTLINES, ROOT, SOLVER, capture, grid, reading
+from common import OUTLINES, ROOT, SOLVER, capture, grid, read, reading
 
 LEVELS = ROOT / "data/levels.json"
 # The reader numbers what cats hold: 0 to 6 are keys, 7 is a paw, and from 8 on scissors.
@@ -125,7 +125,23 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
 # ---------- one level ----------
 def read_level(level):
     """Returns the board and the recorded plays: {"planned", "drags": [[[row, col], ...], ...]}."""
-    text, place = reading(level), grid(level)
+    place = grid(level)
+    b = parse(reading(level))
+    if any(h.get("hands") for h in b["holes"]):
+        look_under(level, b)
+
+    towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
+    b["walls"] = [q for q in b["walls"] if q not in towers]
+    image = Image.open(capture(level)).convert("RGB")
+    for q in b["boxes"]:
+        if not q.get("tower"):
+            q["dir"] = side_of_box(b, q, image, place)
+    b["kind"] = kind_of(image)
+    return b, plays(level, place, any(h.get("hands") for h in b["holes"]))
+
+
+def parse(text):
+    """The reader's text -> board, without what only the picture itself tells."""
     head = re.search(r"grid .*, colours \[(.*)\]", text)
     if not head:
         raise Unreadable(text.strip().split("\n")[-1][:120])
@@ -148,15 +164,36 @@ def read_level(level):
             if m := pattern.match(line):
                 read(b, colour, *m.groups())
                 break
+    return b
 
-    towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
-    b["walls"] = [q for q in b["walls"] if q not in towers]
-    image = Image.open(capture(level)).convert("RGB")
-    for q in b["boxes"]:
-        if not q.get("tower"):
-            q["dir"] = side_of_box(b, q, image, place)
-    b["kind"] = kind_of(image)
-    return b, plays(level, place)
+
+def look_under(level, b):
+    """Adds what a scratcher hides, as seen in a picture the solver took after the block broke."""
+    blocks = [h for h in b["holes"] if h.get("hands")]
+    if len(blocks) != 1:
+        return
+
+    def cells_of(h):
+        return {(h["r"] + y, h["c"] + x) for y, x in h["cells"]}
+
+    def shape(h):
+        return h["k"], sorted(h["cells"])
+
+    spots, known = cells_of(blocks[0]), [shape(h) for h in b["holes"]]
+    for picture in sorted((SOLVER / "debug").glob(f"L{level:03}_surprise*.raw")):
+        text = read(picture)
+        if "a scratcher" in text:
+            continue
+        try:
+            later = parse(text)
+        except Unreadable:
+            continue
+        cats = [q for q in later["cats"] if (q["r"], q["c"]) in spots]
+        # A hole of the start board may have been dragged here since.
+        holes = [h for h in later["holes"] if cells_of(h) <= spots and shape(h) not in known]
+        if cats or holes:
+            blocks[0]["under"] = {"cats": cats, "holes": holes}
+            return
 
 
 def nearest(rgb):
@@ -191,13 +228,21 @@ def kind_of(image):
     return max(FRAMES, key=lambda kind: sum(max(abs(a - v) for a, v in zip(p, FRAMES[kind])) < 6 for p in pixels))
 
 
-def plays(level, place):
+def plays(level, place, surprises):
     left, top, pitch = place
     log, plan = SOLVER / f"levels/L{level:03}.json", SOLVER / f"target/check/L{level:03}_start.png.txt"
     found = []
     # What was really played comes first; a plan was only worked out.
     if log.exists():
-        found.append((False, json.loads(log.read_text())["drags"]))
+        played = json.loads(log.read_text())
+        found.append((False, played["drags"]))
+        # A drag with an unexpected outcome, such as a block breaking, is listed apart from the others. Where it
+        # belongs is not noted, so try every place.
+        for odd in played.get("surprises", []) if surprises else []:
+            path = odd["path"]
+            if not all(v.isdigit() for v in path.split()):
+                continue
+            found += [(False, played["drags"][:i] + [path] + played["drags"][i:]) for i in range(len(played["drags"]) + 1)]
     if plan.exists():
         found.append((True, [line.split("|")[0] for line in plan.read_text().splitlines() if line[:1].isdigit()]))
 

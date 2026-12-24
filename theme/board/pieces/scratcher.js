@@ -1,5 +1,6 @@
 // A scratching board. It cannot be moved, and is gone once enough cats with a paw have been taken.
 // hole.hands: how many it still needs. cat.key: 'hand' marks such a cat.
+// hole.under: {cats, holes} hidden below it, which join the board when it breaks.
 import {outline, number, perCell} from '../draw/shapes.js';
 
 const WAVES =
@@ -15,7 +16,15 @@ export default {
   },
   holds: h => h.hands > 0,
   catTaken(game, cat) {
-    if (cat.key === 'hand') for (const h of game.b.holes) if (h.hands > 0 && !--h.hands) h.gone = true;
+    if (cat.key !== 'hand') return;
+    for (const h of game.b.holes)
+      if (h.hands > 0 && !--h.hands) {
+        h.gone = true;
+        if (!h.under) continue;
+        game.b.cats.push(...h.under.cats);
+        game.b.holes.push(...h.under.holes.map(q => ({layers: [], ...q})));
+        delete h.under;
+      }
   },
   cover(h, id, {centre: [x, y]}) {
     if (!h.hands) return '';

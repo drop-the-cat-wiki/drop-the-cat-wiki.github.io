@@ -28,10 +28,15 @@ def capture(level):
     return SOLVER / f"evidence/L{level:03}_start.png"
 
 
+def read(picture):
+    """What the solver's reader says about a picture of a board, as text."""
+    return subprocess.run([READER, "read", picture], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=SOLVER, timeout=60).stdout
+
+
 @cache
 def reading(level):
     """What the solver's reader says about the capture of a level, as text."""
-    return subprocess.run([READER, "read", capture(level)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=SOLVER, timeout=60).stdout
+    return read(capture(level))
 
 
 def grid(level):
