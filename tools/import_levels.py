@@ -7,7 +7,7 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent.parent; TOP = HERE.parent
 READER = pathlib.Path(os.environ.get("DROPCAT_READER", pathlib.Path.home() / ".cache/dropcat-wiki-reader/target/release/dropcat"))
 RIMS = {(80, 24, 108): "u", (40, 42, 96): "n", (47, 88, 19): "g", (36, 47, 40): "k", (12, 66, 120): "b", (119, 17, 70): "p", (106, 50, 16): "o", (87, 112, 116): "w", (128, 19, 28): "r", (139, 86, 8): "y"}
-KEYS = "gnwrybu"
+KEYS = [*"gnwrybu", "hand"]  # a cat with a paw counts for the scratchers
 WOOD = [(225, 175, 70), (195, 149, 48), (139, 105, 27), (165, 126, 39)]
 SIDES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 
@@ -49,7 +49,11 @@ def board(level):
         elif m := re.match(r"angry at row (\d+) col (\d+): (\d+)", l):
             next(q for q in b["cats"] if (q["r"], q["c"]) == (int(m[1]), int(m[2])))["angry"] = int(m[3])
         elif m := re.match(r"hole (\d+) is under ice: (\d+)", l): b["holes"][int(m[1])]["ice"] = int(m[2])
+        elif m := re.match(r"hole (\d+) is +a scratcher: (\d+) hands", l): b["holes"][int(m[1])].update(hands=int(m[2]), k="w")
         elif m := re.match(r"hole (\d+) is chained: (\d+) keys of colour (\d)", l): b["holes"][int(m[1])]["lock"] = {"key": KEYS[int(m[3])], "n": int(m[2])}
+    for h in b["holes"]:
+        if h.get("hands"): h.pop("sand", None)
+    if re.search(r"hole \d+ is under a scratcher", text): return level, None, "a hole is hidden under a scratcher"
     # Which side of its cell a box is on: the one with the most wood.
     towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
     b["walls"] = [q for q in b["walls"] if q not in towers]
@@ -88,6 +92,8 @@ for level, b, ways in read:
     raw[level] = {"board": b, "ways": ways}
 solved = json.loads(subprocess.run(["node", HERE / "tools/solve.mjs"], input=json.dumps(raw), capture_output=True, text=True, check=True).stdout)
 for n, s in solved.items():
+    # What a scratcher hides cannot be seen, so without a play that clears it the board may not be winnable.
+    if "solution" not in s and any(h.get("hands") for h in s["board"]["holes"]): print(f"level {n}: left out, no solution to show what the scratcher hides"); continue
     f = facts.get(n, {})
     kind = s["board"].pop("kind")
     if f and f.get("kind", "") != kind: print(f"level {n}: the list says '{f.get('kind', '')}', the frame says '{kind}'")
