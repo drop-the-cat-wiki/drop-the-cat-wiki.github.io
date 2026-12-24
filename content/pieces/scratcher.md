@@ -24,10 +24,7 @@ A **scratcher** is a brown woven block with a white number. Some cats hold a sma
 - The number is how many cats **with a paw** still have to go. Other cats do not count.
 - A cat with a paw is an ordinary cat otherwise. A [[hole]] of its own colour swallows it.
 - **Cats can hide under the block.** On level 200 the two holes need four cats each, but only three of each colour are in sight.
-
-:::unknown
-Whether a whole hole can hide under a scratcher.
-:::
+- **A whole hole can hide there too.** When the block on level 200 broke, a hole of a third colour lay under it, along with its two cats.
 
 ## Tips
 
