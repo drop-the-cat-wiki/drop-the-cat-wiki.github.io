@@ -1,0 +1,134 @@
+/* The page looks like a board of the game: blue sky, and a teal wall around a warm floor.
+   --fur, --line, --top and --deep are the four colours of one cat. The build sets them on everything that belongs to a
+   kind of entry, so rules for headings, badges and boxes only use these names. */
+:root {
+  color-scheme: light dark;
+  --sky1: light-dark(#79bdfb, #0f1838);
+  --sky2: light-dark(#d3ecff, #2b2a63);
+  --wall: light-dark(#60b2cf, #3b6f88);
+  --edge: light-dark(#2f7f9e, #122c3c);
+  --under: light-dark(#4694b2, #254d61);
+  --floor: light-dark(#fff6ef, #241f2b);
+  --tile: light-dark(#f8dfcd, #352c3a);
+  --tile2: light-dark(#fce9df, #2c2533);
+  --ink: light-dark(#3a2226, #f1e6e2);
+  --soft: light-dark(#6f5257, #bfaeb1);
+  --link: light-dark(#0a5f8f, #8fd0f7);
+  --rule: light-dark(#ecc9b2, #4b3d4c);
+  --go: #6fce1b;
+  --goline: #2f6a00;
+  --display: Fredoka, 'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding-top: 20px;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    17px/1.6 Nunito,
+    system-ui,
+    sans-serif;
+  background: var(--sky2);
+  overflow-x: clip;
+}
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700'%3E%3Cg fill='%23fff' opacity='.34'%3E%3Cpath d='M-20 170h250a34 34 0 0 0 0-68h-24a58 58 0 0 0-108-22 44 44 0 0 0-72 22h-46zM890 120h330V40h-60a62 62 0 0 0-118-14 50 50 0 0 0-84 26 35 35 0 0 0-68 68zM980 560h260v-90h-70a66 66 0 0 0-124 8 42 42 0 0 0-66 82zM-20 640h200a32 32 0 0 0 0-64h-20a56 56 0 0 0-104-20h-76z'/%3E%3C/g%3E%3C/svg%3E")
+      center/cover,
+    linear-gradient(var(--sky1), var(--sky2));
+}
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid #ff9a1f;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+h1,
+h2,
+h3,
+.logo,
+.plate,
+button,
+.tag,
+.badge,
+.num,
+.lp,
+.toc b,
+summary,
+dt,
+.stop,
+.yarn,
+.stuck label {
+  font-family: var(--display);
+}
+h1 {
+  font-size: clamp(30px, 4.5vw, 44px);
+  line-height: 1.08;
+  margin: 0 0 14px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 40px 0 10px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 20px;
+  margin: 26px 0 6px;
+  font-weight: 600;
+}
+p {
+  margin: 0 0 14px;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+.i {
+  width: 1.45em;
+  height: 1.45em;
+  object-fit: contain;
+  vertical-align: -0.38em;
+  margin-right: 0.22em;
+  border-radius: 5px;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 10px;
+  top: 10px;
+  background: #fff;
+  color: #000;
+  padding: 8px;
+  z-index: 9;
+}
+.num {
+  font-weight: 700;
+  fill: #fff;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}

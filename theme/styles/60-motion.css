@@ -1,0 +1,141 @@
+/* The animations of a board. Their times come from board/effects.js as CSS variables. */
+.trail {
+  pointer-events: none;
+  animation: fade 0.28s ease-out forwards;
+}
+@keyframes fade {
+  from {
+    opacity: var(--strength);
+  }
+  to {
+    opacity: 0;
+  }
+}
+.fall,
+.over {
+  pointer-events: none;
+}
+.sit > g {
+  animation: slide 0.15s ease-out var(--wait) backwards;
+}
+@keyframes slide {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
+  }
+}
+.sit {
+  animation: off 0s var(--bow) forwards;
+}
+.bow {
+  opacity: 0;
+  animation:
+    on 0s var(--bow) forwards,
+    off 0s var(--tumble) forwards;
+}
+@keyframes on {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes off {
+  to {
+    opacity: 0;
+  }
+}
+.tumble {
+  opacity: 0;
+  animation:
+    on 0s var(--tumble) forwards,
+    tumble var(--duration) cubic-bezier(0.45, 0.05, 0.9, 0.7) var(--tumble) forwards;
+}
+@keyframes tumble {
+  to {
+    transform: translateY(var(--depth));
+  }
+}
+.dark {
+  fill: #1d1613;
+  animation: darken 2.6s both;
+}
+@keyframes darken {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 0.8;
+  }
+}
+.word {
+  font-size: 150px;
+  fill: #ffb422;
+  stroke: #7a3f06;
+  stroke-width: 16px;
+  animation: word 2.6s both;
+}
+@keyframes word {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  9% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  14%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.jump {
+  animation: jump 1.15s 0.55s both;
+}
+@keyframes jump {
+  0% {
+    transform: translateY(var(--from));
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  48% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translateY(var(--from));
+  }
+}
+.ray {
+  opacity: 0;
+  animation: ray 0.75s var(--wait) ease-out;
+}
+@keyframes ray {
+  0% {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--far)) scaleX(0.5);
+  }
+}
+.rocket {
+  opacity: 0;
+  animation: rocket 0.42s var(--wait) ease-out;
+}
+@keyframes rocket {
+  from {
+    opacity: 0.9;
+    transform: translateY(var(--far));
+  }
+  to {
+    opacity: 0.5;
+    transform: none;
+  }
+}

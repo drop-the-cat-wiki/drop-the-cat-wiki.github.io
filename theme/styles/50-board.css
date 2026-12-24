@@ -1,0 +1,44 @@
+/* Boards. Positions are set by board/player.js; [data-key] is one piece, and starts with h for a hole. */
+.board {
+  display: block;
+  width: 100%;
+  max-height: min(66vh, 600px);
+  margin: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.live {
+  touch-action: none;
+}
+.live [data-key^='h'] {
+  cursor: grab;
+}
+.live .held {
+  cursor: grabbing;
+  filter: brightness(1.18);
+}
+.board [data-key] {
+  transition: transform 0.11s ease-out;
+}
+.board .gone > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shrink 0.2s ease-in forwards;
+}
+@keyframes shrink {
+  to {
+    transform: scale(0);
+  }
+}
+.no > * {
+  animation: no 0.3s;
+}
+@keyframes no {
+  25% {
+    transform: translateX(-7px);
+  }
+  75% {
+    transform: translateX(7px);
+  }
+}

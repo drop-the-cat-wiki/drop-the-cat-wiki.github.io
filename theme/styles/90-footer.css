@@ -1,0 +1,26 @@
+/* Footer. */
+footer {
+  margin-top: 60px;
+  text-align: center;
+}
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: -9px;
+  overflow: hidden;
+}
+.row img {
+  width: 54px;
+  flex: none;
+}
+.wall {
+  background: var(--wall);
+  border-top: 4px solid var(--edge);
+  padding: 20px 20px 26px;
+  color: light-dark(#08293a, #fff);
+  font-size: 15.5px;
+}
+.wall p {
+  margin: 0 0 4px;
+}

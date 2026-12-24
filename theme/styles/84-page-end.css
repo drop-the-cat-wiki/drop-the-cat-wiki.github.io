@@ -1,0 +1,72 @@
+/* Links to the entries before and after, and the box with all entries of the kind. */
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 38px 0 18px;
+  clear: both;
+}
+.yarn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.2;
+}
+.yarn svg {
+  width: 58px;
+  flex: none;
+  transition: transform 0.35s;
+}
+.yarn small {
+  display: block;
+  font:
+    400 14px Nunito,
+    sans-serif;
+  color: var(--soft);
+}
+.yarn.next {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.next:hover svg {
+  transform: rotate(50deg);
+}
+.back:hover svg {
+  transform: rotate(-50deg);
+}
+.navbox {
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--tile2);
+}
+.navbox h2 {
+  margin: 0;
+  font-size: 18px;
+  padding: 7px 12px;
+  background: linear-gradient(var(--top), var(--deep));
+  display: flex;
+}
+.navbox h2 a {
+  color: #fff;
+}
+.navbox div {
+  padding: 9px 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.navbox div a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15.5px;
+  min-height: 32px;
+}
+.navbox [aria-current] {
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: none;
+}

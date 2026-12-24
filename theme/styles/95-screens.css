@@ -1,0 +1,158 @@
+/* Smaller screens, reduced motion and print. Last, so that these win over everything above. */
+@media (max-width: 1000px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cols > nav {
+    position: static;
+    max-height: none;
+    order: -1;
+    padding: 6px;
+  }
+  nav .menu > summary {
+    display: flex;
+    --top: #1f69a5;
+    --deep: #07294a;
+    --fur: #54a9e8;
+    --line: #0e4675;
+    margin: 0;
+  }
+  main {
+    order: 1;
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .logo {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  #sound {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  body {
+    font-size: 16.5px;
+  }
+  header {
+    padding: 12px 14px 0;
+  }
+  .logo {
+    font-size: 26px;
+  }
+  .logo svg {
+    width: 80px;
+  }
+  .logo span {
+    padding-bottom: 14px;
+  }
+  .plate {
+    padding: 6px 8px;
+  }
+  .plate input {
+    width: 62px;
+  }
+  .find {
+    flex: 1;
+    padding: 6px;
+  }
+  .cols {
+    padding: 0 8px;
+    gap: 26px;
+  }
+  main {
+    border-width: 9px;
+    border-radius: 22px;
+    padding: 16px 13px;
+  }
+  .hero,
+  .demo,
+  .solve {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo {
+    padding: 14px;
+  }
+  .info {
+    float: none;
+    width: auto;
+    margin: 0 0 20px;
+  }
+  .floor {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 5px;
+  }
+  .tile {
+    font-size: 14.5px;
+    padding: 10px 3px;
+  }
+  .tile img {
+    width: 60px;
+    height: 60px;
+  }
+  .hole {
+    padding: 10px;
+  }
+  .list {
+    columns: 1;
+  }
+  .call {
+    padding-left: 56px;
+    padding-right: 12px;
+  }
+  .call::before {
+    left: 9px;
+  }
+  .ends .yarn svg {
+    width: 46px;
+  }
+  .yarn {
+    font-size: 16px;
+  }
+  th,
+  td {
+    padding: 6px 8px;
+  }
+  table {
+    font-size: 15px;
+  }
+  .line {
+    grid-template-columns: 52px 1fr auto;
+    gap: 10px;
+    padding: 10px;
+  }
+  .line img {
+    width: 52px;
+    height: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win,
+  .trail {
+    display: none;
+  }
+  * {
+    animation-duration: 0.01s !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .sky,
+  nav,
+  header,
+  footer,
+  .demo {
+    display: none;
+  }
+  .cols {
+    display: block;
+  }
+}

@@ -1,5 +1,8 @@
-# The kinds of entry. A new kind: add a block here and make content/<folder>/ with one .md per entry.
-# colour is one of the cat colours. Its hole is the heading of the section on the main page.
+# The kinds of entry, in the order of the menu. The name of a block is its folder in content/ and its page.
+#   title, intro   heading and opening of its page
+#   one            what a single entry is called in the search
+#   colour         colour letter of its headings, see TINTS in builder/parts.py
+#   facts          facts that `build.py new` puts into a new file
 pieces:
   title: Pieces and obstacles
   one: Piece

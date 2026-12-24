@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Live preview: http://localhost:8765 . Rebuilds when a file changes, and the open page refreshes itself."""
+"""Live preview on http://localhost:8765. Rebuilds when a file changes, and open pages reload themselves.
+If a build fails, the pages stay as they were and show the errors at the bottom."""
 import http.server, pathlib, subprocess, sys, threading, time
 HERE = pathlib.Path(__file__).resolve().parent
 SITE, PORT = HERE / "docs", 8765
-WATCH = ["content", "theme", "data", "images", "build.py", "types.yaml"]
+WATCH = ["content", "theme", "data", "images", "builder", "build.py", "types.yaml"]
 state = {"n": 0, "error": ""}
+# Added to every page: asks for the number of the last build and reloads when it changes.
 RELOAD = b"""<script>{let v;setInterval(async()=>{try{const n=await(await fetch('/__version')).text();if(v&&n!==v)location.reload();v=n}catch{}},700)}</script>"""
 
 def stamp():

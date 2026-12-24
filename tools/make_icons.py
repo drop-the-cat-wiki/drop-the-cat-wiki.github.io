@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Cuts the icons of boosters, events and tabs out of the captures. Add a line for a new one."""
-import pathlib
+"""Cuts the icons of boosters, events and tabs out of screenshots.
+
+For a new icon add a line: its name, the screenshot in evidence/ of the solver project, and (left, top, right, bottom) in it.
+"""
 from PIL import Image, ImageDraw
-HERE = pathlib.Path(__file__).resolve().parent.parent; EV = HERE.parent / "evidence"; OUT = HERE / "images/icons"
+from common import ROOT, SOLVER
+EV, OUT = SOLVER / "evidence", ROOT / "images/icons"
 OUT.mkdir(parents=True, exist_ok=True)
-STICKERS = {  # items with a white rim on a dark card: everything outside the rim becomes see-through
+# Things with a white rim on a dark card. Everything outside the rim becomes transparent.
+STICKERS = {
     "time-freeze": ("L008_unlock_time_freeze", (350, 840, 730, 1235)), "balloon": ("L012_unlock_balloon", (350, 840, 730, 1235)),
     "churu": ("L016_unlock_churu", (330, 840, 750, 1235)), "rocket": ("L020_unlock_rocket", (350, 840, 730, 1235)),
 }
+# Square buttons, taken as they are.
 TILES = {
     "heavenchase": ("tour_home2", (38, 332, 178, 472)), "sky-catstle": ("tour_home2", (42, 560, 184, 702)), "reward-wheel": ("tour_home2", (38, 792, 178, 932)),
     "meow-chef": ("tour_home2", (33, 1008, 183, 1158)), "free-coin": ("tour_home2", (28, 1240, 178, 1390)), "christmas-pass": ("tour_home2", (915, 340, 1045, 470)),

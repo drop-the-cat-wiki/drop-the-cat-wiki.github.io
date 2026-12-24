@@ -1,0 +1,151 @@
+/* Logo, level field, search and sound button. The search hangs where the game has its timer. */
+header {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 20px 0 34px;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  position: relative;
+  z-index: 5;
+}
+.logo {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1;
+  margin-right: auto;
+}
+.logo svg {
+  width: 112px;
+  margin-bottom: -4px;
+  flex: none;
+}
+.logo span {
+  padding-bottom: 20px;
+  paint-order: stroke;
+  -webkit-text-stroke: 7px #14507a;
+  letter-spacing: 0.2px;
+}
+.logo i {
+  font-style: normal;
+  color: #ffe27a;
+}
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #c4cde0;
+  border: 4px solid #8d99b8;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  padding: 9px 12px 10px;
+  color: #7a2026;
+  font-weight: 700;
+}
+.plate input {
+  width: 74px;
+}
+.plate button {
+  padding: 6px 12px;
+  min-height: 38px;
+}
+.find {
+  position: relative;
+  width: min(300px, 100%);
+  background: #1e5c97;
+  border: 4px solid #0e4675;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  padding: 8px;
+}
+input {
+  font:
+    700 16px Nunito,
+    system-ui,
+    sans-serif;
+  border: 2px solid #0003;
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-height: 40px;
+  width: 100%;
+  background: #fff;
+  color: #2b1a1d;
+}
+input::placeholder {
+  color: #74676a;
+  font-weight: 400;
+  opacity: 1;
+}
+#hits {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% - 2px);
+  width: min(420px, 92vw);
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--floor);
+  border: 4px solid var(--edge);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 30px #0006;
+}
+#hits.on {
+  display: block;
+}
+#hits a {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 7px;
+  border-radius: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.3;
+}
+#hits a[aria-selected='true'],
+#hits a:hover {
+  background: var(--tile);
+}
+#hits img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+#hits small {
+  display: block;
+  color: var(--soft);
+}
+#hits p {
+  margin: 10px;
+}
+#sound {
+  flex: none;
+  margin-left: auto;
+  width: 48px;
+  height: 48px;
+  padding: 9px;
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+#sound svg {
+  display: block;
+  width: 100%;
+}
+#sound[aria-pressed] {
+  outline: 0;
+}
+#sound:focus-visible {
+  outline: 3px solid #ff9d1e;
+}
+#sound[aria-pressed='false'] .waves,
+#sound[aria-pressed='true'] .cross {
+  display: none;
+}

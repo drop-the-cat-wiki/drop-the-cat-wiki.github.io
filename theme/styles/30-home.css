@@ -1,0 +1,132 @@
+/* Main page: the opening, and one hole for each kind of entry, with the number of entries where the game puts the number of cats. */
+.hole {
+  margin: 34px 0 0;
+  border-radius: 20px;
+  border: 5px solid var(--fur);
+  box-shadow:
+    0 0 0 3px var(--line),
+    inset 0 0 0 2px var(--line);
+  background: linear-gradient(var(--top), var(--deep) 170px);
+  padding: 14px 16px 16px;
+  color: #fff;
+}
+.hole > h2 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+.hole > h2 a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 27px;
+}
+.hole > h2 a:hover {
+  text-decoration: underline;
+}
+.hole > p {
+  margin: 2px 0 14px;
+}
+.hole .badge {
+  font-size: 22px;
+  line-height: 32px;
+  min-width: 38px;
+  border-radius: 10px;
+  border-width: 3px;
+  -webkit-text-stroke-width: 5px;
+}
+.floor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 7px;
+  background: var(--tile2);
+  border-radius: 11px;
+  padding: 7px;
+}
+.tile {
+  background: var(--tile);
+  border-radius: 9px;
+  padding: 12px 6px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1.2;
+  font-size: 15.5px;
+}
+.tile img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 14px;
+  transition: transform 0.18s;
+}
+.tile:hover img {
+  transform: translateY(-5px) scale(1.06);
+}
+.tile small,
+.line small {
+  font-weight: 400;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 26px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(36px, 5vw, 56px);
+}
+.hero .demo {
+  margin: 0;
+  grid-template-columns: 1fr;
+  background: none;
+  padding: 0;
+}
+.hero .demo .side {
+  text-align: center;
+}
+.hero .try {
+  display: none;
+}
+.hero .buttons {
+  justify-content: center;
+}
+.hero .board {
+  max-height: 430px;
+}
+.stuck {
+  background: var(--tile);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 18px 0 14px;
+}
+.stuck label {
+  font-size: 21px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 6px;
+}
+.stuck span {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.stuck small {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.more {
+  display: flex;
+  gap: 6px 22px;
+  flex-wrap: wrap;
+}
+.more a {
+  font-weight: 800;
+}

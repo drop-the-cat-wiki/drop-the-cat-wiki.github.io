@@ -1,0 +1,81 @@
+// Every piece that can stand on a board, one file each. The file is named after the piece's page in content/pieces/.
+//
+// To add a piece: write its file, add it to PIECES, and write its page. Rules, drawing, the map notation, the
+// "Levels with it" lists and the build's checks all follow from the file. A piece has a `name` and any of these:
+//
+//   Finding it
+//     applies(hole)              is this hole such a piece? Enough for pieces that are a kind of hole
+//     on(board)                  is the piece on this board? For all others
+//   Rules (game.js)
+//     prepare(game)              once, on the game's own copy of the board
+//     holds(hole)                true while the hole cannot be dragged
+//     blocksMove(hole, dr, dc)   true if it cannot go that way
+//     refuses(hole, y, x, side)  true if no cat gets into cell y, x from that side
+//     partners(board, i)         holes that move along with hole i
+//     catTaken(game, cat)        a cat fell into any hole
+//     refill(hole)               a hole is full; true if it stays open for more
+//     holeClosed(game, j)        a hole closed
+//     tick(game)                 once a second while playing; true if the player has lost
+//     ticks(board)               true if there is anything to count down
+//   Drawing (draw/)
+//     cover(hole, id)            the whole picture of a hole that looks nothing like one
+//     ground(hole, id)           in place of the hole's inside and its number
+//     rim(hole)                  ink of a second ring around the hole
+//     inside(hole, layout)       on the ground, below the number
+//     over(hole, layout)         on top of everything
+//     held(cat)                  what a cat carries, also in a box
+//     onCat(cat)                 anything else on a cat that stands on the floor
+//     margins(board, margins)    make room outside the board: {left, right, top, bottom}
+//     extras(board)              more things to draw: [[key, svg, x, y], ...]
+//   Boxes of waiting cats
+//     isBox(box)                 is it this kind of box?
+//     doors(box), entry(box, door), alwaysOpen     where cats jump to, from which side, and if they also do unasked
+//     drawBox(box, {cat, held}), offset(box)       the picture, and how many cells it stands off its own cell
+//   Boards written as a map (map.js)
+//     tile: {char, make()}       a letter of its own for the map
+//     words: {hole, cat, line}   what the `set` lines understand
+//
+// The order is the order of drawing.
+import layer from './layer.js';
+import star from './star.js';
+import sand from './sand.js';
+import rope from './rope.js';
+import scratcher from './scratcher.js';
+import iceHole from './ice-hole.js';
+import axisLock from './axis-lock.js';
+import catGate from './cat-gate.js';
+import keyAndLock from './key-and-lock.js';
+import combined from './combined.js';
+import box from './box.js';
+import catTower from './cat-tower.js';
+import angryCat from './angry-cat.js';
+
+export const PIECES = [
+  layer,
+  star,
+  sand,
+  rope,
+  scratcher,
+  iceHole,
+  axisLock,
+  catGate,
+  keyAndLock,
+  combined,
+  box,
+  catTower,
+  angryCat,
+];
+
+const found = new Map();
+// All pieces' functions of that name. Kept, because the solver asks millions of times.
+export function hooks(name) {
+  if (!found.has(name))
+    found.set(
+      name,
+      PIECES.filter(p => p[name]).map(p => p[name]),
+    );
+  return found.get(name);
+}
+export const boxKind = b => PIECES.find(p => p.isBox?.(b));
+export const piecesOn = board =>
+  PIECES.filter(p => (p.on ? p.on(board) : board.holes.some(h => p.applies(h)))).map(p => p.name);
