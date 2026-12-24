@@ -24,3 +24,6 @@ footer {
 .wall p {
   margin: 0 0 4px;
 }
+.wall a {
+  color: inherit;
+}

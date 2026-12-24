@@ -808,6 +808,7 @@ return {default: exported};
 const module13 = (() => { // pieces/scratcher.js
 // A scratching board. It cannot be moved, and is gone once enough cats with a paw have been taken.
 // hole.hands: how many it still needs. cat.key: 'hand' marks such a cat.
+// hole.under: {cats, holes} hidden below it, which join the board when it breaks.
 const {outline, number, perCell} = module10;
 
 const WAVES =
@@ -822,8 +823,17 @@ const exported = {
     for (const h of game.b.holes) if (h.hands) h.sand = true;
   },
   holds: h => h.hands > 0,
+  hidden: h => h.under?.cats.length ?? 0,
   catTaken(game, cat) {
-    if (cat.key === 'hand') for (const h of game.b.holes) if (h.hands > 0 && !--h.hands) h.gone = true;
+    if (cat.key !== 'hand') return;
+    for (const h of game.b.holes)
+      if (h.hands > 0 && !--h.hands) {
+        h.gone = true;
+        if (!h.under) continue;
+        game.b.cats.push(...h.under.cats);
+        game.b.holes.push(...h.under.holes.map(q => ({layers: [], ...q})));
+        delete h.under;
+      }
   },
   cover(h, id, {centre: [x, y]}) {
     if (!h.hands) return '';
@@ -1203,6 +1213,7 @@ const module22 = (() => { // pieces/index.js
 //     refuses(hole, y, x, side)  true if no cat gets into cell y, x from that side
 //     partners(board, i)         holes that move along with hole i
 //     catTaken(game, cat)        a cat fell into any hole
+//     hidden(hole)               how many cats it hides, which are not on the board yet
 //     refill(hole)               a hole is full; true if it stays open for more
 //     holeClosed(game, j)        a hole closed
 //     tick(game)                 once a second while playing; true if the player has lost
@@ -1316,7 +1327,11 @@ class Game {
     return this.b.cats.find(q => !q.gone && q.r === r && q.c === c);
   }
   get left() {
-    return this.b.cats.filter(c => !c.gone).length + this.b.boxes.reduce((n, b) => n + b.queue.length, 0);
+    return (
+      this.b.cats.filter(c => !c.gone).length +
+      this.b.boxes.reduce((n, b) => n + b.queue.length, 0) +
+      this.b.holes.reduce((n, h) => n + hooks('hidden').reduce((m, hidden) => m + hidden(h), 0), 0)
+    );
   }
 
   // The hole and all others that move along with it.
@@ -2083,7 +2098,7 @@ function shake(el) {
 return {Player};
 })();
 const module30 = (() => { // board/map.js
-// Reads boards written as a small map in the front matter of an entry. README.md explains the notation to authors.
+// Reads boards written as a small map in the front matter of an entry. CONTRIBUTING.md explains the notation to authors.
 const {PIECES} = module22;
 
 const TILES = new Map(PIECES.filter(p => p.tile).map(p => [p.tile.char, p.tile.make]));
