@@ -4,7 +4,15 @@ import {CELL, inkOf} from '../constants.js';
 
 // Pink is the only colour seen so far whose edge differs from the rim of its holes.
 const EDGE = {p: '#ffb1db'};
-const FILL = {b: '#4087bf', p: '#ed8dbf', y: '#edc732'};
+const FILL = {
+  b: '#4087bf',
+  p: '#ed8dbf',
+  y: '#edc732',
+  g: '#97c10e',
+  w: '#c1dde3',
+  u: '#b36ed3',
+  o: '#cf762b',
+};
 
 function tile([r, c, k]) {
   const edge = EDGE[k] ?? inkOf(k)[0],
