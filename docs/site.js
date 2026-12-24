@@ -536,7 +536,15 @@ const {CELL, inkOf} = module5;
 
 // Pink is the only colour seen so far whose edge differs from the rim of its holes.
 const EDGE = {p: '#ffb1db'};
-const FILL = {b: '#4087bf', p: '#ed8dbf', y: '#edc732'};
+const FILL = {
+  b: '#4087bf',
+  p: '#ed8dbf',
+  y: '#edc732',
+  g: '#97c10e',
+  w: '#c1dde3',
+  u: '#b36ed3',
+  o: '#cf762b',
+};
 
 function tile([r, c, k]) {
   const edge = EDGE[k] ?? inkOf(k)[0],
@@ -902,8 +910,8 @@ const exported = {
 return {default: exported};
 })();
 const module15 = (() => { // pieces/ice-hole.js
-// A frozen hole. It cannot be moved, and melts by one each time any hole closes.
-// hole.ice: how many holes still have to close.
+// A frozen hole. It cannot be moved, and melts by one each time any hole is full. In a layered hole every layer counts.
+// hole.ice: how many holes or layers still have to be filled.
 const {outline, ring, number, perCell} = module11;
 
 const SHARDS =
@@ -913,7 +921,7 @@ const exported = {
   name: 'ice-hole',
   applies: h => h.ice > 0,
   holds: h => h.ice > 0,
-  holeClosed(game) {
+  holeFilled(game) {
     for (const h of game.b.holes) if (h.ice > 0) h.ice--;
   },
   cover(h, id, {centre: [x, y]}) {
@@ -1262,6 +1270,7 @@ const module23 = (() => { // pieces/index.js
 //     hidden(hole)               how many cats it hides, which are not on the board yet
 //     refill(hole)               a hole is full; true if it stays open for more
 //     holeClosed(game, j)        a hole closed
+//     holeFilled(game)           a hole closed, or one of its layers is full
 //     tick(game)                 once a second while playing; true if the player has lost
 //     ticks(board)               true if there is anything to count down
 //   Drawing (draw/)
@@ -1441,13 +1450,20 @@ class Game {
     for (const catTaken of hooks('catTaken')) catTaken(this, cat);
     h.need--;
     if (h.need > 0) return false;
-    if (!hooks('refill').some(refill => refill(h))) this.close(j);
+    if (hooks('refill').some(refill => refill(h))) this.filled();
+    else this.close(j);
     return true;
   }
 
   close(j) {
     this.b.holes[j].gone = true;
     for (const holeClosed of hooks('holeClosed')) holeClosed(this, j);
+    this.filled();
+  }
+
+  // A hole closed, or one layer of it is full and the next has opened.
+  filled() {
+    for (const holeFilled of hooks('holeFilled')) holeFilled(this);
   }
 
   // Lets waiting cats jump out of boxes into the holes beside them, after the holes in `moved` came to rest.
