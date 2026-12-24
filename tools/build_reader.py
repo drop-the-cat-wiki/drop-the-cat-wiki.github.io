@@ -21,7 +21,7 @@ BEFORE = [("    for l in &board.locks {\n        if l.key == ICE {\n            
         out += &format!("angry at row {{}} col {{}}: {{}}\\n", *cell as usize / board.width as usize, *cell as usize % board.width as usize, ms / 1000);
     }}
 ''')]
-AFTER = [("fn bury(board: &mut Board, colours: &[Rgb]) -> Result<(), String> {\n", '''    // What lies under a scratcher, if it is known: lines "cat COLOUR R,C" and "hole COLOUR NEED R,C R,C ...".
+AFTER = [("fn bury(board: &mut Board, colours: &[Rgb]) -> Result<(), String> {\n", '''    // What lies under a scratcher, if it is known: lines "cat COLOUR R,C" and "hole COLOUR NEED v|h|free R,C R,C ...".
     if let Ok(text) = std::env::var("DROPCAT_UNDER") {
         for line in text.lines() {
             let words: Vec<&str> = line.split(' ').collect();
@@ -35,9 +35,10 @@ AFTER = [("fn bury(board: &mut Board, colours: &[Rgb]) -> Result<(), String> {\n
             let covers = |h: &Hole| h.sand && h.cells.iter().any(|c| (h.row + c.0, h.col + c.1) == at[0]);
             let need = board.locks.iter().find(|l| l.key == HAND && covers(&board.holes[l.hole])).unwrap().need;
             let (row, col) = (at.iter().map(|p| p.0).min().unwrap(), at.iter().map(|p| p.1).min().unwrap());
+            let axis = match words[3] { "v" => Axis::Vertical, "h" => Axis::Horizontal, _ => Axis::Free };
             let cells = at.iter().map(|p| (p.0 - row, p.1 - col)).collect();
             board.locks.push(Lock { hole: board.holes.len(), key: HAND, need });
-            board.holes.push(Hole { colour: colour as u8, outer: Vec::new(), cells, need: words[2].parse().unwrap(), row, col, axis: Axis::Free, sand: false, short: 0, gates: vec![] });
+            board.holes.push(Hole { colour: colour as u8, outer: Vec::new(), cells, need: words[2].parse().unwrap(), row, col, axis, sand: false, short: 0, gates: vec![] });
         }
         return Ok(());
     }

@@ -105,12 +105,23 @@ function replay(board, {drags, surprises}, choices, counts) {
     const steps = stepsOf(d),
       i = g.holeAt(...d[0].map(Math.floor));
     if (i < 0 || !steps) return;
-    const trial = new Game(g.b);
-    let n = 0;
-    while (n < Math.min(steps.length, most) && !trial.b.holes[i].gone && trial.step(i, ...steps[n])) n++;
-    const way = [d[0]];
-    for (const [r, c] of steps.slice(0, n)) way.push([way.at(-1)[0] + r, way.at(-1)[1] + c]);
-    if (n) drag(way);
+    const trial = new Game(g.b),
+      way = [d[0]],
+      behind = [0, 0]; // how far the finger is ahead of the hole
+    const move = (r, c) => {
+      if (trial.b.holes[i].gone || !trial.step(i, r, c)) return false;
+      way.push([way.at(-1)[0] + r, way.at(-1)[1] + c]);
+      behind[0] -= r;
+      behind[1] -= c;
+      return true;
+    };
+    for (const [r, c] of steps.slice(0, most)) {
+      behind[0] += r;
+      behind[1] += c;
+      // Where something is in the way, the hole slides along it after the finger.
+      while ((behind[0] && move(Math.sign(behind[0]), 0)) || (behind[1] && move(0, Math.sign(behind[1]))));
+    }
+    if (way.length > 1) drag(way);
   };
   const waiting = [...surprises];
   for (let n = 0, next = null; n <= drags.length; n++) {
@@ -120,7 +131,8 @@ function replay(board, {drags, surprises}, choices, counts) {
       // The game sometimes ignores a drag, or lets go of the hole on the way, and then those after it go astray.
       const rest = next.got === next.before ? [] : next.drags.slice(next.done),
         faults = rest.flatMap((d, i) => (stepsOf(d) ?? []).map((_, cells) => ({i, cells}))),
-        fault = rest.length ? faults[choose(faults.length + 1) - 1] : null;
+        // The first way is that all went well, the second that a cat was not as expected, and stood in the way.
+        fault = rest.length ? [null, {i: 0, cells: Infinity}, ...faults][choose(faults.length + 2)] : null;
       for (const [i, d] of rest.entries()) {
         if (!fault || i < fault.i) {
           if (!drag(d)) return null;

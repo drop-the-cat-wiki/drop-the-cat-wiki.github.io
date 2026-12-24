@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOLVER = ROOT.parent
 READER = Path(os.environ.get("DROPCAT_READER", Path.home() / ".cache/dropcat-wiki-reader/target/release/dropcat"))
-WIKI_READER = "made for the wiki, 2"  # a line in what it says, see build_reader.py. Raise the number if it says something new
+WIKI_READER = "made for the wiki, 3"  # a line in what it says, see build_reader.py. Raise the number if it says something new
 CATS = ROOT / "images/cats"
 
 # Sprites show a cell of CELL pixels and EDGE pixels around it.

@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
+from clock import clock
 from common import OUTLINES, READER, ROOT, SOLVER, WIKI_READER, capture, grid, read, reading
 
 LEVELS = ROOT / "data/levels.json"
@@ -22,6 +23,10 @@ KEYS = [*"gnwrybu", "hand"]
 SCISSORS = "kbgwpourny"
 SIDES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 WOOD = [(225, 175, 70), (195, 149, 48), (139, 105, 27), (165, 126, 39)]
+# What a scratcher hides where the picture of it is lost, but the log of the play still has the board as text.
+NOTED = {
+    319: {"cats": [{"r": 0, "c": 1, "k": "o*"}], "holes": [{"r": 0, "c": 2, "k": "o*", "need": 3, "cells": [[0, 0], [0, 1], [0, 2]]}]},
+}
 FRAMES = {"Hard": (157, 96, 207), "Super Hard": (209, 96, 139), "": (96, 178, 207)}
 
 
@@ -89,6 +94,13 @@ def angry(b, colour, r, c, seconds):
     cat_at(b, r, c)["angry"] = int(seconds)
 
 
+def path(b, colour, letters, places):
+    if letters == "no hole":
+        raise Unreadable("a Color Path has the colour of no hole or cat, so the reader cannot name it")
+    # With starry holes there are two letters for one colour.
+    b.setdefault("paths", []).extend([*map(int, p.split(",")), colour(letters[0])[0]] for p in places.split())
+
+
 def ice(b, colour, i, n):
     b["holes"][int(i)]["ice"] = int(n)
 
@@ -117,6 +129,7 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
     (r"  key (\d+) on its cat (\d+)$", held_in_box),  # not the lines that end in "(a guess)"
     (r"key (\d+) on the cat at row (\d+) col (\d+)", held_on_floor),
     (r"block (\d+) is a rope: (\d+) scissors of colour (\d+)", rope),
+    (r"path for (no hole|\w+) at (.*)", path),
     (r"angry at row (\d+) col (\d+): (\d+)", angry),
     (r"hole (\d+) is under ice: (\d+)", ice),
     (r"hole (\d+) is +a scratcher: (\d+) hands", scratcher),
@@ -181,6 +194,9 @@ def look_under(level, b):
     guesses, b["holes"] = [h for h in b["holes"] if "guess" in h], [h for h in b["holes"] if "guess" not in h]
     blocks = [h for h in b["holes"] if h.get("hands")]
     if not blocks:
+        return
+    if level in NOTED:
+        blocks[0]["under"] = NOTED[level]
         return
     later = []
     for picture in sorted((SOLVER / "debug").glob(f"L{level:03}_surprise*.raw")):
@@ -278,7 +294,7 @@ def new_plan(level, b):
 
     for under in [h["under"] for h in b["holes"] if "under" in h]:
         lines += [f"cat {number(q['k'])} {q['r']},{q['c']}" for q in under["cats"]]
-        lines += [f"hole {number(h['k'])} {h['need']} " + " ".join(f"{r},{c}" for r, c in sorted(cells_on_board(h))) for h in under["holes"]]
+        lines += [f"hole {number(h['k'])} {h['need']} {h.get('axis', 'free')} " + " ".join(f"{r},{c}" for r, c in sorted(cells_on_board(h))) for h in under["holes"]]
     try:
         run = subprocess.run(
             [READER, "drags", capture(level)],
@@ -351,7 +367,7 @@ def main():
             print(f"level {n}: the list says '{noted}', the frame says '{kind}'")
         levels[n] = {"kind": kind, "time": "", **level}
     for n, level in levels.items():
-        level["time"] = facts.get(n, level).get("time", "")
+        level["time"] = facts.get(n, {}).get("time") or level["time"] or clock(capture(int(n)))
 
     # One level on each line, so that changes can be read in git.
     lines = (f'"{n}": {json.dumps(levels[n], separators=(",", ":"), ensure_ascii=False)}' for n in sorted(levels, key=int))
