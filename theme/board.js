@@ -168,9 +168,10 @@ const picture = (name, y = 0) => `<image href="img/cats/${name}.webp" x="-10" y=
 const STAR = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-73.500 -13)">${picture('star')}</g>`;
 const STARS = (x, y) => STAR(x - 17, y - 26, .85) + STAR(x + 18, y - 23, .5) + STAR(x + 5, y + 10, .78);
 const FLAME = '<path d="M8 62C-4 30 12 22 20 6 26 12 27 16 27 20 32 8 44 2 46-20 62-8 66 0 66 12 70 10 72 6 72 0 88 14 100 34 92 62Z" fill="#ff7a2a" opacity=".5"/><path d="M30 34C32 18 44 14 48 0 58 10 68 18 68 34Z" fill="#ffd34a" opacity=".55"/>';
-const CROSS = '<g transform="translate(77 27) scale(.8)" fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="10"><path id="a" d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16"/></g><path d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16" stroke="#f2394b" stroke-width="5"/></g>'.replace(' id="a"', '');
+const CROSS = '<g transform="translate(77 27) scale(.8)" fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="10"><path d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16"/></g><path d="M-5-16V-5H-16M5-16V-5H16M-5 16V5H-16M5 16V5H16" stroke="#f2394b" stroke-width="5"/></g>';
+const held = o => (o.cut ? scissors(o.cut) : '') + (o.key === 'hand' ? HAND : o.key ? picture('key-' + o.key) : '');
 export function cat(k, o = {}) {
-  return `<g class="cat">${picture(k[0])}${k[1] ? STAR(73.5, 13, 1) : ''}${o.cut ? scissors(o.cut) : ''}${o.key === 'hand' ? HAND : o.key ? picture('key-' + o.key) : ''}${o.angry ? FLAME + CROSS + number(50, 80, o.angry, 52, '#7a2a2c') : ''}</g>`;
+  return `<g class="cat">${picture(k[0])}${k[1] ? STAR(73.5, 13, 1) : ''}${held(o)}${o.angry ? FLAME + CROSS + number(50, 80, o.angry, 52, '#7a2a2c') : ''}</g>`;
 }
 const scissors = k => { const [f, o] = colour(k), ring = k === 'w' ? '#c6dce3' : f; return `<g transform="translate(20 34)" stroke="${o}" stroke-width="4" stroke-linejoin="round"><path d="M-22-24Q-14-32-9-24L8 6-2 12ZM14-34Q24-34 21-24L8 10-3 4Z" fill="#959595"/><g fill="none"><circle cx="-8" cy="25" r="10" stroke-width="13"/><circle cx="23" cy="19" r="10" stroke-width="13"/><g stroke="${ring}" stroke-width="6"><circle cx="-8" cy="25" r="10"/><circle cx="23" cy="19" r="10"/></g></g></g>`; };
 // The rope over its striped floor: from one end of its cells to the other, as many times as it has strands.
@@ -242,9 +243,9 @@ export function hole(h, id = 'x') {
 export function box(b) { // the side of a box that opens onto the board has no flap
   const [front, second] = b.queue, n = b.queue.length, up = b.dir === 'up', down = b.dir === 'down';
   const base = '<path d="M9 86H90V97Q90 103 84 103H15Q9 103 9 97Z" fill="#e89c9c" stroke="#cf8583" stroke-width="2"/><rect x="8" y="8" width="84" height="80" rx="8" fill="#ffc3c1"/><path d="M2 9H12V70Q12 80 22 80H78Q88 80 88 70V9H98V74Q98 92 80 92H20Q2 92 2 74Z" fill="#cdb594" stroke="#8a7155" stroke-width="3.500" stroke-linejoin="round"/>';
-  if (b.tower) return base + (n ? (front.k ? picture('lying-' + front.k[0], -30) + (front.k[1] ? STAR(76, 2, .9) : '') : `<g transform="translate(9 -14) scale(.82)">${HIDDEN}</g>`) + number(49, 103, n, 44) : '');
-  const show = (q, y) => q ? `<g transform="translate(0 ${y})">${!q.k ? HIDDEN : down ? picture('behind-' + q.k[0], -20) + (q.k[1] ? STAR(73.5, -7, 1) : '') + (q.key && q.key !== 'hand' ? picture('key-' + q.key, -20) : '') : cat(q.k, q)}</g>` : '';
-  const cats = down ? show(front, front?.k ? 0 : -19) + show(second, second?.k ? 35 : 16) : show(second, up ? -14 : -30) + show(front, up ? 19 : -8), yarn = second && colour(second.k || 'w'), top = down ? 4 : -9;
+  if (b.tower) return base + (n ? (front.k ? picture('lying-' + front.k[0], -30) + (front.k[1] ? STAR(76, 2, .9) : '') + `<g transform="translate(4 -21) scale(.92)">${held(front)}</g>` : `<g transform="translate(9 -14) scale(.82)">${HIDDEN}</g>`) + number(49, 103, n, 44) : '');
+  const show = (q, y) => q ? `<g transform="translate(0 ${y})">${!q.k ? HIDDEN : down ? picture('behind-' + q.k[0], -20) + (q.k[1] ? STAR(73.5, -7, 1) : '') : cat(q.k, q)}</g>` : '';
+  const cats = down ? show(front, front?.k ? 0 : -19) + show(second, second?.k ? 35 : 16) + [front, second].map((q, i) => q ? `<g transform="translate(0 ${35 * i - 65})">${held(q)}</g>` : '').join('') : show(second, up ? -14 : -30) + show(front, up ? 19 : -8), yarn = second && colour(second.k || 'w'), top = down ? 4 : -9;
   return `<g stroke="#7a4f12" stroke-width="4" stroke-linejoin="round"><path d="M6 ${top}H95V84H6Z" fill="#8b691b"/><path d="M8 ${top + 2}H93V${top + 24}H8Z" fill="#a57e27" stroke="none"/><path d="${b.dir === 'right' ? '' : `M6 ${top + 2} -5 ${top - 4}V66L6 74Z`}${b.dir === 'left' ? '' : `M95 ${top + 2} 106 ${top - 4}V66L95 74Z`}" fill="#e1af46"/></g>
 <svg x="-20" y="-60" width="140" height="146" viewBox="-20 -60 140 146">${cats}</svg>
 <g stroke="#7a4f12" stroke-width="4" stroke-linejoin="round"><path d="M6 74H95V96Q95 100 91 100H10Q6 100 6 96Z" fill="${up ? '#c3952f' : '#8b691b'}"/>${up ? '' : '<path d="M8 75H93V88H8Z" fill="#e1af46" stroke-width="3"/>'}</g>
