@@ -10,10 +10,16 @@ import {outline} from './shapes.js';
 // The first letter of the key tells what it is: h hole, c cat, b box. The number after it is its place in the board data.
 export function items(game, id) {
   const b = game.b;
+  // What lies under a scratcher shares its cells with it, and stays out of the picture until the scratcher is gone.
+  const covered = (h, i) => game.holeAt(h.r + h.cells[0][0], h.c + h.cells[0][1]) !== i;
   return [
-    ...b.holes.flatMap((h, i) => (h.gone ? [] : [['h' + i, drawHole(h, id + i), h.c * CELL, h.r * CELL]])),
+    ...b.holes.flatMap((h, i) =>
+      h.gone || covered(h, i) ? [] : [['h' + i, drawHole(h, id + i), h.c * CELL, h.r * CELL]],
+    ),
     ...hooks('extras').flatMap(extras => extras(b)),
-    ...b.cats.flatMap((q, i) => (q.gone ? [] : [['c' + i, drawCat(q), q.c * CELL, q.r * CELL]])),
+    ...b.cats.flatMap((q, i) =>
+      q.gone || game.holeAt(q.r, q.c) >= 0 ? [] : [['c' + i, drawCat(q), q.c * CELL, q.r * CELL]],
+    ),
     ...b.boxes.map((q, i) => {
       const kind = boxKind(q),
         [dr, dc] = kind.offset(q);

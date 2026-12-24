@@ -101,8 +101,9 @@ def lock(b, colour, i, n, key):
     b["holes"][int(i)]["lock"] = {"key": KEYS[int(key)], "n": int(n)}
 
 
-def under_scratcher(b, colour):
-    raise Unreadable("a hole is hidden under a scratcher")
+def under_scratcher(b, colour, i):
+    # The reader only guesses this hole, from the cats that have no other. See `uncover`.
+    b["holes"][int(i)]["under"] = True
 
 
 LINES = [(re.compile(pattern), read) for pattern, read in [
@@ -118,13 +119,13 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
     (r"hole (\d+) is under ice: (\d+)", ice),
     (r"hole (\d+) is +a scratcher: (\d+) hands", scratcher),
     (r"hole (\d+) is chained: (\d+) keys of colour (\d)", lock),
-    (r"hole \d+ is under a scratcher", under_scratcher),
+    (r"hole (\d+) is under a scratcher", under_scratcher),
 ]]
 
 
 # ---------- one level ----------
 def read_level(level):
-    """Returns the board and the recorded plays: {"planned", "drags": [[[row, col], ...], ...]}."""
+    """Returns the board and the recorded plays, see `plays`."""
     text, place = reading(level), grid(level)
     head = re.search(r"grid .*, colours \[(.*)\]", text)
     if not head:
@@ -149,6 +150,8 @@ def read_level(level):
                 read(b, colour, *m.groups())
                 break
 
+    ways = plays(level, place)
+    uncover(b, [s for way in ways for s in way["surprises"]])
     towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
     b["walls"] = [q for q in b["walls"] if q not in towers]
     image = Image.open(capture(level)).convert("RGB")
@@ -156,7 +159,47 @@ def read_level(level):
         if not q.get("tower"):
             q["dir"] = side_of_box(b, q, image, place)
     b["kind"] = kind_of(image)
-    return b, plays(level, place)
+    return b, ways
+
+
+def uncover(b, surprises):
+    """Puts under the scratchers what a play has shown to be there. What only the reader guesses is not taken for certain."""
+    blocks = {(h["r"], h["c"]): h for h in b["holes"] if h.get("hands")}
+    seen = set()  # cells that were under a scratcher
+    for s in surprises:
+        rows = s["got"].split("/")
+        there = [{tuple(map(int, m)) for m in re.findall(r"<(\d+),(\d+) x", s[when])} for when in ("before", "got")]
+        # Cats stay where they are, so those in sight from the start tell which letter is which colour.
+        colours = {rows[q["r"]][q["c"]]: q["k"] for q in b["cats"] if rows[q["r"]][q["c"]].islower()}
+        for at in (there[0] - there[1]) & blocks.keys():
+            found = {}
+            for r, c in cells_on_board(blocks[at]):
+                seen.add((r, c))
+                letter = rows[r][c]
+                if not letter.isalpha():
+                    continue
+                if letter.lower() not in colours:
+                    raise Unreadable("a scratcher hides something, and the recorded play does not show its colour")
+                if letter.islower():
+                    b["cats"].append({"r": r, "c": c, "k": colours[letter]})
+                else:
+                    found.setdefault(letter, []).append((r, c))
+            for letter, shape in found.items():
+                top, left = min(r for r, c in shape), min(c for r, c in shape)
+                cells = [[r - top, c - left] for r, c in shape]
+                b["holes"].append({"r": top, "c": left, "k": colours[letter.lower()], "need": len(cells), "cells": cells})
+
+    for h in [h for h in b["holes"] if h.pop("under", False)]:
+        shape = cells_on_board(h)
+        if shape <= seen:
+            b["holes"].remove(h)
+        # If the cats in sight need a hole as big as the whole scratcher, there is only one way to put it.
+        elif not h["k"] or not any(shape == cells_on_board(block) for block in blocks.values()):
+            raise Unreadable("a scratcher hides a hole, and no recorded play shows its shape")
+
+
+def cells_on_board(h):
+    return {(h["r"] + y, h["c"] + x) for y, x in h["cells"]}
 
 
 def nearest(rgb):
@@ -192,21 +235,38 @@ def kind_of(image):
 
 
 def plays(level, place):
+    """The recorded play and the plan for a level: {"planned", "drags": [[[row, col], ...], ...], "surprises"}.
+
+    A surprise is a row of drags after which the board was not as expected: {"before", "got", "done", "drags"}. The boards
+    are texts, and only the first `done` of its drags are among the drags of the play.
+    """
     left, top, pitch = place
     log, plan = SOLVER / f"levels/L{level:03}.json", SOLVER / f"target/check/L{level:03}_start.png.txt"
-    found = []
+    found = []  # (planned, drags, surprises)
     # What was really played comes first; a plan was only worked out.
     if log.exists():
-        found.append((False, json.loads(log.read_text())["drags"]))
+        play = json.loads(log.read_text())
+        found.append((False, play["drags"], play["surprises"]))
     if plan.exists():
-        found.append((True, [line.split("|")[0] for line in plan.read_text().splitlines() if line[:1].isdigit()]))
+        found.append((True, [line.split("|")[0] for line in plan.read_text().splitlines() if line[:1].isdigit()], []))
 
     def cells_of(drag):
         """"x y x y ..." in pixels -> [[row, col], ...], where whole numbers are the edges of cells."""
         v = drag.split()
         return [[(float(y) - top) / pitch, (float(x) - left) / pitch] for x, y in zip(v[::2], v[1::2])]
 
-    return [{"planned": planned, "drags": [cells_of(d) for d in drags]} for planned, drags in found]
+    return [
+        {
+            "planned": planned,
+            "drags": [cells_of(d) for d in drags],
+            "surprises": [
+                {"before": s["before"], "got": s["got"], "done": s["done"], "drags": [cells_of(d) for d in s["path"].split(" then ")]}
+                for s in surprises
+                if "done" in s  # the oldest records do not say
+            ],
+        }
+        for planned, drags, surprises in found
+    ]
 
 
 # ---------- all levels ----------
