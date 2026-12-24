@@ -544,6 +544,7 @@ const FILL = {
   w: '#c1dde3',
   u: '#b36ed3',
   o: '#cf762b',
+  r: '#cd5158',
 };
 
 function tile([r, c, k]) {
