@@ -61,6 +61,12 @@ The build checks that the board can be won.
 
 reads the boards and plays saved by a separate solver project, which is not in this repository, and adds them to `data/levels.json`. Levels that already have a solution stay as they are.
 
+## Motion and sound
+
+`theme/board.js` shows what changed on a board the way the game does, after 30 frames a second of a screen recording: the tinted trail (0.28 s), the bow (0.13 s), the tumble (0.26 s and more in a deep hole), the hole that shows its 0 for 0.3 s and closes in 0.2 s, and the win.
+`tools/make_poses.py` cuts the bowing and tumbling cats out of such frames. `theme/sound.js` makes the sounds from tones and noise, after the pitches measured in the game. Do not put recordings of the game's audio here: they belong to ACTIONFIT.
+The page "Sprites and sounds" lists all of them by itself.
+
 ## Keeping the boards true to the game
 
 These two tools also need `numpy`, and `scipy` (to cut out) or Chrome (to compare), and the captures of the solver project.

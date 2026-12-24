@@ -167,6 +167,18 @@ def inline(text, where, icon=True):
     return re.sub(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", one, text)
 CATNAMES = {"w": "White", "k": "Black", "n": "Dark blue", "b": "Light blue", "r": "Red", "p": "Pink", "u": "Purple", "g": "Green", "y": "Yellow", "o": "Orange"}
 CALL = {"tip": "Tip", "warning": "Watch out", "unknown": "Still frozen: nobody knows yet", "cost": "This costs something"}
+# The lists on the page of sprites and sounds. They are made from the files, so a new picture is on the page at once.
+def shelf(items): return '<div class="sprites">' + "".join(f'<a href="{src}">{img(src, 84, "")}<span>{esc(name)}</span></a>' for src, name in items) + "</div>"
+def sprites(group, where):
+    if group in TYPES: return shelf((e.icon, e.title) for e in order[group])
+    cats = {f.stem for f in (HERE / "images/cats").glob("*.webp")}
+    if group == "star": return shelf([("img/cats/star.webp", "Star")])
+    found = [(f"img/cats/{n}.webp", name) for k, name in CATNAMES.items() if (n := k if group == "sitting" else f"{group}-{k}") in cats]
+    if not found: errors.append(f"{where}: no sprites '{group}'")
+    return shelf(found)
+def sounds():
+    rows = re.findall(r"^  (\w+): \['([^']+)', '([^']+)'\],$", (HERE / "theme/sound.js").read_text(), re.M)
+    return '<ul class="sounds">' + "".join(f'<li><button data-sound="{k}" aria-label="Play: {esc(a)}">Play</button><span><b>{esc(a)}</b><br>{esc(b)}</span></li>' for k, a, b in rows) + "</ul>"
 def article(text, where):
     toc = []
     def head(m):
@@ -182,6 +194,7 @@ def article(text, where):
         src, w, h = picture(m[2], where)
         return f'<figure class="{"wide" if w > h * 1.3 else "tall" if h > w * 1.1 else ""}"><img src="{src}" width="{w}" height="{h}" alt="{esc(m[1])}" loading="lazy"><figcaption>{esc(m[1])}</figcaption></figure>'
     text = text.replace("{{cats}}", '<div class="gallery">' + "".join(f'<figure><img src="img/cat-{k}.svg" alt="" width="110" height="110"><figcaption>{n}</figcaption></figure>' for k, n in CATNAMES.items()) + "</div>")
+    text = re.sub(r"^\{\{(sprites|sounds)(?: ([\w-]+))?\}\}$", lambda m: sprites(m[2], where) if m[1] == "sprites" else sounds(), text, flags=re.M)
     text = re.sub(r"^!\[([^\]]*)\]\(([\w-]+)\)$", fig, text, flags=re.M)
     # A | inside a [[link|text]] would end a table cell.
     out = markdown.markdown(re.sub(r"\[\[([^\]]+)\]\]", lambda m: "[[" + m[1].replace("|", "\x01") + "]]", text), extensions=["tables", "md_in_html", "sane_lists"]).replace("\x01", "|")
@@ -207,10 +220,11 @@ def page(name, title, body, here=None, about="", scripts=""):
 <body><a class="skip" href="#main">Skip to the page</a><div class="sky" aria-hidden="true"></div>
 <header><a class="logo" href="index.html" aria-label="Drop the Cat Wiki, main page"><svg viewBox="0 0 150 104" aria-hidden="true"><path d="M8 104C2 60 14 40 24 34L20 8Q22 2 28 6L50 24Q75 18 98 24L120 4Q127 1 128 8L126 36C140 46 150 70 148 104Z" fill="#54a9e8" stroke="#0e4675" stroke-width="5" stroke-linejoin="round"/><path d="M28 15 43 27 29 36ZM120 14 105 27 120 36Z" fill="#dbf0fc"/><path d="M74 22V36M62 23 65 34M86 23 83 34" stroke="#2b7dbd" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="60" r="6" fill="#0e4675"/><circle cx="98" cy="60" r="6" fill="#0e4675"/><path d="M62 68Q68 76 74 68 80 76 86 68" fill="none" stroke="#0e4675" stroke-width="4.500" stroke-linecap="round"/></svg><span>Drop the Cat <i>Wiki</i></span></a>
 <form class="plate" id="jump"><label for="lv">Level</label><input id="lv" inputmode="numeric" autocomplete="off" placeholder="1–{top}" aria-label="Go to level"><button>Go</button></form>
-<div class="find"><input id="q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><div id="hits" role="listbox"></div></div></header>
+<div class="find"><input id="q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><div id="hits" role="listbox"></div></div>
+<button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.500V14.500H7L12 19V5L7 9.500Z" fill="currentColor"/><path class="waves" d="M15.500 9Q17.500 12 15.500 15M18.500 6Q22.500 12 18.500 18"/><path class="cross" d="M16 9.500 21 14.500M21 9.500 16 14.500"/></svg></button></header>
 <div class="cols"><nav aria-label="Wiki"><details class="menu" open><summary>Menu</summary>{nav(here or name)}</details></nav><main id="main">{body}</main></div>
 <footer><div class="row" aria-hidden="true">{CATS}</div><div class="wall"><p>A fan-made guide to <b>Drop the Cat</b>. Not made by or connected with ACTIONFIT, who own the game and its art.</p><p>Written for Android version 1.13.69, December 2026. Covers levels up to {top}.</p></div></footer>
-<script src="index.js"></script><script src="board.js"></script><script src="site.js"></script>{scripts}</body></html>"""
+<script src="index.js"></script><script src="sound.js"></script><script src="board.js"></script><script src="site.js"></script>{scripts}</body></html>"""
 PAGES = {}
 data = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
 def play(board, demo):
@@ -283,6 +297,7 @@ code = (HERE / "theme/board.js").read_text()
 files["index.js"] = f"const INDEX={data(index)},LEVELS={data(nums)};".encode()
 # Classic scripts, so that the pages also work when opened from a folder.
 files["board.js"] = ("{" + re.sub(r"^export ", "", code, flags=re.M) + "\nObject.assign(window,{Game,Player,NAMES})}").encode()
+files["sound.js"] = ("{" + re.sub(r"^export ", "", (HERE / "theme/sound.js").read_text(), flags=re.M) + "\nObject.assign(window,{sound,play})}").encode()
 for f in ("style.css", "site.js"): files[f] = (HERE / "theme" / f).read_bytes()
 files |= {k: v.encode() for k, v in PAGES.items()}
 # Browsers keep files for a while. A stamp made from what is in a file goes behind its address, so a changed file is fetched at once.
@@ -292,7 +307,7 @@ def stamped(text):
     # Names that the scripts put together themselves: one stamp for all they can mean.
     return re.sub(r"(img/[\w/-]+)\$\{[^}]+\}\.(\w+)", lambda m: m[0] + stamp(*sorted(n for n in files if n.startswith(m[1]) and n.endswith(m[2]))), text)
 for name in ("index.js", "board.js", "site.js", "style.css"): files[name] = stamped(files[name].decode()).encode()
-for name in PAGES: files[name] = re.sub(r'(?<=")(?:index\.js|board\.js|site\.js|style\.css)(?=")', lambda m: m[0] + stamp(m[0]), stamped(files[name].decode())).encode()
+for name in PAGES: files[name] = re.sub(r'(?<=")(?:index\.js|board\.js|sound\.js|site\.js|style\.css)(?=")', lambda m: m[0] + stamp(m[0]), stamped(files[name].decode())).encode()
 files[".nojekyll"] = b""  # GitHub Pages serves docs/ as it is
 SITE.mkdir(exist_ok=True); (SITE / "img/cats").mkdir(parents=True, exist_ok=True)
 for name, body in files.items():

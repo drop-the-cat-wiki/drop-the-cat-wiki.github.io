@@ -34,6 +34,10 @@ for (const id of ['jump', 'stuck']) $('#' + id)?.addEventListener('submit', e =>
 }
 { const menu = $('.menu'), narrow = matchMedia('(max-width:1000px)'), fit = () => { menu.open = !narrow.matches; }; fit(); narrow.addEventListener('change', fit); $('nav [aria-current]')?.scrollIntoView({block: 'nearest'}); scrollTo(0, scrollY && !location.hash ? 0 : scrollY); }
 
+// ---------- sound ----------
+{ const b = $('#sound'), show = () => { b.setAttribute('aria-pressed', sound.on); b.title = sound.on ? 'Sound is on' : 'Sound is off'; }; show(); b.addEventListener('click', () => { sound.on = !sound.on; show(); play('tap'); }); }
+for (const b of $$('[data-sound]')) b.addEventListener('click', () => { if (!sound.on) $('#sound').click(); play(b.dataset.sound); });
+
 // ---------- boards to play with ----------
 for (const el of $$('.demo')) {
   const hint = $('.hint', el), text = hint.innerHTML, use = $('.use', el), tool = el.dataset.tool;
@@ -74,9 +78,9 @@ function level({board, kind, solution}) {
     states.push(g); says.push({k, sand, text: `${sand ? 'Sand' : (o.k[1] || k[1] ? 'Starry ' + name : name[0].toUpperCase() + name.slice(1))}: ${way(d)}`, more: n ? ` (${n} cat${n > 1 ? 's' : ''}${o.gone ? ', done' : ''})` : ''});
   }
   const mini = s => s.sand ? '' : `<img src="img/cat-${s.k[0]}.svg" alt="">`;
-  const show = n => {
-    step = Math.max(0, Math.min(n, says.length)); p.show(states[step]);
-    p.arrow(step < says.length ? solution[step].p : null);
+  const show = (n, forward = false) => {
+    step = Math.max(0, Math.min(n, says.length)); const arrow = () => p.arrow(step < says.length ? solution[step].p : null);
+    if (forward && step) { p.arrow(); p.run(states[step - 1], solution[step - 1], arrow); } else { p.show(states[step]); arrow(); }
     now.innerHTML = step < says.length ? `<small>Step ${step + 1} of ${says.length}</small><br>${mini(says[step])}${says[step].text}` : 'Great! Every cat is home.';
     at.value = step; $('#back').disabled = !step; $('#next').disabled = step === says.length;
     $$('li', list).forEach((l, i) => l.classList.toggle('on', i === step));
@@ -87,13 +91,13 @@ function level({board, kind, solution}) {
     list.innerHTML = says.map(s => `<li>${mini(s)}${s.text}${s.more}</li>`).join(''); at.max = says.length;
     list.insertAdjacentHTML('beforebegin', '<h2 id="steps">Every step</h2><p>The number is how many cells to drag. One line is one drag, round the corners without letting go.</p>');
     list.addEventListener('click', e => { const i = $$('li', list).indexOf(e.target.closest('li')); if (i >= 0) { stop(); show(i); $('#solve').scrollIntoView({block: 'start'}); } });
-    $('#back').onclick = () => { stop(); show(step - 1); }; $('#next').onclick = () => { stop(); show(step + 1); }; at.oninput = () => { stop(); show(+at.value); };
-    run.onclick = () => { if (timer) return stop(); if (step === says.length) show(0); run.textContent = 'Pause'; timer = setInterval(() => { show(step + 1); if (step === says.length) stop(); }, 1100); };
+    $('#back').onclick = () => { stop(); show(step - 1); }; $('#next').onclick = () => { stop(); show(step + 1, true); }; at.oninput = () => { stop(); show(+at.value); };
+    run.onclick = () => { if (timer) return stop(); if (step === says.length) show(0); run.textContent = 'Pause'; timer = setInterval(() => { show(step + 1, true); if (step === says.length) stop(); }, 1100); };
     addEventListener('keydown', e => { if (own || /INPUT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#back').click(); });
     show(0);
   } else steps.hidden = true;
   mine.onclick = () => {
-    stop(); const stage = $('#solve .stage');
+    stop(); if (p.turn) { p.stop(); show(step); } const stage = $('#solve .stage');
     if (own) { clearInterval(own.clock); own = null; stage.replaceChildren(p.svg); steps.hidden = !solution; mine.textContent = 'Try it yourself'; return; }
     own = new Player(stage, board, {kind, done: s => { mine.textContent = s === 'won' ? 'Great! Back to the solution' : s === 'lost' ? 'Out of time! Back to the solution' : solution ? 'Back to the solution' : 'Put it away'; }});
     steps.hidden = true; mine.textContent = solution ? 'Back to the solution' : 'Put it away';
