@@ -164,7 +164,7 @@ function outline(cells, out, radius, hollow = radius) {
 }
 const number = (x, y, n, size = 44, edge = '#2e6001') => `<text x="${x}" y="${y}" font-size="${size}" class="num" stroke="${edge}">${n}</text>`;
 // The cats, their stars and keys are the game's own pictures, cut out by tools/make_sprites.py: one cell and a tenth around it.
-const picture = (name, y = 0) => `<image href="img/cats/${name}.webp" x="-10" y="${y - 10}" width="120" height="120"/>`;
+const picture = (name, y = 0) => `<image href="img/cats/${name}.webp?v=a88fae7a" x="-10" y="${y - 10}" width="120" height="120"/>`;
 const STAR = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-73.500 -13)">${picture('star')}</g>`;
 const STARS = (x, y) => STAR(x - 17, y - 26, .85) + STAR(x + 18, y - 23, .5) + STAR(x + 5, y + 10, .78);
 const FLAME = '<path d="M8 62C-4 30 12 22 20 6 26 12 27 16 27 20 32 8 44 2 46-20 62-8 66 0 66 12 70 10 72 6 72 0 88 14 100 34 92 62Z" fill="#ff7a2a" opacity=".5"/><path d="M30 34C32 18 44 14 48 0 58 10 68 18 68 34Z" fill="#ffd34a" opacity=".55"/>';

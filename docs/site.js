@@ -10,11 +10,11 @@ function toLevel(text, input) {
 for (const id of ['jump', 'stuck']) $('#' + id)?.addEventListener('submit', e => { e.preventDefault(); const i = $('input', e.target); toLevel(i.value, i); });
 {
   const q = $('#q'), hits = $('#hits'); let at = 0, links = [];
-  const line = (href, icon, title, small) => { const a = document.createElement('a'); a.href = href; a.role = 'option'; a.append(Object.assign(document.createElement('img'), {src: icon || 'img/cat-b.svg', alt: ''})); const s = document.createElement('span'); s.append(title, Object.assign(document.createElement('small'), {textContent: small})); a.append(s); return a; };
+  const line = (href, icon, title, small) => { const a = document.createElement('a'); a.href = href; a.role = 'option'; a.append(Object.assign(document.createElement('img'), {src: icon || 'img/cat-b.svg?v=bf8a6390', alt: ''})); const s = document.createElement('span'); s.append(title, Object.assign(document.createElement('small'), {textContent: small})); a.append(s); return a; };
   const show = () => {
     const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean); hits.replaceChildren();
     const number = q.value.match(/\d+/), found = [];
-    if (number && LEVELS.includes(+number[0])) found.push(line(`level-${+number[0]}.html`, 'img/cat-o.svg', `Level ${+number[0]}`, 'Board and solution'));
+    if (number && LEVELS.includes(+number[0])) found.push(line(`level-${+number[0]}.html`, 'img/cat-o.svg?v=66802439', `Level ${+number[0]}`, 'Board and solution'));
     if (words.length) INDEX.map(e => {
       const [t, , , , s, also] = e, title = t.toLowerCase(), all = `${title} ${also} ${s}`.toLowerCase();
       return [words.every(w => all.includes(w)) ? (title.startsWith(words[0]) ? 0 : words.every(w => title.includes(w)) ? 1 : words.every(w => also.toLowerCase().includes(w)) ? 2 : 3) : 9, e];
@@ -73,7 +73,7 @@ function level({board, kind, solution}) {
     const before = g.left, o = g.b.holes[h], name = NAMES[o.k[0]], k = o.k, sand = o.sand; g.drag(h, d); const n = before - g.left;
     states.push(g); says.push({k, sand, text: `${sand ? 'Sand' : (o.k[1] || k[1] ? 'Starry ' + name : name[0].toUpperCase() + name.slice(1))}: ${way(d)}`, more: n ? ` (${n} cat${n > 1 ? 's' : ''}${o.gone ? ', done' : ''})` : ''});
   }
-  const mini = s => s.sand ? '' : `<img src="img/cat-${s.k[0]}.svg" alt="">`;
+  const mini = s => s.sand ? '' : `<img src="img/cat-${s.k[0]}.svg?v=3b035239" alt="">`;
   const show = n => {
     step = Math.max(0, Math.min(n, says.length)); p.show(states[step]);
     p.arrow(step < says.length ? solution[step].p : null);

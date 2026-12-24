@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the wiki: content/ + data/ + theme/ -> docs/.   build.py new pieces "Mouse"  starts a new entry.
 Stops with a list if a link, a picture or a board is wrong, and then leaves the last good site alone."""
-import html, json, pathlib, re, shutil, subprocess, sys
+import hashlib, html, json, pathlib, re, shutil, subprocess, sys
 import markdown, yaml
 from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
@@ -284,6 +284,14 @@ files["index.js"] = f"const INDEX={data(index)},LEVELS={data(nums)};".encode()
 files["board.js"] = ("{" + re.sub(r"^export ", "", code, flags=re.M) + "\nObject.assign(window,{Game,Player,NAMES,catSvg:cat})}").encode()
 for f in ("style.css", "site.js"): files[f] = (HERE / "theme" / f).read_bytes()
 files |= {k: v.encode() for k, v in PAGES.items()}
+# Browsers keep files for a while. A stamp made from what is in a file goes behind its address, so a changed file is fetched at once.
+def stamp(*names): return "?v=" + hashlib.md5(b"".join(files[n] for n in names)).hexdigest()[:8]
+def stamped(text):
+    text = re.sub(r"img/[\w./-]+\.(?:svg|webp)", lambda m: m[0] + stamp(m[0]) if m[0] in files else m[0], text)
+    # Names that the scripts put together themselves: one stamp for all they can mean.
+    return re.sub(r"(img/[\w/-]+)\$\{[^}]+\}\.(\w+)", lambda m: m[0] + stamp(*sorted(n for n in files if n.startswith(m[1]) and n.endswith(m[2]))), text)
+for name in ("index.js", "board.js", "site.js", "style.css"): files[name] = stamped(files[name].decode()).encode()
+for name in PAGES: files[name] = re.sub(r'(?<=")(?:index\.js|board\.js|site\.js|style\.css)(?=")', lambda m: m[0] + stamp(m[0]), stamped(files[name].decode())).encode()
 files[".nojekyll"] = b""  # GitHub Pages serves docs/ as it is
 SITE.mkdir(exist_ok=True); (SITE / "img/cats").mkdir(parents=True, exist_ok=True)
 for name, body in files.items():
