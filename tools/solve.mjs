@@ -34,7 +34,11 @@ function solve(board, drags) {
   let choices = [];
   for (let n = 0; n < 20000; n++) {
     const counts = [], r = replay(board, drags, choices, counts);
-    if (r.solution) return r;
+    // A cat may have refused a hole before its colour was settled: with all colours known the play must still work.
+    if (r.solution) {
+      const known = structuredClone(board); known.boxes.forEach((b, i) => b.queue.forEach((c, j) => { c.k ||= r.queues[i][j]; }));
+      if (replay(known, drags, [], []).solution) return r;
+    }
     let i = counts.length - 1;
     while (i >= 0 && (choices[i] ?? 0) + 1 >= counts[i]) i--;
     if (i < 0) return null;
