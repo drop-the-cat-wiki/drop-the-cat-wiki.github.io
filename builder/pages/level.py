@@ -25,12 +25,13 @@ def add(site):
 
 def facts(site, n, level):
     board = level["board"]
+    hidden = [h["under"] for h in board["holes"] if "under" in h]
     rows = {
         "Kind": level["kind"] or "Normal",
         "Time limit": level["time"] or "Not noted yet",
         "Board": f'{board["w"]} × {board["h"]}',
-        "Holes": sum(not h.get("sand") for h in board["holes"]),
-        "Cats": len(board["cats"]) + sum(len(b["queue"]) for b in board["boxes"]),
+        "Holes": sum(not h.get("sand") and not h.get("hands") for h in board["holes"]) + sum(len(u["holes"]) for u in hidden),
+        "Cats": len(board["cats"]) + sum(len(b["queue"]) for b in board["boxes"]) + sum(len(u["cats"]) for u in hidden),
     }
     if "solution" in level:
         rows["Solution"] = f'{len(level["solution"])} drags'

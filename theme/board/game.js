@@ -42,7 +42,11 @@ export class Game {
     return this.b.cats.find(q => !q.gone && q.r === r && q.c === c);
   }
   get left() {
-    return this.b.cats.filter(c => !c.gone).length + this.b.boxes.reduce((n, b) => n + b.queue.length, 0);
+    return (
+      this.b.cats.filter(c => !c.gone).length +
+      this.b.boxes.reduce((n, b) => n + b.queue.length, 0) +
+      this.b.holes.reduce((n, h) => n + hooks('hidden').reduce((m, hidden) => m + hidden(h), 0), 0)
+    );
   }
 
   // The hole and all others that move along with it.

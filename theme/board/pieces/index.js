@@ -13,6 +13,7 @@
 //     refuses(hole, y, x, side)  true if no cat gets into cell y, x from that side
 //     partners(board, i)         holes that move along with hole i
 //     catTaken(game, cat)        a cat fell into any hole
+//     hidden(hole)               how many cats it hides, which are not on the board yet
 //     refill(hole)               a hole is full; true if it stays open for more
 //     holeClosed(game, j)        a hole closed
 //     tick(game)                 once a second while playing; true if the player has lost
