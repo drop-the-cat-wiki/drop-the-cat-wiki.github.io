@@ -130,9 +130,10 @@ function solve(board, way) {
 const out = {};
 for (const [level, {board, ways}] of Object.entries(JSON.parse(readFileSync(0)))) {
   // A layer nobody has seen may need fewer cats than the hole has cells. If there is only one, the number of cats tells.
-  const cats = board.cats.length + board.boxes.reduce((n, b) => n + b.queue.length, 0);
-  const under = board.holes.flatMap(h => (h.layers ?? []).map(l => [h, l])),
-    need = board.holes.reduce((n, h) => n + (h.need || 0), 0) + under.reduce((n, [h]) => n + h.cells.length, 0);
+  const cats = new Game(board).left,
+    holes = board.holes.flatMap(h => [h, ...(h.under?.holes ?? [])]);
+  const under = holes.flatMap(h => (h.layers ?? []).map(l => [h, l])),
+    need = holes.reduce((n, h) => n + (h.need || 0), 0) + under.reduce((n, [h]) => n + h.cells.length, 0);
   if (need > cats && under.length === 1) under[0][1].need = under[0][0].cells.length - (need - cats);
   let best = null;
   // A plan was never played, so where cats are hidden it is only a guess, and is marked as one.
