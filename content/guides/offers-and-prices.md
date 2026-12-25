@@ -26,16 +26,66 @@ Did you tap a price by accident? Google Play's payment sheet slides up, and noth
 All prices on this page are from the game in South Africa in December 2026, in rand (R). They differ by country and can change.
 :::
 
+## The shop
+
+The trolley tab opens the **Shop**. It has special offers, adverts removal, bundles and coins. The green prices are real money. The **Go** buttons of the special offers lead to the [[daily-bonus]], the [[christmas-pass]] and the Christmas Pack.
+
+| Bundle | Price | Coins | Each booster | Unlimited lives |
+|---|---|---|---|---|
+| **Starter Pack** | R69.99 | 1000 | 1 | 1 hour |
+| **Plus Bundle** | R189.99 | 6000 | 2 | None |
+| **Pro Bundle** | R379.99 | 12,000 | 5 | None |
+| **Premium Bundle** | R759.99 | 25,000 | 9 | 6 hours |
+| **Royal Bundle** | R1499.99 | 45,000 | 11 | 12 hours |
+| **Ultimate Bundle** | R1899.99 | 65,000 | 24 | 24 hours |
+
+| Coins | Price |
+|---|---|
+| 1000 | R41.99 |
+| 5000 | R174.99 |
+| 10,000 | R319.99 |
+| 25,000 | R639.99 |
+| 50,000 | R1149.99 |
+| 100,000 | R2149.99 |
+
+![The coin packs at the bottom of the shop](shop-coins)
+
+| Adverts | Price | What you get |
+|---|---|---|
+| **No ADS** | R174.99 | No forced [[adverts]] |
+| **No ADS Bundle** | R229.99 | No forced adverts, 2000 coins, 5 of each booster |
+
 ## Packs
 
 | Pack | Price | What is in it |
 |---|---|---|
-| **Starter Pack** | R69.99 | 1000 [[coins]], one of each booster, [[unlimited-lives]] for 1 hour |
+| **Christmas Pack** | R94.99 | 1200 [[coins]], a picture or frame with a reindeer cat, 1 [[time-freeze]], 1 [[churu]], 1 [[rocket]], [[unlimited-lives]] for 1 hour |
 | **Christmas Party**, small | R55.99 | 1500 coins, 1 [[time-freeze]] |
 | **Christmas Party**, medium | R114.99 | 3000 coins, 2 [[balloon|Balloons]], 2 Time Freezes |
 | **Christmas Party**, large | R189.99 | 8000 coins, 3 [[churu]], 3 [[rocket|Rockets]], 3 Time Freezes |
 | **Christmas Party**, all three | R279.99 | Everything in the three packs above |
-| **Remove ADS** | R174.99 | No banner and no full-screen [[adverts]]. Adverts you choose to watch for a reward stay. |
+| **Remove ADS** | R174.99 | No banner and no full-screen adverts. Adverts you choose to watch for a reward stay. |
+
+![The Christmas Pack card](christmas-pack)
+
+## RainbowTreasure
+
+![RainbowTreasure's chain of steps](rainbow-treasure)
+
+The cat in a box of coins on the home screen opens **RainbowTreasure**, a chain of six steps that runs for a few days. It mixes free steps with a paid one. Only the first step was open when we looked.
+
+| Step | Price | What is in it |
+|---|---|---|
+| Top left | Free | 1 [[time-freeze]] |
+| Top right | Free, locked | 100 coins |
+| Middle right | Free, locked | A chest |
+| Middle left | R55.99 | 1500 coins, 1 Time Freeze, 1 [[churu]] |
+| Bottom left | Free, locked | 200 coins |
+| Bottom right | Free, locked | 1 Time Freeze, 1 [[balloon]], 1 Churu |
+
+:::unknown
+The order in which the steps open, and what the chest holds. We have not claimed the free step.
+:::
 
 ## Treasure Mine
 

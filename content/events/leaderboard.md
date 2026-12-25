@@ -31,6 +31,14 @@ The **Leaderboard** is a weekly race between you and a small group of players. Y
 | **World** | Probably players from every country |
 | **Country** | Probably players from your country |
 
+**Weekly** shows a score. **World** and **Country** show the level each player has reached, with a badge that carries a number. Your own place is at the bottom of the list.
+
+On 25 December the top four on World and on Country all stood at level 5000, and the two tabs showed the same names. We read this as 5000 being the last level. The badge numbers, from 1171 to 1429, may count wins after it.
+
+:::unknown
+Whether level 5000 really is the last one, and what the badge number counts.
+:::
+
 ## Prizes
 
 | Place | Coins |
@@ -42,5 +50,5 @@ The **Leaderboard** is a weekly race between you and a small group of players. Y
 First place is worth as much as winning 25 levels.
 
 :::unknown
-How many points a win gives, and whether Hard levels or win streaks give more.
+Whether Hard levels or win streaks give more points. A win is probably worth one point: our score once matched the number of levels won since the board opened.
 :::

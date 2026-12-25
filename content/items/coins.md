@@ -20,12 +20,14 @@ From 10,000 on, your total is shortened. 10,880 coins is shown as 10.88K.
 | Winning a level | 40 |
 | **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] |
 | [[smelt-festival]] | 50 to 1000 a gift, and 5000 at the last step |
-| [[christmas-pass]], free row | 200 or 300 |
+| [[christmas-pass]], free row | 200 to 500 |
+| [[card-collection]] sets | 1000 to 2500, and 10,000 for the whole collection |
+| [[journey]] | 1500 for Taiwan |
 | [[reward-wheel]] | 100 to 800 a chest |
 | [[leaderboard]] | 1000, 500 or 250 for the first three places |
 | [[heavenchase]] | A Big Prize of 10,000 or 20,000 |
 | [[free-coin]] | 100 or more, for trying other apps |
-| [[offers-and-prices|Packs]] | 1000 to 10,000, for real money |
+| [[offers-and-prices#the-shop|Shop]] and packs | 1000 to 100,000, for real money |
 
 The win screen shows your total before the coins of that win are added.
 
@@ -40,9 +42,7 @@ The win screen shows your total before the coins of that win are added.
 Think twice before you pay 900 coins for 20 seconds. That is the pay of more than 22 wins, and losing the level costs only one [[lives|life]] and your win streak.
 :::
 
-:::unknown
-What else the shop sells for coins.
-:::
+The shop sells nothing for coins. Everything with a price there costs real money.
 
 ## Good to know
 

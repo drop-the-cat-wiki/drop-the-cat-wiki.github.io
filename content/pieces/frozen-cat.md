@@ -14,12 +14,13 @@ A **frozen cat** sits inside a block of see-through ice with a number on it. We 
 ## How it works
 
 - While the ice is there, the [[cat]] cannot be taken.
-- On level 450 the cat with **2** could be taken after two other cats had fallen, and the cat with **4** after at least four.
-- So the number probably counts **cats that fall**. It does not count filled holes, as the number on an [[ice-hole]] does: after two cats no hole on that board could be full.
+- The number counts **cats that fall**, from any hole. It does not count filled holes, as the number on an [[ice-hole]] does.
+- Cats that fall out of a [[cat-tower]] count too.
+- We worked this out from videos of levels 501 and 510. It agrees with level 450, where the cat with **2** could be taken after two other cats had fallen, and the cat with **4** after at least four.
 - When the ice is gone, it is an ordinary cat again and falls into a hole of its colour.
 
 :::unknown
-That every fallen cat takes exactly one off the number. This is our reading of one level, and we did not check it cat by cat. Also unknown: whether boosters can take a frozen cat.
+Whether a cat that comes out of a [[box]] counts, and whether boosters can take a frozen cat.
 :::
 
 ## Tips

@@ -19,8 +19,50 @@ The **Card Collection** is an album. Card packs give you cards, a full set of ni
 
 - The current collection is the **New Year Collection**. It has 135 cards in 15 sets.
 - Cards have one to five stars.
+- A countdown shows how long the collection lasts. On 25 December 2026 it had 37 days and 23 hours left.
+- The **i** button explains the event: get a card pack, collect cards and complete sets, complete all sets to win the grand prize.
 - A card you did not have before is marked **NEW**.
 - To leave the Cards tab, tap the house at the bottom of the screen.
+
+## Grand prize
+
+![The New Year Collection album](card-album)
+
+Completing all 15 sets wins 10,000 [[coins]], a profile picture or frame, and five of each booster.
+
+## The 15 sets
+
+Each set of nine pays its own reward.
+
+| Set | Reward |
+|---|---|
+| Heave-Ho Snow Shoveling | [[unlimited-lives]], 120 minutes |
+| Stitch by Stitch | 1 [[balloon]] |
+| Foggy Window | 1000 coins |
+| Never Leave the Blanket | 2 [[time-freeze|Time Freezes]] |
+| A Basket of Tangerines | A mix of boosters, marked x2 |
+| First Snow Alley | 1500 coins |
+| The Cats' Favorite Fish Shop | 1 [[churu]] |
+| Snowy Little Station | 1500 coins |
+| Red Postbox Post Office | 4 Balloons |
+| Frozen Skating Rink | 2 Churu |
+| Big Cats of the Snowfields | 2000 coins |
+| Snowbound Mountain Lodge | A mix of boosters, marked x4 |
+| Steamy Open-Air Hot Spring | 2000 coins |
+| Glittering Ice Palace | 3 Churu |
+| First Sunrise of the New Year | 2500 coins |
+
+## Extra cards and the Bonus Chest
+
+![The Bonus Chest with its three chests](bonus-chest)
+
+The **Bonus Chest** button at the top right says "Open chest with your extra cards!". Extra cards count as stars, and stars open chests.
+
+| Chest | Stars | What is inside |
+|---|---|---|
+| Blue | 50 | A brown pack, a Time Freeze, a Balloon |
+| Purple | 125 | A brown, a blue and a green pack, a Balloon |
+| Pink | 250 | A green, a pink and a purple pack, a Churu |
 
 ## Where packs come from
 
@@ -43,5 +85,5 @@ The **Card Collection** is an album. Card packs give you cards, a full set of ni
 Tap a pack to open it, then tap once more to claim the cards. The one purple pack we opened held two five-star cards.
 
 :::unknown
-What a full set pays, and what happens to cards you already have.
+How many stars an extra card gives. It is probably the number of stars on the card. We have not opened a Bonus Chest.
 :::

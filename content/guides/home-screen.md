@@ -31,12 +31,12 @@ The numbers belong to the picture. Your screen may look a little different, beca
 | 11 | Christmas Pack | An offer |
 | 12 | Infinite | [[infinite-time-ticket|Infinite Time Tickets]] for sale |
 | 13 | Christmas Party | An [[offers-and-prices|offer]] |
-| 14 | Cat in a box of coins | Probably an offer |
+| 14 | Cat in a box of coins | [[offers-and-prices#rainbowtreasure|RainbowTreasure]], a chain of free and paid steps |
 | 15 | **Level** | Starts the next level |
 | 16 | Trolley | Shop |
 | 17 | Trophy | [[leaderboard]] |
 | 18 | House | This screen |
-| 19 | Map | See below |
+| 19 | Map | [[journey]] |
 | 20 | Cards | [[card-collection]] |
 
 ## The Level button
@@ -57,7 +57,7 @@ All three kinds follow the same rules and pay the same 40 coins. The list of [[l
 | Blue bar with a golden fish | 35 | [[smelt-festival]] |
 | Blue cooking pot | 45 | [[meow-chef]] |
 | White cat with balloons | 50 | [[sky-catstle]] |
-| Megaphone | About 70 | [[free-coin|Play & Get Rewards]] |
+| Megaphone | About 70 | [[free-coin|Play and Get Rewards]] |
 | Golden chest | 100 | [[reward-wheel]] |
 | Yellow cat, Daily Bonus | Seen from about 140 | [[daily-bonus]] |
 | Blue cat with bubbles | Seen from about 180 | [[bubble|Bubbles]] |
@@ -76,9 +76,24 @@ Some padlocks disappear when you reach their level and nothing opens. Those even
 
 A red badge means that something is waiting for you. It can be a gift or an offer.
 
-:::unknown
-What the Map tab holds. The game's store page says "Grow your cats!", so it may be a place to raise one.
-:::
+## Profile
+
+Tap your cat picture for **Profile**. It shows your picture, your name with a pencil button, and your level. It has three tabs, **General Stats**, **Avatar** and **Frame**.
+
+General Stats counts six things.
+
+| Statistic |
+|---|
+| First Try Wins |
+| Weekly Cup Wins |
+| Heaven Chase Wins |
+| Skycatsle Best Streak |
+| UFO Race Wins |
+| Average Number Of Attempts |
+
+## Mailbox
+
+The red house opens the **Mailbox**, with the tabs **Letters**, **Delivery** and **Purchases**. Ours was empty and said "No rewards to claim".
 
 ## Things that open by themselves
 

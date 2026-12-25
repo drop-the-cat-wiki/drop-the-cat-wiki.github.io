@@ -33,7 +33,7 @@ The bar at the top fills with keys, and the badge beside it names the tier. A ti
 When the last tier is done, the badge says **MAX** and the bar goes on, now to 750 keys. We got there a little after level 400, one day into the season.
 
 :::unknown
-What a full bar after **MAX** pays.
+What a full bar after **MAX** pays. It may be the last row with the star.
 :::
 
 ## Free rewards
@@ -57,18 +57,20 @@ What a full bar after **MAX** pays.
 | 14 | Unlimited lives, 45 minutes |
 | 15 | Card pack |
 | 16 | Churu |
-| 17 | Unlimited lives |
-| 18 | |
+| 17 | Unlimited lives, 15 minutes |
+| 18 | Red gift box |
 | 19 | Unlimited lives, 30 minutes |
 | 20 | Time Freeze |
 | 21 | Churu |
 | 22 | Gift box |
 | 23 | 450 coins |
-| 24 | |
-| 25 | |
+| 24 | Time Freeze |
+| 25 | Gift box |
 | 26 | Churu |
 | 27 | Balloon |
 | 28 | Rocket |
+| 29 | 500 coins |
+| Last, star | Green gift box |
 
 The star tier is open from the beginning. Later tiers need more keys. Before the Card Collection opens, tier 1 holds a Time Freeze instead.
 
@@ -94,23 +96,33 @@ The row on the right belongs to people who buy the pass.
 | 14 | Churu |
 | 15 | Gift box |
 | 16 | Two Rockets |
-| 17 | Churu |
-| 18 | |
+| 17 | Two Churu |
+| 18 | Red gift box |
 | 19 | 750 coins |
 | 20 | Unlimited lives, 45 minutes |
 | 21 | Two Churu |
 | 22 | Gift box |
 | 23 | Two Balloons |
-| 24 | |
-| 25 | |
+| 24 | Churu |
+| 25 | Gift box |
 | 26 | Three Time Freezes |
 | 27 | 1000 coins |
 | 28 | Three Churu |
+| 29 | Three Balloons |
+| Last, star | Blue gift box |
+
+The red gift box at tier 18 holds 350 coins and one brown [[card-collection|card pack]].
+
+## Bonus Bank
+
+Below the last tier is the **Bonus Bank**. Only the **Deluxe** pass unlocks it. It shows a coin bar, which read 700 of 10,000 for us.
+
+The shop's card for the pass shows a heart with 5 turning into a heart with 8, so a bought pass probably raises the most [[lives]] you can hold to 8.
 
 :::cost
 **Activate** is a purchase. So is the **Christmas Pass Fever+** card that opens by itself now and then. Close that card with its red X. The prices are on [[offers-and-prices#the-pass|Offers and prices]].
 :::
 
 :::unknown
-What tiers 18, 24 and 25 give, whether there is anything after tier 28, how long the unlimited lives of tier 17 last, and what is in the gift boxes.
+What is in the other gift boxes, and how the Bonus Bank fills.
 :::
