@@ -92,6 +92,8 @@ reads saved screenshots and plays, which are kept outside this repository, and a
 add their numbers, or `--all`, to read them again. A level that then has no solution keeps the old one.
 What a scratcher hides comes from the first picture taken after it broke. Those pictures are not kept for ever.
 Where no complete play is known, the solution is a plan nobody has played; `guess` marks one that had to guess hidden cats.
+Where drags went otherwise than planned, `tools/solve.mjs` looks for what each of them did, from the boards seen before and after.
+`python3 tools/repair_plays.py FOLDER LEVEL ...` writes such plays out as one list of drags.
 
 ## Motion and sound
 

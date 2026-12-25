@@ -5,6 +5,7 @@
 
 Set DROPCAT_READER to <folder>/target/release/dropcat to use one from another folder.
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -46,11 +47,11 @@ AFTER = [("fn bury(board: &mut Board, colours: &[Rgb]) -> Result<(), String> {\n
 
 folder = Path(sys.argv[1]).expanduser().resolve() if len(sys.argv) > 1 else READER.parents[2]
 folder.mkdir(parents=True, exist_ok=True)
-for name in ["Cargo.toml", "Cargo.lock", "digits.txt", "glyphs.txt"]:
-    shutil.copy(SOLVER / name, folder)
 shutil.copytree(SOLVER / "src", folder / "src", dirs_exist_ok=True)
 source = folder / "src/reader.rs"
 text = source.read_text()
+for name in ["Cargo.toml", "Cargo.lock", *re.findall(r'include_str!\("\.\./(\S+)"\)', text)]:
+    shutil.copy(SOLVER / name, folder)
 for mark, _ in BEFORE + AFTER:
     if text.count(mark) != 1:
         sys.exit(f"The source of the reader has changed. Not found once: {mark.strip()}")

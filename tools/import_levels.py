@@ -322,7 +322,7 @@ def way(place, planned, drags, surprises):
         "planned": planned,
         "drags": [cells_of(d) for d in drags],
         "surprises": [
-            {"before": s["before"], "got": s["got"], "done": s["done"], "drags": [cells_of(d) for d in s["path"].split(" then ")]}
+            {"before": s["before"], "got": s["got"], "done": s["done"], **({"at": s["at"]} if "at" in s else {}), "drags": [cells_of(d) for d in s["path"].split(" then ")]}
             for s in surprises
             if "done" in s  # the oldest records do not say
         ],
