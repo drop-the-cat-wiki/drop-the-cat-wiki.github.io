@@ -18,7 +18,7 @@ The **Card Collection** is an album. Card packs give you cards, a full set of ni
 ## How it works
 
 - The current collection is the **New Year Collection**. It has 135 cards in 15 sets.
-- Cards have one, two or three stars.
+- Cards have one to five stars.
 - A card you did not have before is marked **NEW**.
 - To leave the Cards tab, tap the house at the bottom of the screen.
 
@@ -28,7 +28,19 @@ The **Card Collection** is an album. Card packs give you cards, a full set of ni
 - The chests of the [[reward-wheel]]
 - The chests of [[sky-catstle]]
 
-Brown packs hold two cards. Blue and green packs hold three.
+## Card packs
+
+![The five packs: brown, blue, green, pink and purple](card-packs)
+
+| Pack | Cards in it |
+|---|---|
+| Brown | 2 |
+| Blue | 3 |
+| Green | 3 |
+| Pink | 4 |
+| Purple | 4 |
+
+Tap a pack to open it, then tap once more to claim the cards. The one purple pack we opened held two five-star cards.
 
 :::unknown
 What a full set pays, and what happens to cards you already have.

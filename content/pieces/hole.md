@@ -44,3 +44,4 @@ Finish small numbers first. A hole that needs one or two cats is soon gone and l
 | [[key-and-lock]] | Chained until you collect the keys |
 | [[star]] | Takes star cats only |
 | [[ice-hole]] | Frozen until other holes are full |
+| [[hidden-hole]] | Grey, shows its colour once other holes are full |

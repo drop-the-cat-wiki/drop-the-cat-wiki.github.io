@@ -38,3 +38,7 @@ Use it on the cat that blocks the most holes, not on one that is easy to reach.
 | You pick | A cat | A hole | One tile of a hole |
 | Cats that go | That one | All the hole still needs | One, picked by the game |
 | The hole | Needs one fewer | Is gone | Is one tile smaller and needs one fewer |
+
+:::unknown
+Sometimes a small yellow arrow points down at a booster under the board. It is probably a hint about which one would help here.
+:::

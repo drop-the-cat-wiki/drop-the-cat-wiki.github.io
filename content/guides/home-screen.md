@@ -8,7 +8,7 @@ picture: home-annotated
 picture_text: The home screen. The numbers match the table on this page.
 facts:
   Appears: Between levels, from level 13
-  Next level: The big **Level** button
+  Next level: The big Level button
   Settings: The gear at the top right
 ---
 The **home screen** is the room with the cat on a cushion. You come here between levels from level 13 on, and whenever you open the game.
@@ -59,6 +59,8 @@ All three kinds follow the same rules and pay the same 40 coins. The list of [[l
 | White cat with balloons | 50 | [[sky-catstle]] |
 | Megaphone | About 70 | [[free-coin|Play & Get Rewards]] |
 | Golden chest | 100 | [[reward-wheel]] |
+| Yellow cat, Daily Bonus | Seen from about 140 | [[daily-bonus]] |
+| Blue cat with bubbles | Seen from about 180 | [[bubble|Bubbles]] |
 
 ![Icons of running events](event-icons)
 
@@ -71,6 +73,17 @@ A red badge means that something is waiting for you. It can be a gift or an offe
 :::unknown
 What the Map tab holds. The game's store page says "Grow your cats!", so it may be a place to raise one.
 :::
+
+## Things that open by themselves
+
+- [[offers-and-prices|Offers]] and event cards, which all have a way to close them.
+- The [[daily-bonus]] page.
+- After the win on level 15, a card asks **Please leave a rating**. The red X closes it.
+- Your phone may ask whether Drop the Cat may send notifications. The game works either way.
+
+## Icons we have only seen in videos
+
+A video of level 506 shows a home screen with icons we never had, labelled **Weekend**, **Travel**, **Mine**, **CakePack**, **Choice** and **Free Cash**, and a piggy bank with coins. They may be events of another season or another kind of phone.
 
 ## Settings
 

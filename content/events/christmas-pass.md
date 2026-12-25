@@ -26,6 +26,16 @@ The **Christmas Pass** is a ladder of rewards. Pass keys fill one tier after ano
 Rewards wait until you claim them. Unlimited lives start as soon as you claim them, so leave those until you are about to play.
 :::
 
+## The key bar
+
+The bar at the top fills with keys, and the badge beside it names the tier. A tier took 300 keys at tier 17 and 400 keys at tiers 23 and 24.
+
+When the last tier is done, the badge says **MAX** and the bar goes on, now to 750 keys. We got there a little after level 400, one day into the season.
+
+:::unknown
+What a full bar after **MAX** pays.
+:::
+
 ## Free rewards
 
 | Tier | Free reward |
@@ -53,6 +63,12 @@ Rewards wait until you claim them. Unlimited lives start as soon as you claim th
 | 20 | Time Freeze |
 | 21 | Churu |
 | 22 | Gift box |
+| 23 | 450 coins |
+| 24 | |
+| 25 | |
+| 26 | Churu |
+| 27 | Balloon |
+| 28 | Rocket |
 
 The star tier is open from the beginning. Later tiers need more keys. Before the Card Collection opens, tier 1 holds a Time Freeze instead.
 
@@ -84,11 +100,17 @@ The row on the right belongs to people who buy the pass.
 | 20 | Unlimited lives, 45 minutes |
 | 21 | Two Churu |
 | 22 | Gift box |
+| 23 | Two Balloons |
+| 24 | |
+| 25 | |
+| 26 | Three Time Freezes |
+| 27 | 1000 coins |
+| 28 | Three Churu |
 
 :::cost
 **Activate** is a purchase. So is the **Christmas Pass Fever+** card that opens by itself now and then. Close that card with its red X. The prices are on [[offers-and-prices#the-pass|Offers and prices]].
 :::
 
 :::unknown
-What tier 18 and the tiers after 22 give, how long the unlimited lives of tier 17 last, and what is in the gift boxes.
+What tiers 18, 24 and 25 give, whether there is anything after tier 28, how long the unlimited lives of tier 17 last, and what is in the gift boxes.
 :::

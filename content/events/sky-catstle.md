@@ -18,7 +18,7 @@ facts:
 ## How it works
 
 - Win a level and the cat goes up one floor.
-- There are chests on floors 2, 5, 28, 33, 42 and 60. Floor 60 is the top.
+- There are chests on floors 2, 5, 28, 33, 42 and 60. Floor 60 is the last floor, and a giant pink cat sits on the roof above it.
 - Tap the small **i** beside a chest to see what is inside.
 - When you pass a chest, open the Sky Catstle page to get it.
 - The strip at the bottom of the win screen shows how far you are.
