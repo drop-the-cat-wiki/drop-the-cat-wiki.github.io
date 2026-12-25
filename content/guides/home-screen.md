@@ -61,6 +61,12 @@ All three kinds follow the same rules and pay the same 40 coins. The list of [[l
 | Golden chest | 100 | [[reward-wheel]] |
 | Yellow cat, Daily Bonus | Seen from about 140 | [[daily-bonus]] |
 | Blue cat with bubbles | Seen from about 180 | [[bubble|Bubbles]] |
+| Flying saucer | Seen from 451 | [[ufo-race]] |
+| White cat with a fishing rod | Seen from 451 | [[kittys-fish-quest]] |
+| Detective cat | Seen from 451 | [[bounty-hunt]] |
+| Cat in a football shirt | Seen from 451 | [[world-cup-race]] |
+| Pink pig | Seen from 451 | [[piggy-bank]] |
+| Mine | Seen from 451 | [[offers-and-prices#treasure-mine|Treasure Mine]] offer |
 
 ![Icons of running events](event-icons)
 
@@ -83,7 +89,7 @@ What the Map tab holds. The game's store page says "Grow your cats!", so it may 
 
 ## Icons we have only seen in videos
 
-A video of level 506 shows a home screen with icons we never had, labelled **Weekend**, **Travel**, **Mine**, **CakePack**, **Choice** and **Free Cash**, and a piggy bank with coins. They may be events of another season or another kind of phone.
+A video of level 506 shows a home screen with icons we never had, labelled **Weekend**, **Travel**, **CakePack**, **Choice** and **Free Cash**. They may be events of another season or another kind of phone.
 
 ## Settings
 

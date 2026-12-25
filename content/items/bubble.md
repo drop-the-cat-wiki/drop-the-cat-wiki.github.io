@@ -17,11 +17,11 @@ The game names these events:
 
 - [[sky-catstle]]
 - [[heavenchase]]
+- [[kittys-fish-quest]]
 - HeavenHold
 - LavaChase
-- Kitty's Fish Quest
 
-The last three do not run all the time, so you may not have seen them yet.
+HeavenHold and LavaChase do not run all the time, so you may not have seen them yet.
 
 :::unknown
 How to get more bubbles.

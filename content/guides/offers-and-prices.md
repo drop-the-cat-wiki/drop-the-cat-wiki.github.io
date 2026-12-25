@@ -37,6 +37,21 @@ All prices on this page are from the game in South Africa in December 2026, in r
 | **Christmas Party**, all three | R279.99 | Everything in the three packs above |
 | **Remove ADS** | R174.99 | No banner and no full-screen [[adverts]]. Adverts you choose to watch for a reward stay. |
 
+## Treasure Mine
+
+![The Treasure Mine offer](treasure-mine)
+
+**Treasure Mine** appeared on the home screen after the win on level 450. It costs **R37.99** and ran out in just under three days.
+
+- It says: "Unlock the offer to earn up to 5000 coins!"
+- You pay first. The coins then come from winning levels.
+- The first four goals are to win 1, 2, 3 and 5 levels, for 50, 75, 100 and 125 coins. The rewards stay locked until the offer is bought.
+- Close it with the red X.
+
+:::unknown
+The goals further down the list, and how many wins it takes to get all 5000 coins.
+:::
+
 ## The pass
 
 **Christmas Pass Fever+** opens the second row of the [[christmas-pass]]. The free row works without it.

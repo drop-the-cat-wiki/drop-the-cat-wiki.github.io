@@ -20,6 +20,7 @@ The **Reward Wheel** is a set of quests in five stages. Finish all four quests o
 - Each finished quest gives you a key for the stage.
 - When all four are done, the chest says **Claim**. It waits until you tap it.
 - Tap the tabs from **Stage 1** to **Stage 5** to see what each stage asks for.
+- On 25 December the golden chest on the home screen read **Unclaimed**. This probably means that the wheel ran out with rewards still waiting.
 - These keys have nothing to do with the [[key-and-lock|keys on the board]].
 
 ## Quests
