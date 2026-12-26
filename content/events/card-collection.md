@@ -69,6 +69,8 @@ The **Bonus Chest** button at the top right says "Open chest with your extra car
 - The free row of the [[christmas-pass]]
 - The chests of the [[reward-wheel]]
 - The chests of [[sky-catstle]]
+- The chests of the [[bounty-hunt]]
+- The chest of the [[ufo-race]]
 
 ## Card packs
 
@@ -82,7 +84,9 @@ The **Bonus Chest** button at the top right says "Open chest with your extra car
 | Pink | 4 |
 | Purple | 4 |
 
-Tap a pack to open it, then tap once more to claim the cards. The one purple pack we opened held two five-star cards.
+Tap a pack to open it, then tap once more to claim the cards. Pink packs gave us two four-star cards, and purple packs two five-star cards.
+
+Some packs hold a gold card that says **Swipe to Scratch!** Swipe over it to see what it is.
 
 :::unknown
 How many stars an extra card gives. It is probably the number of stars on the card. We have not opened a Bonus Chest.

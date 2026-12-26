@@ -36,7 +36,7 @@ You may not see every card every time.
 |---|---|
 | **Out of Time!** | The red X at the top right |
 | **Are you sure?** | The red X again. This card reminds you what you are about to lose. |
-| **You will fail the SkyCatsle!** | **Quit** |
+| **You will fail the SkyCatsle!** | **Quit** gives up your Sky Catstle run and goes on to the next card. This card appears only while a Sky Catstle run is going. |
 | An offer, such as **Hard Level Pack** or **Cheer Up!** | The red X |
 | **Level** with the level's number | **Try Again** to play the same level again |
 

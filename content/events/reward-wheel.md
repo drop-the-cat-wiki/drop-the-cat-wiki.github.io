@@ -19,26 +19,24 @@ The **Reward Wheel** is a set of quests in five stages. Finish all four quests o
 
 - Each finished quest gives you a key for the stage.
 - When all four are done, the chest says **Claim**. It waits until you tap it.
+- A stage opens when you have claimed the one before it. Your progress for it counts all along, so several chests can be ready one after another.
+- When all five are claimed, the red X asks **Quit Reward Wheel?** Quit then takes the wheel off the home screen, and you lose nothing.
 - Tap the tabs from **Stage 1** to **Stage 5** to see what each stage asks for.
 - On 25 December the golden chest on the home screen read **Unclaimed**. This probably means that the wheel ran out with rewards still waiting.
 - These keys have nothing to do with the [[key-and-lock|keys on the board]].
 
 ## Quests
 
-| Quest | Stage 1 | Stage 2 | Stage 3 | Stage 5 |
-|---|---|---|---|---|
-| Reach Step | 5 | 10 | 15 | 25 |
-| Collect coins | 1300 | 2500 | 4500 | 12,500 |
-| Find formulas | 4 | 7 | 12 | 35 |
-| Win Super Hard levels | 1 | 3 | 6 | 14 |
+| Quest | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 |
+|---|---|---|---|---|---|
+| Reach Step | 5 | 10 | 15 | 20 | 25 |
+| Collect coins | 1300 | 2500 | 4500 | 7000 | 12,500 |
+| Find formulas | 4 | 7 | 12 | 19 | 35 |
+| Win Super Hard levels | 1 | 3 | 6 | 9 | 14 |
 
 - **Reach Step** is about the steps of the [[smelt-festival]].
 - **Find formulas** belongs to [[meow-chef]].
 - **Super Hard** levels have a red button with a skull. You can find them in the list of [[levels]].
-
-:::unknown
-The quests of stage 4.
-:::
 
 ## Chests
 

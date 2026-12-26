@@ -11,11 +11,13 @@ facts:
   Where: White cat with a fishing rod, left side of the home screen
   Ran for: About 24 hours
 ---
-**Kitty's Fish Quest** is a timed event with three stages. The card asks you to beat 5 levels to complete the adventure.
+**Kitty's Fish Quest** is a timed event with three stages. Each stage is a row of five buoys, and every level you beat on your first try takes you one further.
+
+- Joining is free. The **Start** button gives nothing by itself.
 
 - Close the card with the red X.
 - The game names it as one of the events where a [[bubble]] works.
 
 :::unknown
-What the stages pay, whether 5 levels is for one stage or all three, and whether a loss ends it. We have not joined it.
+What the stages pay, and what a loss does. We have joined it but not finished a stage.
 :::

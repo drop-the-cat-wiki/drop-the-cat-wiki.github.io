@@ -14,10 +14,10 @@ facts:
 ---
 **World Cup Race** is a race against other players in three rounds: **quarter-finals**, **semi-finals** and the **final**. Be quicker than the others to move on to better rewards.
 
-The card says to "clear Level 3". This probably means three levels, as in the [[ufo-race]].
-
-The **Start** button carries an infinity heart, so joining may come with [[unlimited-lives]]. Close the card with the red X if you do not want to join.
+- Joining is free, and **Start** gives you 15 minutes of [[unlimited-lives]].
+- Eight players take part, in pairs. The first of a pair to clear three levels goes on to the next round.
+- The card says "Clear Level 3", but it means three levels.
 
 :::unknown
-The rewards, and how many players take part. We have not joined it.
+The rewards. The page shows a box with a question mark, between pictures of coins, gifts and boosters.
 :::

@@ -124,6 +124,20 @@ You get to know the [[infinite-time-ticket]] at level 24, and have one to start 
 | 35 | R979.99 | R28.00 |
 | 80 | R1899.99 | R23.75 |
 
+## Weekend offer
+
+**What will you choose?** is a weekend card with five items. You can buy only one of them during the weekend. It read 47 hours 59 minutes when it first opened on [[level 495]].
+
+| Price | What is in it |
+|---|---|
+| R37.99 | 2 days of [[unlimited-lives]] and 1000 [[coins]] |
+| R74.99 | Five [[time-freeze|Time Freezes]] and 1000 coins |
+| R129.99 | Five [[balloon|Balloons]] and 1000 coins |
+| R169.99 | Five [[churu|Churu]] and 1000 coins |
+| R379.99 | 2 days of unlimited lives, 3000 coins and five each of four boosters, marked 300% Boost |
+
+The red X at the top right closes it. Nothing is bought unless you tap a price, and a price opens Google Play's payment sheet, which Back closes.
+
 ## After a loss
 
 These appear when you [[losing-a-level|lose a level]].

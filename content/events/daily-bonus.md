@@ -19,6 +19,19 @@ The **Daily Bonus** is a page with nine cats. Pick one to get your reward for th
 - Tap a cat to pick it.
 - Not now? Close the page with the red X at the top right. It comes back later if you have not picked a cat.
 
+## What the cats hide
+
+After your pick, all nine cats turn over. On 26 December 2026 they held:
+
+| Reward | Amounts |
+|---|---|
+| [[coins]] | 50, 100, 200 and 300 |
+| [[unlimited-lives]] | 15 minutes, 30 minutes and 1 hour |
+| [[time-freeze]] | 1 |
+| [[balloon]] | 2 |
+
+You get only the one you picked. Ours was the Time Freeze.
+
 :::unknown
-What the cats hide.
+Whether the nine rewards are the same every day, and whether a cat keeps its place.
 :::

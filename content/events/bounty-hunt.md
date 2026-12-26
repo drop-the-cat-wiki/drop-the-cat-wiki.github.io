@@ -16,24 +16,26 @@ facts:
 
 ## Chests
 
-| Chest | Rats needed |
-|---|---|
-| Brown | 500 |
-| Purple | 1500 |
-| Gold | 3000 |
+| Chest | Rats needed | What is inside |
+|---|---|---|
+| Brown | 500 | 500 [[coins]], one [[time-freeze]], one blue [[card-collection|card pack]] |
+| Purple | 1500 | 300 coins, one [[churu]], one green and one pink card pack, 30 minutes of [[unlimited-lives]] |
+| Gold | 3000 | 4200 coins, one Time Freeze, two [[rocket|Rockets]], two [[balloon|Balloons]], one [[infinite-time-ticket]], 60 minutes of unlimited lives |
+
+Tap the small **i** on a chest to see this in the game.
 
 ## Missions
 
-| Mission | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
-|---|---|---|---|---|
-| Reach Step | 8 (20 rats) | 12 (40) | 16 (60) | 18 (80) |
-| Earn coins | 1000 (30) | 2000 (60) | 3000 (90) | 5000 (120) |
-| Collect cards | 5 (40) | 15 (80) | 30 (120) | 50 (160) |
-| Watch rewarded adverts | 2 (50) | 4 (100) | 6 (150) | 8 (200) |
-| Win Super Hard levels | 1 (60) | 2 (120) | 3 (180) | 5 (240) |
+| Mission | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 |
+|---|---|---|---|---|---|
+| Reach Step | 8 (20 rats) | 12 (40) | 16 (60) | 18 (80) | 25 (100) |
+| Earn coins | 1000 (30) | 2000 (60) | 3000 (90) | 5000 (120) | 8000 (150) |
+| Collect cards | 5 (40) | 15 (80) | 30 (120) | 50 (160) | 80 (200) |
+| Watch rewarded adverts | 2 (50) | 4 (100) | 6 (150) | 8 (200) | 10 (250) |
+| Win Super Hard levels | 1 (60) | 2 (120) | 3 (180) | 5 (240) | 7 (300) |
 
 The number in brackets is the rats the mission pays. **Reach Step** shows the fish of the [[smelt-festival]].
 
-:::unknown
-The missions of stage 5, and what is in the chests.
-:::
+- Tap a green mission to collect its rats. They are not added until you do.
+- The stages are not locked. You can collect from stage 3 before stage 1 is done.
+- All 25 missions together pay exactly 3000 rats, so the gold chest needs every one of them, the ten adverts too. Without the adverts you can reach 2250, which is enough for the purple chest.

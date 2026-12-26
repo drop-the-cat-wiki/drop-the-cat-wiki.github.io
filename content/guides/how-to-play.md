@@ -26,7 +26,7 @@ demo:
 
 ## The clock
 
-- The first levels give you six minutes. From level 16 on it is mostly one to two and a half.
+- Levels 3 to 15 give you six minutes. From level 16 on it is mostly one to two and a half.
 - Moves are not counted. A detour costs only the time it takes to drag.
 - The pause button stops the clock. A lost [[no-internet|internet connection]] does not.
 

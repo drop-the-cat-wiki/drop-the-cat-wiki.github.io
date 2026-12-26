@@ -18,7 +18,7 @@ From 10,000 on, your total is shortened. 10,880 coins is shown as 10.88K.
 | Source | Coins |
 |---|---|
 | Winning a level | 40 |
-| **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] |
+| **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] (not tried yet) |
 | [[smelt-festival]] | 50 to 1000 a gift, and 5000 at the last step |
 | [[christmas-pass]], free row | 200 to 500 |
 | [[card-collection]] sets | 1000 to 2500, and 10,000 for the whole collection |
@@ -46,4 +46,4 @@ The shop sells nothing for coins. Everything with a price there costs real money
 
 ## Good to know
 
-After a win, wait a moment before you close the game. If you close it at once, the coins of that win can go missing.
+After a win, wait a moment before you close the game. On levels 18 and 19 the game was closed by force straight after a win, and the coins of both wins were missing afterwards.

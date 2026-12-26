@@ -21,7 +21,7 @@ A cat shuts its eyes and bows for a moment when its hole arrives.
 
 ## Tumbling cats
 
-Then it falls. The game has three ways to fall and picks one each time: on its back, head first, or with a kick. This wiki has one of them for each colour. The orange and the black cat are repainted from other colours, because nobody has recorded them falling yet.
+Then it falls. Each colour is shown in one of the ways a cat falls in the game: on its back, head first, or with a kick. The orange and the black cat have not been seen falling in the game yet, so their pictures are only a guess.
 
 {{sprites tumble}}
 
@@ -63,7 +63,7 @@ These are the drawings this wiki uses for each piece.
 
 ## Sounds
 
-Made for this wiki to sound like the game's. They are not recordings of it. The button at the top of every page turns them off.
+They sound like the game's, but they are not recordings of it. The button at the top of every page turns them off.
 
 {{sounds}}
 

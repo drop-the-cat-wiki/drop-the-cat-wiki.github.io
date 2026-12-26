@@ -13,7 +13,7 @@ demo:
   map: |
     bRBr
 ---
-**Churu** takes a whole [[hole]] off the board, together with the cats it was waiting for. It opens more room than any other booster.
+**Churu** takes a whole [[hole]] off the board, together with the cats it was waiting for. It frees more room than the [[balloon]] or the [[rocket]].
 
 ## How to use it
 
@@ -28,7 +28,7 @@ You can pick a hole with an [[axis-lock]] too. Using Churu starts the clock.
 The first one is free on level 16. More come from the [[smelt-festival]], the [[christmas-pass]], [[sky-catstle]] and the [[reward-wheel]], or in [[offers-and-prices|packs]].
 
 :::tip
-Pick a large hole that has not swallowed anything yet. Its own cells and those of all its cats come free.
+Pick a large hole that has not swallowed anything yet. All the cells it covers become free at once.
 :::
 
 The page of the [[balloon#which-booster-takes-what|Balloon]] compares the three boosters that take things away.

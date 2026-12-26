@@ -14,8 +14,14 @@ facts:
 ---
 **UFO Race** is a race against other players. Beat 3 levels before they do, and you move on to the next of three stages, with greater prizes.
 
-The **Start** button carries an infinity heart, so joining may come with [[unlimited-lives]]. Close the card with the red X if you do not want to join.
+- Joining is free, and **Start** gives you 30 minutes of [[unlimited-lives]].
+- Five players race, you among them.
+- The chest of stage 1 holds 100 [[coins]], 15 minutes of unlimited lives and one blue [[card-collection|card pack]]. Tap the **i** on the chest to see it.
+
+:::tip
+The lives start at once, so join when you are about to play.
+:::
 
 :::unknown
-The prizes. We have not joined it.
+The chests of stages 2 and 3, and what the players who come second or later get.
 :::

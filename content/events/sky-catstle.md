@@ -18,7 +18,7 @@ facts:
 ## How it works
 
 - Win a level and the cat goes up one floor.
-- There are chests on floors 2, 5, 28, 33, 42 and 60. Floor 60 is the last floor, and a giant pink cat sits on the roof above it.
+- There are chests on floors 2, 5, 28, 33, 42 and 60. Floor 60 is the highest floor seen so far.
 - Tap the small **i** beside a chest to see what is inside.
 - When you pass a chest, open the Sky Catstle page to get it.
 - The strip at the bottom of the win screen shows how far you are.
@@ -36,5 +36,5 @@ This also happens while you have [[unlimited-lives]]. A [[bubble]] can save your
 Chests hold boosters, lives and [[card-collection|card packs]]. The chest on floor 42 has a [[churu]] and 60 minutes of unlimited lives.
 
 :::unknown
-Whether every signed floor is a checkpoint, and what is in the chest on floor 60.
+Whether every signed floor is a checkpoint, what is in the chest on floor 60, and whether anything lies above it.
 :::

@@ -58,21 +58,23 @@ What a full bar after **MAX** pays. It may be the last row with the star.
 | 15 | Card pack |
 | 16 | Churu |
 | 17 | Unlimited lives, 15 minutes |
-| 18 | Red gift box |
+| 18 | Red gift box: 350 coins, one brown card pack |
 | 19 | Unlimited lives, 30 minutes |
 | 20 | Time Freeze |
 | 21 | Churu |
-| 22 | Gift box |
+| 22 | Gift box: one Balloon, one green card pack |
 | 23 | 450 coins |
 | 24 | Time Freeze |
-| 25 | Gift box |
+| 25 | Gift box: unlimited lives for 15 minutes, one blue card pack |
 | 26 | Churu |
 | 27 | Balloon |
 | 28 | Rocket |
 | 29 | 500 coins |
-| Last, star | Green gift box |
+| Last, star | Green gift box: two Time Freezes, two Rockets, two Churu, one pink card pack |
 
-The star tier is open from the beginning. Later tiers need more keys. Before the Card Collection opens, tier 1 holds a Time Freeze instead.
+A claim goes through at once, without a message. Only card packs open on the screen.
+
+The star tier is open from the beginning. Later tiers need more keys. When the pass opened on [[level 21]], tier 1 held a Time Freeze. By [[level 180]] it held a card pack, probably because the [[card-collection|Card Collection]] had opened in between.
 
 ## The Christmas Pass row
 
@@ -111,11 +113,9 @@ The row on the right belongs to people who buy the pass.
 | 29 | Three Balloons |
 | Last, star | Blue gift box |
 
-The red gift box at tier 18 holds 350 coins and one brown [[card-collection|card pack]].
-
 ## Bonus Bank
 
-Below the last tier is the **Bonus Bank**. Only the **Deluxe** pass unlocks it. It shows a coin bar, which read 700 of 10,000 for us.
+Below the last tier is the **Bonus Bank**, with a coin bar. It read 700 of 10,000 for us, and 3200 at level 544. The game says: "Activate DELUXE PASS to unlock the Bonus Bank at the end of the stages!" The free row does not open it.
 
 The shop's card for the pass shows a heart with 5 turning into a heart with 8, so a bought pass probably raises the most [[lives]] you can hold to 8.
 
@@ -124,5 +124,5 @@ The shop's card for the pass shows a heart with 5 turning into a heart with 8, s
 :::
 
 :::unknown
-What is in the other gift boxes, and how the Bonus Bank fills.
+What is in the gift boxes of the Christmas Pass row, and how the Bonus Bank fills.
 :::
