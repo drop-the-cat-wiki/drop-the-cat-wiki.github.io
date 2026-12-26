@@ -23,7 +23,7 @@ A **chained hole** has coloured chains across it and a padlock in the middle. Un
 - The number on the padlock is how many keys are still needed. The hole's own number stays in the corner.
 - Swallow a cat that holds a key and you have the key. The padlock of that colour counts down at once, wherever it is.
 - At zero the chains fall off and the hole moves like any other.
-- A key fits only a padlock of its own colour. There are seven: green, dark blue, silver, red, gold, light blue and purple.
+- A key fits only a padlock of its own colour. There are seven colours. Silver keys first come on [[level 70]], green and dark blue on [[level 71]], red on [[level 87]], gold on [[level 94]], light blue on [[level 105]] and purple on [[level 153]]. A padlock can ask for up to five keys (level 105).
 
 :::warning
 The colour of the key has nothing to do with the colour of the cat that holds it. A red cat can hold a blue key.
@@ -36,6 +36,6 @@ The colour of the key has nothing to do with the colour of the cat that holds it
 ## Tips
 
 - Take the cats with keys first, and clear the way for the holes that need them.
-- With two padlocks, find the one that has to open first. On [[level 87]] the last red key can only be fetched by a hole that is chained itself.
+- With two padlocks, find the one that has to open first. On [[level 87]] one of the three red keys is on a dark blue cat, and the only dark blue hole is behind the silver padlock. So the silver keys come first, and then the dark blue hole can fetch the red key.
 
 ![Level 87: the dark blue hole has to be unlocked before the light blue one](key-and-lock-order)

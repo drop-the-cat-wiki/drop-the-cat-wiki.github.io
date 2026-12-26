@@ -37,5 +37,5 @@ Look for the scissors before anything else, and see which hole can reach that ca
 - Count the scissors you can see. If there are fewer than strands, the rest are with cats in a [[box]].
 
 :::unknown
-Whether cats can wait under a rope. There are none on the first 30 levels with ropes.
+Whether a cat can be hidden under a rope. None has ever been seen there, so when the cats do not add up, look in the boxes and under the scratchers first.
 :::

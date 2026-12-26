@@ -30,6 +30,7 @@ demo:
 ## With other pieces
 
 - **[[layer|Layers]]:** finishing one layer does not cut the stitches. Only the last layer does.
+- **More pairs:** a board can have several pairs. Levels 52, 53 and 57 have two each, and [[level 103]] has three.
 
 ## Tips
 

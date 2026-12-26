@@ -34,8 +34,9 @@ An **ice hole** is a hole under a block of ice. The ice hides its colour, and it
 ## Tips
 
 :::tip
-You can work out the hidden colour. Look for cats that have no hole, or more cats than their holes can take. The shape of the ice tells you how many it will need.
+You can work out the hidden colour. Look for cats that have no hole, or more cats than their holes can take. The number on the ice tells you how many other holes it waits for.
 :::
 
 - Until then those cats are in the way, so plan the first holes around them.
-- Start with the smallest numbers. They break the ice fastest. The inner colour of a layered hole is as good as a whole hole.
+- Start with the smallest numbers. They break the ice fastest. The inner colour of a [[layer|layered hole]] is as good as a whole hole.
+- Ice over a single cat is a different piece. See [[frozen-cat]].

@@ -13,18 +13,12 @@ A **frozen cat** sits inside a block of see-through ice with a number on it. We 
 
 ## How it works
 
-- While the ice is there, the [[cat]] cannot be taken.
-- The number counts **cats that fall**, from any hole. It does not count filled holes, as the number on an [[ice-hole]] does.
-- Cats that fall out of a [[cat-tower]] count too.
-- We worked this out from videos of levels 501 and 510. It agrees with level 450, where the cat with **2** could be taken after two other cats had fallen, and the cat with **4** after at least four.
+- While the ice is there, the [[cat]] cannot fall into any hole. It stands in the way of every hole, even one of its own colour.
+- The number counts the **cats that fall**, from any hole, and the ice melts by one each time. It does not count filled holes, as the number on an [[ice-hole]] does.
+- Cats that come out of a [[box]] or a [[cat-tower]] count too. Level 451 shows it with a box.
+- The ice can also cover a cat that stands in front of a [[box]], as the 8 does on level 501, in the bottom right corner.
 - When the ice is gone, it is an ordinary cat again and falls into a hole of its colour.
 
 :::unknown
-Whether a cat that comes out of a [[box]] counts, and whether boosters can take a frozen cat.
-:::
-
-## Tips
-
-:::tip
-Start with the cats that are free, and keep the way clear for the holes that are waiting for frozen cats.
+Whether boosters can take a frozen cat.
 :::
