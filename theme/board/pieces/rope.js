@@ -2,6 +2,7 @@
 // of its colour have been taken.
 // hole.rope: {key: colour, n: strands left}. cat.cut: the colour of the scissors it holds.
 import {CELL, SIDES, inkOf} from '../constants.js';
+import {stripes} from '../draw/shapes.js';
 
 function draw(h, id) {
   const [fill, line] = inkOf(h.rope.key);
@@ -31,13 +32,7 @@ function draw(h, id) {
       `<path d="M${x - 5} ${y}h10v24h-10Z" fill="${fill}" stroke="${line}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${line}" stroke-width="4"/>`;
     return `<g fill="none" stroke-linejoin="round"><path d="${d}" stroke="${line}" stroke-width="14"/><path d="${d}" stroke="${fill}" stroke-width="7"/></g>${knot(points[0])}${knot(points.at(-1))}`;
   };
-  const stripes = `<pattern id="r${id}" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0H34V34H0Z" fill="#f7cd6e"/><path d="M0 0H15V34H0Z" fill="#a3896e"/></pattern>`;
-  const floor = h.cells
-    .map(
-      ([r, c]) => `<rect x="${c * CELL + 4}" y="${r * CELL + 4}" width="92" height="92" rx="9" fill="url(#r${id})"/>`,
-    )
-    .join('');
-  return `<defs>${stripes}</defs>${floor}${Array.from({length: h.rope.n}, (_, i) => strand((i - (h.rope.n - 1) / 2) * 33)).join('')}`;
+  return `${stripes('r' + id, h.cells)}${Array.from({length: h.rope.n}, (_, i) => strand((i - (h.rope.n - 1) / 2) * 33)).join('')}`;
 }
 
 function scissors(k) {

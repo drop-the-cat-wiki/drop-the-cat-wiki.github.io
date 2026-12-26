@@ -11,6 +11,8 @@
 //     holds(hole)                true while the hole cannot be dragged
 //     blocksMove(hole, dr, dc)   true if it cannot go that way
 //     bars(board, hole, r, c)   true if the hole may not go onto this cell of the floor
+//     shut(hole)                 true while the hole takes no cat at all, so that every cat is in its way
+//     keeps(cat)                 true while no hole can take this cat
 //     refuses(hole, y, x, side)  true if no cat gets into cell y, x from that side
 //     partners(board, i)         holes that move along with hole i
 //     catTaken(game, cat)        a cat fell into any hole
@@ -41,12 +43,14 @@
 //
 // The order is the order of drawing.
 import colorPath from './color-path.js';
+import barricade from './barricade.js';
 import layer from './layer.js';
 import star from './star.js';
 import sand from './sand.js';
 import rope from './rope.js';
 import scratcher from './scratcher.js';
 import iceHole from './ice-hole.js';
+import hiddenHole from './hidden-hole.js';
 import axisLock from './axis-lock.js';
 import catGate from './cat-gate.js';
 import keyAndLock from './key-and-lock.js';
@@ -54,15 +58,19 @@ import combined from './combined.js';
 import box from './box.js';
 import catTower from './cat-tower.js';
 import angryCat from './angry-cat.js';
+import extraTimeCat from './extra-time-cat.js';
+import frozenCat from './frozen-cat.js';
 
 export const PIECES = [
   colorPath,
+  barricade,
   layer,
   star,
   sand,
   rope,
   scratcher,
   iceHole,
+  hiddenHole,
   axisLock,
   catGate,
   keyAndLock,
@@ -70,6 +78,8 @@ export const PIECES = [
   box,
   catTower,
   angryCat,
+  extraTimeCat,
+  frozenCat,
 ];
 
 const found = new Map();

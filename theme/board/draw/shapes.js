@@ -104,3 +104,10 @@ export function layoutOf(cells) {
   const centre = full ? middle : row.to - row.from >= column.to - column.from ? onRow : onColumn;
   return {row, column, onRow, onColumn, full, square: middle[0] === middle[1], centre, middle};
 }
+
+// The striped floor under a rope or a barricade.
+export const stripes = (id, cells) =>
+  `<defs><pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0H34V34H0Z" fill="#f7cd6e"/><path d="M0 0H15V34H0Z" fill="#a3896e"/></pattern></defs>` +
+  cells
+    .map(([r, c]) => `<rect x="${c * CELL + 4}" y="${r * CELL + 4}" width="92" height="92" rx="9" fill="url(#${id})"/>`)
+    .join('');

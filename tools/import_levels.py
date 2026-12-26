@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 from clock import clock
+from clock_cats import seconds
 from common import OUTLINES, READER, ROOT, SOLVER, WIKI_READER, capture, grid, read, reading
 
 LEVELS = ROOT / "data/levels.json"
@@ -105,6 +106,45 @@ def ice(b, colour, i, n):
     b["holes"][int(i)]["ice"] = int(n)
 
 
+def hidden(b, colour, i, n):
+    # The reader calls it a rope with scissors of colour 254, see HIDDEN in the solver.
+    b["holes"][int(i)]["hidden"] = int(n)
+
+
+def frozen(b, colour, r, c, n):
+    cat_at(b, r, c)["ice"] = int(n)
+
+
+def barricade(b, colour, r, c, n):
+    # The square that goes last lies beside the block, and the reader gives the squares in the order of the board.
+    b.setdefault("bars", []).append((int(n), [int(r), int(c)]))
+
+
+def join_barricades(b):
+    """From the single squares of the reader to whole barricades: the block, then its squares outwards."""
+    left, found = sorted(b.pop("bars", []), reverse=True), []
+
+    def beside(p, q):
+        return abs(p[0] - q[0]) + abs(p[1] - q[1]) == 1
+
+    while left:
+        n, first = left.pop(0)
+        cells = [first]
+        while after := next((x for x in left if x[0] == n - len(cells) and beside(x[1], cells[-1])), None):
+            left.remove(after)
+            cells.append(after[1])
+        # Straight on backwards from the squares, if there are two, else any wall beside it.
+        blocks = [w for w in b["walls"] if beside(w, first)]
+        if len(cells) > 1:
+            blocks.sort(key=lambda w: [2 * first[0] - cells[1][0], 2 * first[1] - cells[1][1]] != w)
+        if not blocks:
+            raise Unreadable("a barricade without its block")
+        b["walls"].remove(blocks[0])
+        found.append({"block": blocks[0], "cells": cells})
+    if found:
+        b["barricades"] = found
+
+
 def scratcher(b, colour, i, n):
     # The reader also calls it sand, because it takes no cats.
     b["holes"][int(i)].pop("sand", None)
@@ -128,6 +168,9 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
     (r"(box onto|tower at) row (\d+) col (\d+): (\w*) \(first (\d+) seen\)", box),
     (r"  key (\d+) on its cat (\d+)$", held_in_box),  # not the lines that end in "(a guess)"
     (r"key (\d+) on the cat at row (\d+) col (\d+)", held_on_floor),
+    (r"block (\d+) is a rope: (\d+) scissors of colour 254", hidden),
+    (r"the cat at row (\d+) col (\d+) is frozen: (\d+) cats", frozen),
+    (r"the barricade at row (\d+) col (\d+): (\d+) cats", barricade),
     (r"block (\d+) is a rope: (\d+) scissors of colour (\d+)", rope),
     (r"path for (no hole|\w+) at (.*)", path),
     (r"angry at row (\d+) col (\d+): (\d+)", angry),
@@ -150,6 +193,10 @@ def read_level(level):
     for q in b["boxes"]:
         if not q.get("tower"):
             q["dir"] = side_of_box(b, q, image, place)
+    if level >= 500:  # the level that introduces them
+        for q in b["cats"]:
+            if n := seconds(image, place, q["r"], q["c"]):
+                q["clock"] = n
     b["kind"] = kind_of(image)
     return b, plays(level, place)
 
@@ -167,7 +214,7 @@ def parse(text):
         i = ord(letter.lower()) - ord("a")
         return colours[i] if i < len(colours) else None
 
-    rows = [r for r in text[head.end():].strip().split("\n") if re.fullmatch(r"[a-zA-Z.#~]+", r)]
+    rows = [r for r in text[head.end():].strip().split("\n") if re.fullmatch(r"[a-zA-Z.#~=]+", r)]
     b = {"w": len(rows[0]), "h": len(rows), "walls": [], "cats": [], "holes": [], "boxes": [], "ties": []}
     for r, row in enumerate(rows):
         for c, letter in enumerate(row):
@@ -180,6 +227,7 @@ def parse(text):
             if m := pattern.match(line):
                 read_line(b, colour, *m.groups())
                 break
+    join_barricades(b)
     return b
 
 

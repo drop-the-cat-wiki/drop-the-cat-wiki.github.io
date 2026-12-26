@@ -61,6 +61,11 @@ export class Game {
     return !!h.gone || hooks('holds').some(holds => holds(h));
   }
 
+  // Does the hole take cats now, if it is not sand and has the right colour?
+  shut(h) {
+    return hooks('shut').some(shut => shut(h));
+  }
+
   // Can a cat fall into this cell of the hole when it comes in from `side`?
   open(h, y, x, side) {
     return !hooks('refuses').some(refuses => refuses(h, y, x, side));
@@ -83,7 +88,8 @@ export class Game {
         if (other >= 0 && !group.includes(other)) return false;
         const cat = this.catAt(r, c);
         if (!cat) continue;
-        if (h.sand || cat.k !== h.k || ++count > h.need || !this.open(h, y, x, ahead)) return false;
+        if (h.sand || cat.k !== h.k || this.shut(h) || hooks('keeps').some(keeps => keeps(cat))) return false;
+        if (++count > h.need || !this.open(h, y, x, ahead)) return false;
         caught.push([j, cat]);
       }
     }
@@ -141,6 +147,7 @@ export class Game {
           const ready = j =>
             j >= 0 &&
             !this.stuck(j) &&
+            !this.shut(this.b.holes[j]) &&
             !this.b.holes[j].sand &&
             this.b.holes[j].need > 0 &&
             (kind.alwaysOpen || fresh.has(j));

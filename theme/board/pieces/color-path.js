@@ -30,7 +30,7 @@ function tile([r, c, k]) {
 export default {
   name: 'color-path',
   on: board => !!board.paths?.length,
-  bars: (board, h, r, c) => !!board.paths?.some(([y, x, k]) => y === r && x === c && (h.sand || k !== h.k[0])),
+  bars: (board, h, r, c) => !!board.paths?.some(([y, x, k]) => y === r && x === c && (h.sand || h.hidden > 0 || k !== h.k[0])),
   floor: board => (board.paths ?? []).map(tile).join(''),
   words: {
     line: {
