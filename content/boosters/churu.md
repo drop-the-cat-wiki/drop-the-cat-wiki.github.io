@@ -21,7 +21,9 @@ demo:
 2. Tap a hole. The cats it still needs jump in from wherever they are, over walls and other cats.
 3. The hole is gone.
 
-You can pick a hole with an [[axis-lock]] too. Using Churu starts the clock.
+You can pick a hole with an [[axis-lock]] or with [[dynamite]] too. The dynamite goes with its hole and does not explode.
+
+Using Churu starts the clock, and the clock runs while you choose.
 
 ## How to get it
 

@@ -42,6 +42,14 @@ With a 3 on it, fill at most two other holes before it. Pick the ones that stand
 You can still use the other holes. A hole that is one cat short of full does not count, so it can clear the way first.
 :::
 
+:::tip
+Look for its cats first, also in the [[box|boxes]]. If the last one sits behind the only cats that another hole still needs, that hole gets full before you reach it.
+:::
+
+:::tip
+Too late for that? [[churu]] takes the hole away, the dynamite with it, and the cats it still needs come out of their boxes. That saved level 647 for us with a 1 on the dynamite.
+:::
+
 :::unknown
 Whether the last number itself already sets it off, and whether each colour of a [[layer|layered hole]] counts. The solutions here stay on the safe side of both.
 :::
