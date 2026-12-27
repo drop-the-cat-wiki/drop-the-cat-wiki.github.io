@@ -30,6 +30,7 @@
 //     inside(hole, layout)       on the ground, below the number
 //     over(hole, layout)         on top of everything
 //     held(cat)                  what a cat carries, also in a box
+//     face(cat)                  the cat's picture, if not its colour's own (true for a hidden one); the first that gives one
 //     onCat(cat)                 anything else on a cat that stands on the floor
 //     margins(board, margins)    make room outside the board: {left, right, top, bottom}
 //     floor(board)               on the floor, under everything else
@@ -63,6 +64,7 @@ import angryCat from './angry-cat.js';
 import extraTimeCat from './extra-time-cat.js';
 import frozenCat from './frozen-cat.js';
 import rocat from './rocat.js';
+import hiddenCat from './hidden-cat.js';
 
 export const PIECES = [
   colorPath,
@@ -85,6 +87,7 @@ export const PIECES = [
   extraTimeCat,
   frozenCat,
   rocat,
+  hiddenCat,
 ];
 
 const found = new Map();
