@@ -27,6 +27,7 @@ WOOD = [(225, 175, 70), (195, 149, 48), (139, 105, 27), (165, 126, 39)]
 # What a scratcher hides where the picture of it is lost, but the log of the play still has the board as text.
 NOTED = {
     319: {"cats": [{"r": 0, "c": 1, "k": "o*"}], "holes": [{"r": 0, "c": 2, "k": "o*", "need": 3, "cells": [[0, 0], [0, 1], [0, 2]]}]},
+    557: {"cats": [], "holes": [{"r": 7, "c": 3, "k": "u", "need": 3, "cells": [[0, 0], [0, 1], [1, 0]]}]},
 }
 FRAMES = {"Hard": (157, 96, 207), "Super Hard": (209, 96, 139), "": (96, 178, 207)}
 
@@ -120,6 +121,10 @@ def barricade(b, colour, r, c, n):
     b.setdefault("bars", []).append((int(n), [int(r), int(c)]))
 
 
+def dynamite(b, colour, i, n):
+    b["holes"][int(i)]["dynamite"] = int(n)
+
+
 def join_barricades(b):
     """From the single squares of the reader to whole barricades: the block, then its squares outwards."""
     left, found = sorted(b.pop("bars", []), reverse=True), []
@@ -175,6 +180,7 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
     (r"path for (no hole|\w+) at (.*)", path),
     (r"angry at row (\d+) col (\d+): (\d+)", angry),
     (r"hole (\d+) is under ice: (\d+)", ice),
+    (r"hole (\d+) has dynamite: (\d+)", dynamite),
     (r"hole (\d+) is +a scratcher: (\d+) hands", scratcher),
     (r"hole (\d+) is chained: (\d+) keys of colour (\d)", lock),
     (r"hole (\d+) is under a scratcher", under_scratcher),

@@ -147,6 +147,11 @@ export class Player {
 
   afterMove() {
     this.sync();
+    if (this.game.lost) {
+      this.over = true;
+      this.stopClock();
+      return this.done('lost');
+    }
     if (this.game.left) return this.done('moved');
     this.over = true;
     this.stopClock();

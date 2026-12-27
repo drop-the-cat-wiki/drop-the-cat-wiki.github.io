@@ -28,7 +28,7 @@ export function initLevel() {
       own = new Player(stage, board, {
         kind,
         done: state => {
-          button.textContent = say[state];
+          button.textContent = own.game.lost ? `Boom! ${toSolution}` : say[state];
         },
       });
     }

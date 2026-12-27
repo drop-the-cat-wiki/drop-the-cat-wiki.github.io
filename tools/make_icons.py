@@ -20,6 +20,7 @@ TILES = {
     "bubble": ("tour_home_after_pass", (890, 1000, 1045, 1155)),
     "shop": ("tour_home2", (12, 2190, 158, 2336)), "leaderboard": ("tour_home2", (208, 2192, 358, 2342)), "home": ("tour_home2", (452, 2130, 632, 2310)),
     "hidden-hole": ("L400_card", (405, 855, 675, 1125)),
+    "dynamite": ("L600_card", (395, 850, 685, 1140)),
     "barricade": ("L550_card", (395, 850, 685, 1140)),
     "card-collection": ("tour_home2", (912, 2192, 1066, 2346)), "settings": ("tour_home2", (958, 138, 1046, 226)),
     "smelt": ("tour_home2", (230, 318, 318, 406)),

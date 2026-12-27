@@ -170,12 +170,17 @@ export class Game {
     }
   }
 
-  // One whole drag: a list of [row, column] steps, then the boxes. Returns false if it is blocked on the way.
+  // Has the last drag lost the level?
+  get lost() {
+    return hooks('lost').some(lost => lost(this));
+  }
+
+  // One whole drag: a list of [row, column] steps, then the boxes. Returns false if it is blocked on the way or loses the level.
   drag(i, steps, pick) {
     const group = this.group(i);
     for (const [r, c] of steps) if (this.b.holes[i].gone || !this.step(i, r, c)) return false;
     this.serve(group, pick);
-    return true;
+    return !this.lost;
   }
 
   // Uses a booster on a cell. Returns false if there is nothing it works on.

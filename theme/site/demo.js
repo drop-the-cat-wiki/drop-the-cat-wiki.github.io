@@ -16,7 +16,9 @@ function demo(el) {
       el.classList.toggle('won', state === 'won');
       if (state === 'won') hint.textContent = 'Great! Every cat is home.';
       if (state === 'lost')
-        hint.textContent = 'Out of time! An angry cat waited too long. Start again and take it first.';
+        hint.textContent = player.game.lost
+          ? 'Boom! Too many other holes were full. Start again and fill the one with dynamite sooner.'
+          : 'Out of time! An angry cat waited too long. Start again and take it first.';
     },
   });
   const aiming = on => {

@@ -22,7 +22,7 @@ function stepsOf(points) {
 // Cats may still have been jumping, so a box can have fewer by now.
 function isBoard(g, text) {
   const parts = text.split('/'),
-    rows = parts.filter(part => !/^[[(<]/.test(part)),
+    rows = parts.filter(part => !/^[[(<{]/.test(part)),
     left = new Map(
       parts
         .map(part => part.match(/^\[(.*) x(\d+)\]$/))
@@ -44,7 +44,7 @@ function isBoard(g, text) {
 }
 // The cells of the cats on the floor of such a text, as 'r,c'.
 function catsOf(text) {
-  const rows = text.split('/').filter(part => !/^[[(<]/.test(part));
+  const rows = text.split('/').filter(part => !/^[[(<{]/.test(part));
   return new Set(rows.flatMap((row, r) => [...row].flatMap((ch, c) => (/[a-z]/.test(ch) ? [r + ',' + c] : []))));
 }
 
@@ -67,7 +67,7 @@ function holesOf(text) {
   const holes = {};
   text
     .split('/')
-    .filter(part => !/^[[(<]/.test(part))
+    .filter(part => !/^[[(<{]/.test(part))
     .forEach((row, r) => [...row].forEach((ch, c) => /[A-Z]/.test(ch) && (holes[ch] ??= []).push([r, c])));
   const whole = cells => {
     const [first, ...rest] = cells,

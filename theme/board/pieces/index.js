@@ -20,6 +20,7 @@
 //     refill(hole)               a hole is full; true if it stays open for more
 //     holeClosed(game, j)        a hole closed
 //     holeFilled(game)           a hole closed, or one of its layers is full
+//     lost(game)                 true if the player has lost, asked after each drag
 //     tick(game)                 once a second while playing; true if the player has lost
 //     ticks(board)               true if there is anything to count down
 //   Drawing (draw/)
@@ -50,6 +51,7 @@ import sand from './sand.js';
 import rope from './rope.js';
 import scratcher from './scratcher.js';
 import iceHole from './ice-hole.js';
+import dynamite from './dynamite.js';
 import hiddenHole from './hidden-hole.js';
 import axisLock from './axis-lock.js';
 import catGate from './cat-gate.js';
@@ -70,6 +72,7 @@ export const PIECES = [
   rope,
   scratcher,
   iceHole,
+  dynamite,
   hiddenHole,
   axisLock,
   catGate,
