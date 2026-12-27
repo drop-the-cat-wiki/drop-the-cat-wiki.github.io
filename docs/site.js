@@ -4,13 +4,1068 @@ const $ = (selector, el = document) => el.querySelector(selector);
 const $$ = (selector, el = document) => [...el.querySelectorAll(selector)];
 return {$, $$};
 })();
-const module1 = (() => { // site/search.js
+const module1 = (() => { // site/ufuzzy.js
+// Vendored from @leeoniya/ufuzzy 1.0.19 (npm, MIT licence, notice below), unchanged except the last line:
+// a default export, which the bundler in builder/bundle.py can read.
+/**
+* Copyright (c) 2025, Leon Sorokin
+* All rights reserved. (MIT Licensed)
+*
+* uFuzzy.js (μFuzzy)
+* A tiny, efficient fuzzy matcher that doesn't suck
+* https://github.com/leeoniya/uFuzzy (v1.0.19)
+*/
+
+const cmp = (a, b) => a > b ? 1 : a < b ? -1 : 0;
+
+const inf = Infinity;
+
+// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions#escaping
+const escapeRegExp = str => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// meh, magic tmp placeholder, must be tolerant to toLocaleLowerCase(), interSplit, and intraSplit
+const EXACT_HERE = 'eexxaacctt';
+
+const PUNCT_RE = /\p{P}/gu;
+
+const LATIN_UPPER = 'A-Z';
+const LATIN_LOWER = 'a-z';
+
+const COLLATE_ARGS = ['en', { numeric: true, sensitivity: 'base' }];
+
+const swapAlpha = (str, upper, lower) => str.replace(LATIN_UPPER, upper).replace(LATIN_LOWER, lower);
+
+const OPTS = {
+	// whether regexps use a /u unicode flag
+	unicode: false,
+
+	alpha: null,
+
+	// term segmentation & punct/whitespace merging
+	interSplit: "[^A-Za-z\\d']+",
+	intraSplit: "[a-z][A-Z]",
+
+	// inter bounds that will be used to increase lft2/rgt2 info counters
+	interBound: "[^A-Za-z\\d]",
+	// intra bounds that will be used to increase lft1/rgt1 info counters
+	intraBound: "[A-Za-z]\\d|\\d[A-Za-z]|[a-z][A-Z]",
+
+	// inter-bounds mode
+	// 2 = strict (will only match 'man' on whitepace and punct boundaries: Mega Man, Mega_Man, mega.man)
+	// 1 = loose  (plus allowance for alpha-num and case-change boundaries: MegaMan, 0007man)
+	// 0 = any    (will match 'man' as any substring: megamaniac)
+	interLft: 0,
+	interRgt: 0,
+
+	// allowance between terms
+	interChars: '.',
+	interIns: inf,
+
+	// allowance between chars in terms
+	intraChars: "[a-z\\d']", // internally case-insensitive
+	intraIns: null,
+
+	intraContr: "'[a-z]{1,2}\\b",
+
+	// multi-insert or single-error mode
+	intraMode: 0,
+
+	// single-error bounds for errors within terms, default requires exact first char
+	intraSlice: [1, inf],
+
+	// single-error tolerance toggles
+	intraSub: null,
+	intraTrn: null,
+	intraDel: null,
+
+	// can post-filter matches that are too far apart in distance or length
+	// (since intraIns is between each char, it can accum to nonsense matches)
+	intraFilt: (term, match, index) => true, // should this also accept WIP info?
+
+	toUpper: str => str.toLocaleUpperCase(),
+	toLower: str => str.toLocaleLowerCase(),
+	compare: null,
+
+	// final sorting fn
+	sort: (info, haystack, needle, compare = cmp) => {
+		let {
+			idx,
+			chars,
+			terms,
+			interLft2,
+			interLft1,
+		//	interRgt2,
+		//	interRgt1,
+			start,
+			intraIns,
+			interIns,
+			cases,
+		} = info;
+
+		return idx.map((v, i) => i).sort((ia, ib) => (
+			// most contig chars matched
+			chars[ib] - chars[ia] ||
+			// least char intra-fuzz (most contiguous)
+			intraIns[ia] - intraIns[ib] ||
+			// most prefix bounds, boosted by full term matches
+			(
+				(terms[ib] + interLft2[ib] + 0.5 * interLft1[ib]) -
+				(terms[ia] + interLft2[ia] + 0.5 * interLft1[ia])
+			) ||
+			// highest density of match (least span)
+		//	span[ia] - span[ib] ||
+			// highest density of match (least term inter-fuzz)
+			interIns[ia] - interIns[ib] ||
+			// earliest start of match
+			start[ia] - start[ib] ||
+			// case match
+			cases[ib] - cases[ia] ||
+			// alphabetic
+			compare(haystack[idx[ia]], haystack[idx[ib]])
+		));
+	},
+};
+
+const lazyRepeat = (chars, limit) => (
+	limit == 0   ? ''           :
+	limit == 1   ? chars + '??' :
+	limit == inf ? chars + '*?' :
+	               chars + `{0,${limit}}?`
+);
+
+const mode2Tpl = '(?:\\b|_)';
+
+function uFuzzy(opts) {
+	opts = Object.assign({}, OPTS, opts);
+
+	let {
+		unicode,
+		interLft,
+		interRgt,
+		intraMode,
+		intraSlice,
+		intraIns,
+		intraSub,
+		intraTrn,
+		intraDel,
+		intraContr,
+		intraSplit: _intraSplit,
+		interSplit: _interSplit,
+		intraBound: _intraBound,
+		interBound: _interBound,
+		intraChars,
+		toUpper,
+		toLower,
+		compare,
+	} = opts;
+
+	intraIns ??= intraMode;
+	intraSub ??= intraMode;
+	intraTrn ??= intraMode;
+	intraDel ??= intraMode;
+
+	compare ??= typeof Intl == "undefined" ? cmp : new Intl.Collator(...COLLATE_ARGS).compare;
+
+	let alpha = opts.letters ?? opts.alpha;
+
+	if (alpha != null) {
+		let upper = toUpper(alpha);
+		let lower = toLower(alpha);
+
+		_interSplit = swapAlpha(_interSplit, upper, lower);
+		_intraSplit = swapAlpha(_intraSplit, upper, lower);
+		_interBound = swapAlpha(_interBound, upper, lower);
+		_intraBound = swapAlpha(_intraBound, upper, lower);
+		intraChars = swapAlpha(intraChars, upper, lower);
+		intraContr = swapAlpha(intraContr, upper, lower);
+	}
+
+	let uFlag = unicode ? 'u' : '';
+
+	const quotedAny = '".+?"';
+	const EXACTS_RE = new RegExp(quotedAny, 'gi' + uFlag);
+	const NEGS_RE = new RegExp(`(?:\\s+|^)-(?:${intraChars}+|${quotedAny})`, 'gi' + uFlag);
+
+	let { intraRules } = opts;
+
+	if (intraRules == null) {
+		intraRules = p => {
+			// default is exact term matches only
+			let _intraSlice = OPTS.intraSlice, // requires first char
+				_intraIns = 0,
+				_intraSub = 0,
+				_intraTrn = 0,
+				_intraDel = 0;
+
+			// only-digits strings should match exactly, else special rules for short strings
+			if (/[^\d]/.test(p)) {
+				let plen = p.length;
+
+				// prevent junk matches by requiring stricter rules for short terms
+				if (plen <= 4) {
+					if (plen >= 3) {
+						// one swap in non-first char when 3-4 chars
+						_intraTrn = Math.min(intraTrn, 1);
+
+						// or one insertion when 4 chars
+						if (plen == 4)
+							_intraIns = Math.min(intraIns, 1);
+					}
+					// else exact match when 1-2 chars
+				}
+				// use supplied opts
+				else {
+					_intraSlice = intraSlice;
+					_intraIns = intraIns,
+					_intraSub = intraSub,
+					_intraTrn = intraTrn,
+					_intraDel = intraDel;
+				}
+			}
+
+			return {
+				intraSlice: _intraSlice,
+				intraIns: _intraIns,
+				intraSub: _intraSub,
+				intraTrn: _intraTrn,
+				intraDel: _intraDel,
+			};
+		};
+	}
+
+	let withIntraSplit = !!_intraSplit;
+
+	let intraSplit = new RegExp(_intraSplit, 'g' + uFlag);
+	let interSplit = new RegExp(_interSplit, 'g' + uFlag);
+
+	let trimRe = new RegExp('^' + _interSplit + '|' + _interSplit + '$', 'g' + uFlag);
+	let contrsRe = new RegExp(intraContr, 'gi' + uFlag);
+
+	const split = (needle, keepCase = false) => {
+		let exacts = [];
+
+		needle = needle.replace(EXACTS_RE, m => {
+			exacts.push(m);
+			return EXACT_HERE;
+		});
+
+		needle = needle.replace(trimRe, '');
+
+		if (!keepCase)
+			needle = toLower(needle);
+
+		if (withIntraSplit)
+			needle = needle.replace(intraSplit, m => m[0] + ' ' + m[1]);
+
+		let j = 0;
+		return needle.split(interSplit).filter(t => t != '').map(v => v === EXACT_HERE ? exacts[j++] : v);
+	};
+
+	const NUM_OR_ALPHA_RE = /[^\d]+|\d+/g;
+
+	const prepQuery = (needle, capt = 0, interOR = false) => {
+		// split on punct, whitespace, num-alpha, and upper-lower boundaries
+		let parts = split(needle);
+
+		if (parts.length == 0)
+			return [];
+
+		// split out any detected contractions for each term that become required suffixes
+		let contrs = Array(parts.length).fill('');
+		parts = parts.map((p, pi) => p.replace(contrsRe, m => {
+			contrs[pi] = m;
+			return '';
+		}));
+
+		// array of regexp tpls for each term
+		let reTpl;
+
+		// allows single mutations within each term
+		if (intraMode == 1) {
+			reTpl = parts.map((p, pi) => {
+				if (p[0] === '"')
+					return escapeRegExp(p.slice(1, -1));
+
+				let reTpl = '';
+
+				// split into numeric and alpha parts, so numbers are only matched as following punct or alpha boundaries, without swaps or insertions
+				for (let m of p.matchAll(NUM_OR_ALPHA_RE)) {
+					let p = m[0];
+
+					let {
+						intraSlice,
+						intraIns,
+						intraSub,
+						intraTrn,
+						intraDel,
+					} = intraRules(p);
+
+					if (intraIns + intraSub + intraTrn + intraDel == 0)
+						reTpl += p + contrs[pi];
+					else {
+						let [lftIdx, rgtIdx] = intraSlice;
+						let lftChar = p.slice(0, lftIdx); // prefix
+						let rgtChar = p.slice(rgtIdx);    // suffix
+
+						let chars = p.slice(lftIdx, rgtIdx);
+
+						// neg lookahead to prefer matching 'Test' instead of 'tTest' in ManifestTest or fittest
+						// but skip when search term contains leading repetition (aardvark, aaa)
+						if (intraIns == 1 && lftChar.length == 1 && lftChar != chars[0])
+							lftChar += '(?!' + lftChar + ')';
+
+						let numChars = chars.length;
+
+						let variants = [p];
+
+						// variants with single char substitutions
+						if (intraSub) {
+							for (let i = 0; i < numChars; i++)
+								variants.push(lftChar + chars.slice(0, i) + intraChars + chars.slice(i + 1) + rgtChar);
+						}
+
+						// variants with single transpositions
+						if (intraTrn) {
+							for (let i = 0; i < numChars - 1; i++) {
+								if (chars[i] != chars[i+1])
+									variants.push(lftChar + chars.slice(0, i) + chars[i+1] + chars[i] + chars.slice(i + 2) + rgtChar);
+							}
+						}
+
+						// variants with single char omissions
+						if (intraDel) {
+							for (let i = 0; i < numChars; i++)
+								variants.push(lftChar + chars.slice(0, i + 1) + '?' + chars.slice(i + 1) + rgtChar);
+						}
+
+						// variants with single char insertions
+						if (intraIns) {
+							let intraInsTpl = lazyRepeat(intraChars, 1);
+
+							for (let i = 0; i < numChars; i++)
+								variants.push(lftChar + chars.slice(0, i) + intraInsTpl + chars.slice(i) + rgtChar);
+						}
+
+						reTpl += '(?:' + variants.join('|') + ')' + contrs[pi];
+					}
+				}
+
+			//	console.log(reTpl);
+
+				return reTpl;
+			});
+		}
+		else {
+			let intraInsTpl = lazyRepeat(intraChars, intraIns);
+
+			// capture at char level
+			if (capt == 2 && intraIns > 0) {
+				// sadly, we also have to capture the inter-term junk via parenth-wrapping .*?
+				// to accum other capture groups' indices for \b boosting during scoring
+				intraInsTpl = ')(' + intraInsTpl + ')(';
+			}
+
+			reTpl = parts.map((p, pi) => p[0] === '"' ? escapeRegExp(p.slice(1, -1)) :  p.split('').map((c, i, chars) => {
+				// neg lookahead to prefer matching 'Test' instead of 'tTest' in ManifestTest or fittest
+				// but skip when search term contains leading repetition (aardvark, aaa)
+				if (intraIns == 1 && i == 0 && chars.length > 1 && c != chars[i+1])
+					c += '(?!' + c + ')';
+
+				return c;
+			}).join(intraInsTpl) + contrs[pi]);
+		}
+
+	//	console.log(reTpl);
+
+		// this only helps to reduce initial matches early when they can be detected
+		// TODO: might want a mode 3 that excludes _
+		let preTpl = interLft == 2 ? mode2Tpl : '';
+		let sufTpl = interRgt == 2 ? mode2Tpl : '';
+
+		let interCharsTpl = sufTpl + lazyRepeat(opts.interChars, opts.interIns) + preTpl;
+
+		// capture at word level
+		if (capt > 0) {
+			if (interOR) {
+				// this is basically for doing .matchAll() occurence counting and highlighting without needing permuted ooo needles
+				reTpl = preTpl + '(' + reTpl.join(')' + sufTpl + '|' + preTpl + '(') + ')' + sufTpl;
+			}
+			else {
+				// sadly, we also have to capture the inter-term junk via parenth-wrapping .*?
+				// to accum other capture groups' indices for \b boosting during scoring
+				reTpl = '(' + reTpl.join(')(' + interCharsTpl + ')(') + ')';
+				reTpl = '(.??' + preTpl + ')' + reTpl + '(' + sufTpl + '.*)'; // nit: trailing capture here assumes interIns = Inf
+			}
+		}
+		else {
+			reTpl = reTpl.join(interCharsTpl);
+			reTpl = preTpl + reTpl + sufTpl;
+		}
+
+	//	console.log(reTpl);
+
+		return [new RegExp(reTpl, 'i' + uFlag), parts, contrs];
+	};
+
+	const filter = (haystack, needle, idxs) => {
+
+		let [query] = prepQuery(needle);
+
+		if (query == null)
+			return null;
+
+		let out = [];
+
+		if (idxs != null) {
+			for (let i = 0; i < idxs.length; i++) {
+				let idx = idxs[i];
+				query.test(haystack[idx]) && out.push(idx);
+			}
+		}
+		else {
+			for (let i = 0; i < haystack.length; i++)
+				query.test(haystack[i]) && out.push(i);
+		}
+
+		return out;
+	};
+
+	let withIntraBound = !!_intraBound;
+
+	let interBound = new RegExp(_interBound, uFlag);
+	let intraBound = new RegExp(_intraBound, uFlag);
+
+	const info = (idxs, haystack, needle) => {
+
+		let [query, parts, contrs] = prepQuery(needle, 1);
+		let partsCased = split(needle, true);
+		let [queryR] = prepQuery(needle, 2);
+		let partsLen = parts.length;
+
+		let _terms      = Array(partsLen);
+		let _termsCased = Array(partsLen);
+
+		for (let j = 0; j < partsLen; j++) {
+			let part      = parts[j];
+			let partCased = partsCased[j];
+
+			let term      = part[0]      == '"' ? part.slice(1, -1)      : part      + contrs[j];
+			let termCased = partCased[0] == '"' ? partCased.slice(1, -1) : partCased + contrs[j];
+
+			_terms[j]      = term;
+			_termsCased[j] = termCased;
+		}
+
+		let len = idxs.length;
+
+		let field = Array(len).fill(0);
+
+		let info = {
+			// idx in haystack
+			idx: Array(len),
+
+			// start of match
+			start: field.slice(),
+			// length of match
+		//	span: field.slice(),
+
+			// contiguous chars matched
+			chars: field.slice(),
+
+			// case matched in term (via term.includes(match))
+			cases: field.slice(),
+
+			// contiguous (no fuzz) and bounded terms (intra=0, lft2/1, rgt2/1)
+			// excludes terms that are contiguous but have < 2 bounds (substrings)
+			terms: field.slice(),
+
+			// cumulative length of unmatched chars (fuzz) within span
+			interIns: field.slice(), // between terms
+			intraIns: field.slice(), // within terms
+
+			// interLft/interRgt counters
+			interLft2: field.slice(),
+			interRgt2: field.slice(),
+			interLft1: field.slice(),
+			interRgt1: field.slice(),
+
+			ranges: Array(len),
+		};
+
+		// might discard idxs based on bounds checks
+		let mayDiscard = interLft == 1 || interRgt == 1;
+
+		let ii = 0;
+
+		for (let i = 0; i < idxs.length; i++) {
+			let mhstr = haystack[idxs[i]];
+
+			// the matched parts are [full, junk, term, junk, term, junk]
+			let m = mhstr.match(query);
+
+			// leading junk
+			let start = m.index + m[1].length;
+
+			let idxAcc = start;
+		//	let span = m[0].length;
+
+			let disc = false;
+			let lft2 = 0;
+			let lft1 = 0;
+			let rgt2 = 0;
+			let rgt1 = 0;
+			let chars = 0;
+			let terms = 0;
+			let cases = 0;
+			let inter = 0;
+			let intra = 0;
+
+			let refine = [];
+
+			for (let j = 0, k = 2; j < partsLen; j++, k+=2) {
+				let group     = toLower(m[k]);
+				let term      = _terms[j];
+				let termCased = _termsCased[j];
+				let termLen   = term.length;
+				let groupLen  = group.length;
+				let fullMatch = group == term;
+
+				if (m[k] == termCased)
+					cases++;
+
+				// this won't handle the case when an exact match exists across the boundary of the current group and the next junk
+				// e.g. blob,ob when searching for 'bob' but finding the earlier `blob` (with extra insertion)
+				if (!fullMatch && m[k+1].length >= termLen) {
+					// probe for exact match in inter junk (TODO: maybe even in this matched part?)
+					let idxOf = toLower(m[k+1]).indexOf(term);
+
+					if (idxOf > -1) {
+						refine.push(idxAcc, groupLen, idxOf, termLen);
+						idxAcc += refineMatch(m, k, idxOf, termLen);
+						group = term;
+						groupLen = termLen;
+						fullMatch = true;
+
+						if (j == 0)
+							start = idxAcc;
+					}
+				}
+
+				if (mayDiscard || fullMatch) {
+					// does group's left and/or right land on \b
+					let lftCharIdx = idxAcc - 1;
+					let rgtCharIdx = idxAcc + groupLen;
+
+					let isPre = false;
+					let isSuf = false;
+
+					// prefix info
+					if (lftCharIdx == -1           || interBound.test(mhstr[lftCharIdx])) {
+						fullMatch && lft2++;
+						isPre = true;
+					}
+					else {
+						if (interLft == 2) {
+							disc = true;
+							break;
+						}
+
+						if (withIntraBound && intraBound.test(mhstr[lftCharIdx] + mhstr[lftCharIdx + 1])) {
+							fullMatch && lft1++;
+							isPre = true;
+						}
+						else {
+							if (interLft == 1) {
+								// regexps are eager, so try to improve the match by probing forward inter junk for exact match at a boundary
+								let junk = m[k+1];
+								let junkIdx = idxAcc + groupLen;
+
+								if (junk.length >= termLen) {
+									let idxOf = 0;
+									let found = false;
+									let re = new RegExp(term, 'ig' + uFlag);
+
+									let m2;
+									while (m2 = re.exec(junk)) {
+										idxOf = m2.index;
+
+										let charIdx = junkIdx + idxOf;
+										let lftCharIdx = charIdx - 1;
+
+										if (lftCharIdx == -1 || interBound.test(mhstr[lftCharIdx])) {
+											lft2++;
+											found = true;
+											break;
+										}
+										else if (intraBound.test(mhstr[lftCharIdx] + mhstr[charIdx])) {
+											lft1++;
+											found = true;
+											break;
+										}
+									}
+
+									if (found) {
+										isPre = true;
+
+										// identical to exact term refinement pass above
+										refine.push(idxAcc, groupLen, idxOf, termLen);
+										idxAcc += refineMatch(m, k, idxOf, termLen);
+										group = term;
+										groupLen = termLen;
+										fullMatch = true;
+
+										if (j == 0)
+											start = idxAcc;
+									}
+								}
+
+								if (!isPre) {
+									disc = true;
+									break;
+								}
+							}
+						}
+					}
+
+					// suffix info
+					if (rgtCharIdx == mhstr.length || interBound.test(mhstr[rgtCharIdx])) {
+						fullMatch && rgt2++;
+						isSuf = true;
+					}
+					else {
+						if (interRgt == 2) {
+							disc = true;
+							break;
+						}
+
+						if (withIntraBound && intraBound.test(mhstr[rgtCharIdx - 1] + mhstr[rgtCharIdx])) {
+							fullMatch && rgt1++;
+							isSuf = true;
+						}
+						else {
+							if (interRgt == 1) {
+								disc = true;
+								break;
+							}
+						}
+					}
+
+					if (fullMatch) {
+						chars += termLen;
+
+						if (isPre && isSuf)
+							terms++;
+					}
+				}
+
+				if (groupLen > termLen)
+					intra += groupLen - termLen; // intraFuzz
+
+				if (j > 0)
+					inter += m[k-1].length; // interFuzz
+
+				// TODO: group here is lowercased, which is okay for length cmp, but not more case-sensitive filts
+				if (!opts.intraFilt(term, group, idxAcc)) {
+					disc = true;
+					break;
+				}
+
+				if (j < partsLen - 1)
+					idxAcc += groupLen + m[k+1].length;
+			}
+
+			if (!disc) {
+				info.idx[ii]       = idxs[i];
+				info.interLft2[ii] = lft2;
+				info.interLft1[ii] = lft1;
+				info.interRgt2[ii] = rgt2;
+				info.interRgt1[ii] = rgt1;
+				info.chars[ii]     = chars;
+				info.terms[ii]     = terms;
+				info.cases[ii]     = cases;
+				info.interIns[ii]  = inter;
+				info.intraIns[ii]  = intra;
+
+				info.start[ii] = start;
+			//	info.span[ii] = span;
+
+				// ranges
+				let m = mhstr.match(queryR);
+
+				let idxAcc = m.index + m[1].length;
+
+				let refLen = refine.length;
+				let ri = refLen > 0 ? 0 : Infinity;
+				let lastRi = refLen - 4;
+
+				for (let i = 2; i < m.length;) {
+					let len = m[i].length;
+
+					if (ri <= lastRi && refine[ri] == idxAcc) {
+						let groupLen = refine[ri+1];
+						let idxOf    = refine[ri+2];
+						let termLen  = refine[ri+3];
+
+						// advance to end of original (full) group match that includes intra-junk
+						let j = i;
+						let v = '';
+						for (let _len = 0; _len < groupLen; j++) {
+							v += m[j];
+							_len += m[j].length;
+						}
+
+						m.splice(i, j - i, v);
+
+						idxAcc += refineMatch(m, i, idxOf, termLen);
+
+						ri += 4;
+					}
+					else {
+						idxAcc += len;
+						i++;
+					}
+				}
+
+				idxAcc = m.index + m[1].length;
+
+				let ranges = info.ranges[ii] = [];
+				let from = idxAcc;
+				let to = idxAcc;
+
+				for (let i = 2; i < m.length; i++) {
+					let len = m[i].length;
+
+					idxAcc += len;
+
+					if (i % 2 == 0)
+						to = idxAcc;
+					else if (len > 0) {
+						ranges.push(from, to);
+						from = to = idxAcc;
+					}
+				}
+
+				if (to > from)
+					ranges.push(from, to);
+
+				ii++;
+			}
+		}
+
+		// trim arrays
+		if (ii < idxs.length) {
+			for (let k in info)
+				info[k] = info[k].slice(0, ii);
+		}
+
+		return info;
+	};
+
+	const refineMatch = (m, k, idxInNext, termLen) => {
+		// shift the current group into the prior junk
+		let prepend = m[k] + m[k+1].slice(0, idxInNext);
+		m[k-1] += prepend;
+		m[k]    = m[k+1].slice(idxInNext, idxInNext + termLen);
+		m[k+1]  = m[k+1].slice(idxInNext + termLen);
+		return prepend.length;
+	};
+
+	const OOO_TERMS_LIMIT = 5;
+
+	// returns [idxs, info, order]
+	const _search = (haystack, needle, outOfOrder, infoThresh = 1e3, preFiltered) => {
+		outOfOrder = !outOfOrder ? 0 : outOfOrder === true ? OOO_TERMS_LIMIT : outOfOrder;
+
+		let needles = null;
+		let matches = null;
+
+		let negs = [];
+
+		needle = needle.replace(NEGS_RE, m => {
+			let neg = m.trim().slice(1);
+
+			neg = neg[0] === '"' ? escapeRegExp(neg.slice(1,-1)) :  neg.replace(PUNCT_RE, '');
+
+			if (neg != '')
+				negs.push(neg);
+
+			return '';
+		});
+
+		let terms = split(needle);
+
+		let negsRe;
+
+		if (negs.length > 0) {
+			negsRe = new RegExp(negs.join('|'), 'i' + uFlag);
+
+			if (terms.length == 0) {
+				let idxs = [];
+
+				for (let i = 0; i < haystack.length; i++) {
+					if (!negsRe.test(haystack[i]))
+						idxs.push(i);
+				}
+
+				return [idxs, null, null];
+			}
+		}
+		else {
+			// abort search (needle is empty after pre-processing, e.g. no alpha-numeric chars)
+			if (terms.length == 0)
+				return [null, null, null];
+		}
+
+	//	console.log(negs);
+	//	console.log(needle);
+
+		if (outOfOrder > 0) {
+			// since uFuzzy is an AND-based search, we can iteratively pre-reduce the haystack by searching
+			// for each term in isolation before running permutations on what's left.
+			// this is a major perf win. e.g. searching "test man ger pp a" goes from 570ms -> 14ms
+			let terms = split(needle);
+
+			if (terms.length > 1) {
+				// longest -> shortest
+				let terms2 = terms.slice().sort((a, b) => b.length - a.length);
+
+				for (let ti = 0; ti < terms2.length; ti++) {
+					// no haystack item contained all terms
+					if (preFiltered?.length == 0)
+						return [[], null, null];
+
+					preFiltered = filter(haystack, terms2[ti], preFiltered);
+				}
+
+				// avoid combinatorial explosion by limiting outOfOrder to 5 terms (120 max searches)
+				// fall back to just filter() otherwise
+				if (terms.length > outOfOrder)
+					return [preFiltered, null, null];
+
+				needles = permute(terms).map(perm => perm.join(' '));
+
+				// filtered matches for each needle excluding same matches for prior needles
+				matches = [];
+
+				// keeps track of already-matched idxs to skip in follow-up permutations
+				let matchedIdxs = new Set();
+
+				for (let ni = 0; ni < needles.length; ni++) {
+					if (matchedIdxs.size < preFiltered.length) {
+						// filter further for this needle, exclude already-matched
+						let preFiltered2 = preFiltered.filter(idx => !matchedIdxs.has(idx));
+
+						let matched = filter(haystack, needles[ni], preFiltered2);
+
+						for (let j = 0; j < matched.length; j++)
+							matchedIdxs.add(matched[j]);
+
+						matches.push(matched);
+					}
+					else
+						matches.push([]);
+				}
+			}
+		}
+
+		// interOR
+	//	console.log(prepQuery(needle, 1, null, true));
+
+		// non-ooo or ooo w/single term
+		if (needles == null) {
+			needles = [needle];
+			matches = [preFiltered?.length > 0 ? preFiltered : filter(haystack, needle)];
+		}
+
+		let retInfo = null;
+		let retOrder = null;
+
+		if (negs.length > 0)
+			matches = matches.map(idxs => idxs.filter(idx => !negsRe.test(haystack[idx])));
+
+		let matchCount = matches.reduce((acc, idxs) => acc + idxs.length, 0);
+
+		// rank, sort, concat
+		if (matchCount <= infoThresh) {
+			retInfo = {};
+			retOrder = [];
+
+			for (let ni = 0; ni < matches.length; ni++) {
+				let idxs = matches[ni];
+
+				if (idxs == null || idxs.length == 0)
+					continue;
+
+				let needle = needles[ni];
+				let _info = info(idxs, haystack, needle);
+				let order = opts.sort(_info, haystack, needle, compare);
+
+				// offset idxs for concat'ing infos
+				if (ni > 0) {
+					for (let i = 0; i < order.length; i++)
+						order[i] += retOrder.length;
+				}
+
+				for (let k in _info)
+					retInfo[k] = (retInfo[k] ?? []).concat(_info[k]);
+
+				retOrder = retOrder.concat(order);
+			}
+		}
+
+		return [
+			[].concat(...matches),
+			retInfo,
+			retOrder,
+		];
+	};
+
+	return {
+		search: (...args) => {
+			let out = _search(...args);
+			return out;
+		},
+		split,
+		filter,
+		info,
+		sort: opts.sort,
+	};
+}
+
+const latinize = (() => {
+	let accents = {
+		A: 'ÁÀÃÂÄĄĂÅ',
+		a: 'áàãâäąăå',
+		E: 'ÉÈÊËĖĚ',
+		e: 'éèêëęě',
+		I: 'ÍÌÎÏĮİ',
+		i: 'íìîïįı',
+		O: 'ÓÒÔÕÖ',
+		o: 'óòôõö',
+		U: 'ÚÙÛÜŪŲŮŰ',
+		u: 'úùûüūųůű',
+		C: 'ÇČĆ',
+		c: 'çčć',
+		D: 'Ď',
+		d: 'ď',
+		G: 'Ğ',
+		g: 'ğ',
+		L: 'Ł',
+		l: 'ł',
+		N: 'ÑŃŇ',
+		n: 'ñńň',
+		S: 'ŠŚȘŞ',
+		s: 'šśșş',
+		T: 'ŢȚŤ',
+		t: 'ţțť',
+		Y: 'Ý',
+		y: 'ý',
+		Z: 'ŻŹŽ',
+		z: 'żźž'
+	};
+
+	// str.normalize("NFD").replace(/\p{Diacritic}/gu, "")
+
+	let accentsMap = {};
+	let accentsTpl = '';
+
+	for (let r in accents) {
+		accents[r].split('').forEach(a => {
+			accentsTpl += a;
+			accentsMap[a] = r;
+		});
+	}
+
+	let accentsRe = new RegExp(`[${accentsTpl}]`, 'g');
+	let replacer = m => accentsMap[m];
+
+	return strings => {
+		if (typeof strings == 'string')
+			return strings.replace(accentsRe, replacer);
+
+		let out = Array(strings.length);
+		for (let i = 0; i < strings.length; i++)
+			out[i] = strings[i].replace(accentsRe, replacer);
+		return out;
+	};
+})();
+
+// https://stackoverflow.com/questions/9960908/permutations-in-javascript/37580979#37580979
+function permute(arr) {
+	arr = arr.slice();
+
+	let length = arr.length,
+		result = [arr.slice()],
+		c = new Array(length).fill(0),
+		i = 1, k, p;
+
+	while (i < length) {
+		if (c[i] < i) {
+			k = i % 2 && c[i];
+			p = arr[i];
+			arr[i] = arr[k];
+			arr[k] = p;
+			++c[i];
+			i = 1;
+			result.push(arr.slice());
+		} else {
+			c[i] = 0;
+			++i;
+		}
+	}
+
+	return result;
+}
+
+const _mark = (part, matched) => matched ? `<mark>${part}</mark>` : part;
+const _append = (acc, part) => acc + part;
+
+function highlight(str, ranges, mark = _mark, accum = '', append = _append) {
+	accum = append(accum, mark(str.substring(0, ranges[0]), false)) ?? accum;
+
+	for (let i = 0; i < ranges.length; i+=2) {
+		let fr = ranges[i];
+		let to = ranges[i+1];
+
+		accum = append(accum, mark(str.substring(fr, to), true)) ?? accum;
+
+		if (i < ranges.length - 3)
+			accum = append(accum, mark(str.substring(ranges[i+1], ranges[i+2]), false)) ?? accum;
+	}
+
+	accum = append(accum, mark(str.substring(ranges[ranges.length - 1]), false)) ?? accum;
+
+	return accum;
+}
+
+uFuzzy.latinize = latinize;
+uFuzzy.permute = arr => {
+	let idxs = permute([...Array(arr.length).keys()]).sort((a,b) => {
+		for (let i = 0; i < a.length; i++) {
+			if (a[i] != b[i])
+				return a[i] - b[i];
+		}
+		return 0;
+	});
+
+	return idxs.map(pi => pi.map(i => arr[i]));
+};
+uFuzzy.highlight = highlight;
+
+const exported = uFuzzy;
+return {default: exported};
+})();
+const module2 = (() => { // site/search.js
 // The search box, and the two fields that take a level number.
 // index.js, written by the build, defines INDEX ([title, slug, icon, kind, summary, other words]) and LEVELS (all numbers).
 /* global INDEX, LEVELS */
 const {$} = module0;
+const uFuzzy = module1.default;
 
 const MOST = 8;
+// A word may have one letter wrong, missing, extra or swapped; the words may run together, as in "bountyhunt".
+const fuzzy = new uFuzzy({intraMode: 1});
+const finds = (text, query) => fuzzy.search([text, text.replace(/ /g, '')], query, true)[0]?.length > 0;
 
 function initSearch() {
   for (const id of ['jump', 'stuck'])
@@ -28,14 +1083,12 @@ function initSearch() {
     const query = q => q.toLowerCase().trim().split(/\s+/).filter(Boolean),
       words = query(input.value);
     links = words.length ? find(input.value, words) : [];
+    const near = words.length && !links.length ? closest(input.value) : [];
+    if (near.length) links = near;
     chosen = 0;
-    hits.replaceChildren(...links);
+    hits.replaceChildren(...(near.length ? [para('Did you mean...')] : []), ...links);
     if (words.length && !links.length)
-      hits.append(
-        Object.assign(document.createElement('p'), {
-          textContent: 'Nothing found. Try the name of a piece, an event or a level number.',
-        }),
-      );
+      hits.append(para('Nothing found. Try the name of a piece, an event or a level number.'));
     hits.classList.toggle('on', words.length > 0);
     input.setAttribute('aria-expanded', words.length > 0);
     mark();
@@ -83,9 +1136,8 @@ function openLevel(input) {
 // Best matches first: the title starts with the first word, the title has all words, the other words do, any text does.
 function find(text, words) {
   const rank = ([title, , , , summary, also]) => {
-    const has = s => words.every(w => s.toLowerCase().includes(w));
-    if (!has(`${title} ${also} ${summary}`)) return Infinity;
-    return title.toLowerCase().startsWith(words[0]) ? 0 : has(title) ? 1 : has(also) ? 2 : 3;
+    if (!finds(`${title} ${also} ${summary}`, text)) return Infinity;
+    return title.toLowerCase().startsWith(words[0]) ? 0 : finds(title, text) ? 1 : finds(also, text) ? 2 : 3;
   };
   const level = +(text.match(/\d+/)?.[0] ?? NaN);
   const entries = INDEX.map(e => [rank(e), e])
@@ -102,6 +1154,33 @@ function find(text, words) {
   ];
 }
 
+// For "Did you mean...": the titles a few letters off what was typed, when nothing matched.
+function closest(text) {
+  const typed = text.toLowerCase().replace(/\s+/g, ''),
+    near = INDEX.map(e => [typos(typed, e[0].toLowerCase().replace(/\s+/g, '')), e])
+      .filter(([d]) => d <= Math.max(1, Math.floor(typed.length / 3)))
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, 3);
+  return near.map(([, [title, slug, icon, kind, summary]]) =>
+    hit(`${slug}.html`, icon || 'img/cat-b.svg?v=bf8a6390', title, `${kind}. ${summary}`),
+  );
+}
+
+// The number of single-letter changes, missing, extra or swapped letters between two words.
+function typos(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+const para = textContent => Object.assign(document.createElement('p'), {textContent});
+
 function hit(href, icon, title, detail) {
   const a = Object.assign(document.createElement('a'), {href, role: 'option'}),
     text = document.createElement('span');
@@ -111,7 +1190,7 @@ function hit(href, icon, title, detail) {
 }
 return {initSearch};
 })();
-const module2 = (() => { // site/menu.js
+const module3 = (() => { // site/menu.js
 const {$} = module0;
 
 // The menu is always open beside the page, and folded above it on narrow screens.
@@ -129,7 +1208,7 @@ function initMenu() {
 }
 return {initMenu};
 })();
-const module3 = (() => { // theme/sound.js
+const module4 = (() => { // theme/sound.js
 // The sounds of the boards, made from tones and noise to resemble the game's. None is a recording: those belong to ACTIONFIT.
 // Pitches and times are measured in a recording of the game.
 //
@@ -411,9 +1490,9 @@ function play(name, after = 0) {
 }
 return {SOUNDS, sound, play};
 })();
-const module4 = (() => { // site/sound-button.js
+const module5 = (() => { // site/sound-button.js
 const {$, $$} = module0;
-const {play, sound} = module3;
+const {play, sound} = module4;
 
 function initSound() {
   const button = $('#sound');
@@ -439,7 +1518,7 @@ function initSound() {
 }
 return {initSound};
 })();
-const module5 = (() => { // board/constants.js
+const module6 = (() => { // board/constants.js
 // Shared by the rules and the drawing.
 
 // Colour letters used in all board data. A star after the letter ("r*") marks a starry cat or hole.
@@ -479,7 +1558,7 @@ const SIDES = {up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1]};
 const sideOf = (dr, dc) => Object.keys(SIDES).find(s => SIDES[s][0] === dr && SIDES[s][1] === dc);
 return {NAMES, INK, inkOf, CELL, SIDES, sideOf};
 })();
-const module6 = (() => { // board/boosters.js
+const module7 = (() => { // board/boosters.js
 // The boosters that change the board. The key is the name of the booster's page in content/boosters/.
 //   aim               what the player is told to tap
 //   use(game, r, c)   returns false if the cell is no target
@@ -529,10 +1608,10 @@ const BOOSTERS = {
 };
 return {BOOSTERS};
 })();
-const module7 = (() => { // pieces/color-path.js
+const module8 = (() => { // pieces/color-path.js
 // Coloured squares of the floor. Only holes of the same colour can move onto them. Cats stand on them as on any floor.
 // board.paths: [[r, c, colour], ...]
-const {CELL, inkOf} = module5;
+const {CELL, inkOf} = module6;
 
 // Pink is the only colour seen so far whose edge differs from the rim of its holes.
 const EDGE = {p: '#ffb1db'};
@@ -574,9 +1653,9 @@ const exported = {
 };
 return {default: exported};
 })();
-const module8 = (() => { // draw/shapes.js
+const module9 = (() => { // draw/shapes.js
 // Drawing helpers that work on the cells of a hole. All return SVG text; positions are in SVG units inside the hole.
-const {CELL} = module5;
+const {CELL} = module6;
 
 // Path around a set of cells, moved outwards by `out` (inwards if negative).
 // `radius` rounds the outer corners, `hollow` the ones that point inwards.
@@ -690,12 +1769,12 @@ const stripes = (id, cells) =>
     .join('');
 return {outline, ring, perCell, number, layoutOf, stripes};
 })();
-const module9 = (() => { // pieces/barricade.js
+const module10 = (() => { // pieces/barricade.js
 // A fish bone across striped squares, from a grey block with a paw. All of it is closed. Each cat that falls, of any colour,
 // opens the square at the head's end.
 // board.barricades: [{block: [r, c], cells: [[r, c], ...]}, ...], the cells from the block outwards.
-const {CELL} = module5;
-const {stripes} = module8;
+const {CELL} = module6;
+const {stripes} = module9;
 
 const middle = ([r, c]) => [c * CELL + 50, r * CELL + 50];
 const BONE = '#fffdf3',
@@ -754,10 +1833,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module10 = (() => { // pieces/layer.js
+const module11 = (() => { // pieces/layer.js
 // A hole under the hole: when the top one is full, the next colour opens.
 // hole.layers: [{k, need}, ...] from the top down. Without `need` a layer takes one cat for each cell.
-const {inkOf} = module5;
+const {inkOf} = module6;
 
 const exported = {
   name: 'layer',
@@ -780,7 +1859,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module11 = (() => { // draw/sprites.js
+const module12 = (() => { // draw/sprites.js
 // Pictures cut from the game by tools/make_sprites.py and tools/make_poses.py, in images/cats/.
 // Each one shows a cell and a tenth of a cell around it.
 const picture = (name, y = 0) =>
@@ -795,10 +1874,10 @@ const UNKNOWN =
   '<path d="M20 93C11 72 12 48 19 34L18 9 39 21Q50 18 61 21L82 9 81 34C88 48 89 72 80 93Q50 100 20 93Z" fill="#b9a68f" stroke="#6b5540" stroke-width="4.500" stroke-linejoin="round"/><text x="50" y="72" font-size="46" class="num" stroke="#6b5540">?</text>';
 return {picture, star, stars, UNKNOWN};
 })();
-const module12 = (() => { // pieces/star.js
+const module13 = (() => { // pieces/star.js
 // Starry holes take only starry cats of their colour. The star is part of the colour: "r*" and "r" never match.
-const {CELL} = module5;
-const {star, stars} = module11;
+const {CELL} = module6;
+const {star, stars} = module12;
 
 const exported = {
   name: 'star',
@@ -826,10 +1905,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module13 = (() => { // pieces/sand.js
+const module14 = (() => { // pieces/sand.js
 // A block that can be dragged about but takes no cats.
 // hole.sand: true. Ropes and scratchers set it too, because they take no cats either.
-const {outline, ring, perCell} = module8;
+const {outline, ring, perCell} = module9;
 
 const GRAINS =
   '<path d="M12 34Q34 22 56 32T100 28V52Q76 62 50 52T0 58V40Z" fill="#d9c79f" opacity=".5"/><circle cx="26" cy="30" r="3" fill="#f659e8"/><circle cx="70" cy="66" r="3" fill="#7eeaf5"/><circle cx="58" cy="22" r="2.500" fill="#fff"/><circle cx="34" cy="76" r="2.500" fill="#b9a68a"/><circle cx="80" cy="42" r="2" fill="#fff"/>';
@@ -852,12 +1931,12 @@ const exported = {
 };
 return {default: exported};
 })();
-const module14 = (() => { // pieces/rope.js
+const module15 = (() => { // pieces/rope.js
 // Striped floor with a rope across it. It cannot be moved, and is gone once enough cats with scissors
 // of its colour have been taken.
 // hole.rope: {key: colour, n: strands left}. cat.cut: the colour of the scissors it holds.
-const {CELL, SIDES, inkOf} = module5;
-const {stripes} = module8;
+const {CELL, SIDES, inkOf} = module6;
+const {stripes} = module9;
 
 function draw(h, id) {
   const [fill, line] = inkOf(h.rope.key);
@@ -925,11 +2004,11 @@ const exported = {
 };
 return {default: exported};
 })();
-const module15 = (() => { // pieces/scratcher.js
+const module16 = (() => { // pieces/scratcher.js
 // A scratching board. It cannot be moved, and is gone once enough cats with a paw have been taken.
 // hole.hands: how many it still needs. cat.key: 'hand' marks such a cat.
 // hole.under: {cats, holes} hidden below it, which join the board when it breaks.
-const {outline, number, perCell} = module8;
+const {outline, number, perCell} = module9;
 
 const WAVES =
   '<path d="M22 32Q36 20 50 32T78 32M22 52Q36 40 50 52T78 52M22 72Q36 60 50 72T78 72" fill="none" stroke="#7d6449" stroke-width="5" stroke-linecap="round"/>';
@@ -976,10 +2055,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module16 = (() => { // pieces/ice-hole.js
+const module17 = (() => { // pieces/ice-hole.js
 // A frozen hole. It cannot be moved, and melts by one each time any hole is full. In a layered hole every layer counts.
 // hole.ice: how many holes or layers still have to be filled.
-const {outline, ring, number, perCell} = module8;
+const {outline, ring, number, perCell} = module9;
 
 const SHARDS =
   '<path d="M0 22 46 0 74 40 30 62Z" fill="#fff" opacity=".28"/><path d="M74 40 100 14V74L52 100Z" fill="#00d3ef" opacity=".55"/><path d="M0 70 30 62 52 100H8Z" fill="#fff" opacity=".4"/><path d="M0 22 46 0 74 40 30 62ZM74 40 100 14M30 62 52 100 74 40M0 70 30 62" fill="none" stroke="#fff" stroke-width="1.200" opacity=".6"/>';
@@ -1012,10 +2091,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module17 = (() => { // pieces/dynamite.js
+const module18 = (() => { // pieces/dynamite.js
 // Dynamite on a hole. Each time another hole is full its number goes down by one, and at zero the level is lost.
 // hole.dynamite: how many other holes set it off.
-const {number} = module8;
+const {number} = module9;
 
 const armed = board => board.holes.filter(h => h.dynamite !== undefined && !h.gone);
 const stick = x =>
@@ -1047,10 +2126,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module18 = (() => { // pieces/hidden-hole.js
+const module19 = (() => { // pieces/hidden-hole.js
 // A grey hole that does not show its colour until enough holes have been filled. It can be moved, but takes no cat until then.
 // hole.hidden: how many holes or layers still have to be filled.
-const {number, outline, perCell, ring} = module8;
+const {number, outline, perCell, ring} = module9;
 
 const MARK =
   '<g fill="#e5e5e3"><path d="M22 20 34 16 42 22 54 13 62 46 26 52Z"/><circle cx="72" cy="88" r="4"/></g><path d="M62 64Q66 54 76 58T76 72L73 79" fill="none" stroke="#e5e5e3" stroke-width="7" stroke-linecap="round"/>';
@@ -1084,7 +2163,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module19 = (() => { // pieces/axis-lock.js
+const module20 = (() => { // pieces/axis-lock.js
 // A fish bone on a hole or a sand block: it can only be dragged along the bone.
 // hole.axis: 'v' (up and down) or 'h' (left and right).
 
@@ -1120,10 +2199,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module20 = (() => { // pieces/cat-gate.js
+const module21 = (() => { // pieces/cat-gate.js
 // Fences on some edges of a hole. No cat gets in over a fence.
 // hole.gates: [[y, x, side], ...] with the cell inside the hole and 'up', 'down', 'left' or 'right'.
-const {CELL, SIDES} = module5;
+const {CELL, SIDES} = module6;
 
 // Fences above and below a cell are seen from the front, those beside it end on.
 function fence([r, c, side]) {
@@ -1162,12 +2241,12 @@ const exported = {
 };
 return {default: exported};
 })();
-const module21 = (() => { // pieces/key-and-lock.js
+const module22 = (() => { // pieces/key-and-lock.js
 // A chained hole. It cannot be moved until enough cats with a key of its colour have been taken.
 // hole.lock: {key: colour, n: keys still missing}. cat.key: the colour of the key it holds.
-const {CELL, inkOf} = module5;
-const {number} = module8;
-const {picture} = module11;
+const {CELL, inkOf} = module6;
+const {number} = module9;
+const {picture} = module12;
 
 function chains(h, {row, column, onRow, onColumn, centre, full, square}) {
   const [fill, line] = inkOf(h.lock.key),
@@ -1207,10 +2286,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module22 = (() => { // pieces/combined.js
+const module23 = (() => { // pieces/combined.js
 // Holes sewn together: they move as one until one of them closes.
 // board.ties: [[hole, hole], ...]
-const {CELL, SIDES} = module5;
+const {CELL, SIDES} = module6;
 
 const STITCH =
   '<path d="M-9-34 9-22M9-34-9-22M-9 22 9 34M9 22-9 34" stroke="#5a2f16" stroke-width="6" stroke-linecap="round"/><path d="M0 0-18-12V12Z" fill="#46d9ff" stroke="#16708f" stroke-width="3" stroke-linejoin="round"/><path d="M0 0 18-12V12Z" fill="#ff7ad0" stroke="#8c1859" stroke-width="3" stroke-linejoin="round"/><circle r="6" fill="#d8f25a" stroke="#5c7a00" stroke-width="3"/>';
@@ -1245,13 +2324,13 @@ const exported = {
 };
 return {default: exported};
 })();
-const module23 = (() => { // pieces/box.js
+const module24 = (() => { // pieces/box.js
 // A box at the edge of the board. Its cats jump out one by one when a hole of the right colour stops in front of it.
 // box: {r, c, dir, queue}. r and c are the cell in front of it, dir is the side of that cell it stands on.
 // queue: [{k, key, cut}, ...] with the front cat first. A cat without k is one nobody has seen yet.
-const {SIDES, inkOf} = module5;
-const {number} = module8;
-const {picture, star, UNKNOWN} = module11;
+const {SIDES, inkOf} = module6;
+const {number} = module9;
+const {picture, star, UNKNOWN} = module12;
 
 function draw(b, {cat, held}) {
   const [front, second] = b.queue,
@@ -1316,12 +2395,12 @@ const exported = {
 };
 return {default: exported};
 })();
-const module24 = (() => { // pieces/cat-tower.js
+const module25 = (() => { // pieces/cat-tower.js
 // A tower on the board with cats queueing on it. They jump into a matching hole on any side, also without a drag.
 // box: {r, c, tower: true, queue}. Nothing can move onto its cell. The queue is that of box.js.
-const {SIDES} = module5;
-const {number} = module8;
-const {picture, star, UNKNOWN} = module11;
+const {SIDES} = module6;
+const {number} = module9;
+const {picture, star, UNKNOWN} = module12;
 
 const POST =
   '<path d="M9 86H90V97Q90 103 84 103H15Q9 103 9 97Z" fill="#e89c9c" stroke="#cf8583" stroke-width="2"/><rect x="8" y="8" width="84" height="80" rx="8" fill="#ffc3c1"/><path d="M2 9H12V70Q12 80 22 80H78Q88 80 88 70V9H98V74Q98 92 80 92H20Q2 92 2 74Z" fill="#cdb594" stroke="#8a7155" stroke-width="3.500" stroke-linejoin="round"/>';
@@ -1358,10 +2437,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module25 = (() => { // pieces/angry-cat.js
+const module26 = (() => { // pieces/angry-cat.js
 // A cat with a countdown. The level is lost if it is still there when the time is up.
 // cat.angry: seconds left.
-const {number} = module8;
+const {number} = module9;
 
 const FLAME =
   '<path d="M8 62C-4 30 12 22 20 6 26 12 27 16 27 20 32 8 44 2 46-20 62-8 66 0 66 12 70 10 72 6 72 0 88 14 100 34 92 62Z" fill="#ff7a2a" opacity=".5"/><path d="M30 34C32 18 44 14 48 0 58 10 68 18 68 34Z" fill="#ffd34a" opacity=".55"/>';
@@ -1389,10 +2468,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module26 = (() => { // pieces/extra-time-cat.js
+const module27 = (() => { // pieces/extra-time-cat.js
 // A cat with a stopwatch. Dropping it adds seconds to the level's timer, which the boards here do not have.
 // cat.clock: the seconds, one of 5, 10, 15, 20, 25 and 30.
-const {picture} = module11;
+const {picture} = module12;
 
 const exported = {
   name: 'extra-time-cat',
@@ -1408,10 +2487,10 @@ const exported = {
 };
 return {default: exported};
 })();
-const module27 = (() => { // pieces/frozen-cat.js
+const module28 = (() => { // pieces/frozen-cat.js
 // A cat in a block of ice. No hole can take it, and it is in the way of every hole, until enough other cats have fallen.
 // cat.ice: how many cats still have to fall. Cats out of boxes and towers count too.
-const {number} = module8;
+const {number} = module9;
 
 const exported = {
   name: 'frozen-cat',
@@ -1435,7 +2514,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module28 = (() => { // pieces/index.js
+const module29 = (() => { // pieces/index.js
 // Every piece that can stand on a board, one file each. The file is named after the piece's page in content/pieces/.
 //
 // To add a piece: write its file, add it to PIECES, and write its page. Rules, drawing, the map notation, the
@@ -1481,25 +2560,25 @@ const module28 = (() => { // pieces/index.js
 //     words: {hole, cat, line}   what the `set` lines understand
 //
 // The order is the order of drawing.
-const colorPath = module7.default;
-const barricade = module9.default;
-const layer = module10.default;
-const star = module12.default;
-const sand = module13.default;
-const rope = module14.default;
-const scratcher = module15.default;
-const iceHole = module16.default;
-const dynamite = module17.default;
-const hiddenHole = module18.default;
-const axisLock = module19.default;
-const catGate = module20.default;
-const keyAndLock = module21.default;
-const combined = module22.default;
-const box = module23.default;
-const catTower = module24.default;
-const angryCat = module25.default;
-const extraTimeCat = module26.default;
-const frozenCat = module27.default;
+const colorPath = module8.default;
+const barricade = module10.default;
+const layer = module11.default;
+const star = module13.default;
+const sand = module14.default;
+const rope = module15.default;
+const scratcher = module16.default;
+const iceHole = module17.default;
+const dynamite = module18.default;
+const hiddenHole = module19.default;
+const axisLock = module20.default;
+const catGate = module21.default;
+const keyAndLock = module22.default;
+const combined = module23.default;
+const box = module24.default;
+const catTower = module25.default;
+const angryCat = module26.default;
+const extraTimeCat = module27.default;
+const frozenCat = module28.default;
 
 const PIECES = [
   colorPath,
@@ -1538,7 +2617,7 @@ const piecesOn = board =>
   PIECES.filter(p => (p.on ? p.on(board) : board.holes.some(h => p.applies(h)))).map(p => p.name);
 return {PIECES, hooks, boxKind, piecesOn};
 })();
-const module29 = (() => { // board/game.js
+const module30 = (() => { // board/game.js
 // The rules of the game, without any drawing. Also runs in node, where the build uses it to check every board.
 //
 // A board is plain data:
@@ -1549,9 +2628,9 @@ const module29 = (() => { // board/game.js
 //   boxes     [{r, c, queue: [{k}, ...]}, ...]
 //   ties      [[hole, hole], ...]
 // Pieces add their own fields to these. Each file in pieces/ describes the fields it adds.
-const {SIDES, sideOf} = module5;
-const {BOOSTERS} = module6;
-const {hooks, boxKind} = module28;
+const {SIDES, sideOf} = module6;
+const {BOOSTERS} = module7;
+const {hooks, boxKind} = module29;
 
 class Game {
   constructor(board) {
@@ -1731,9 +2810,9 @@ class Game {
 }
 return {Game};
 })();
-const module30 = (() => { // draw/cat.js
-const {hooks} = module28;
-const {picture} = module11;
+const module31 = (() => { // draw/cat.js
+const {hooks} = module29;
+const {picture} = module12;
 
 const held = q =>
   hooks('held')
@@ -1745,10 +2824,10 @@ const drawCat = q =>
     .join('')}</g>`;
 return {held, drawCat};
 })();
-const module31 = (() => { // draw/hole.js
-const {CELL, inkOf} = module5;
-const {hooks} = module28;
-const {layoutOf, number, outline, ring} = module8;
+const module32 = (() => { // draw/hole.js
+const {CELL, inkOf} = module6;
+const {hooks} = module29;
+const {layoutOf, number, outline, ring} = module9;
 
 const first = (name, ...args) => {
   for (const hook of hooks(name)) {
@@ -1803,14 +2882,14 @@ function drawHole(h, id = 'x') {
 }
 return {drawHole};
 })();
-const module32 = (() => { // draw/scene.js
+const module33 = (() => { // draw/scene.js
 // Puts a whole board together.
-const {CELL} = module5;
-const {Game} = module29;
-const {hooks, boxKind} = module28;
-const {drawCat, held} = module30;
-const {drawHole} = module31;
-const {outline} = module8;
+const {CELL} = module6;
+const {Game} = module30;
+const {hooks, boxKind} = module29;
+const {drawCat, held} = module31;
+const {drawHole} = module32;
+const {outline} = module9;
 
 // Everything on the board that can move or change, from the lowest to the topmost: [key, svg, x, y].
 // The first letter of the key tells what it is: h hole, c cat, b box. The number after it is its place in the board data.
@@ -1888,7 +2967,7 @@ function svg(board, {kind = '', id = 'x', label = 'A board', arrow = ''} = {}) {
 }
 return {items, ground, backdrop, view, svg};
 })();
-const module33 = (() => { // board/svg-element.js
+const module34 = (() => { // board/svg-element.js
 function svgElement(tag, attributes = {}) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const name in attributes) el.setAttribute(name, attributes[name]);
@@ -1896,14 +2975,14 @@ function svgElement(tag, attributes = {}) {
 }
 return {svgElement};
 })();
-const module34 = (() => { // board/effects.js
+const module35 = (() => { // board/effects.js
 // Animations of a board. The times are measured in a 30 fps recording of the game; the movements themselves are in
 // styles/60-motion.css, which gets its times from here as CSS variables.
-const {CELL, inkOf} = module5;
-const {drawCat} = module30;
-const {picture} = module11;
-const {svgElement} = module33;
-const {play} = module3;
+const {CELL, inkOf} = module6;
+const {drawCat} = module31;
+const {picture} = module12;
+const {svgElement} = module34;
+const {play} = module4;
 
 // All in milliseconds.
 const TRAIL = 300;
@@ -2100,16 +3179,16 @@ function firework(x, y, size, wait) {
 }
 return {Effects};
 })();
-const module35 = (() => { // board/player.js
+const module36 = (() => { // board/player.js
 // A board on the page: shows a Game as SVG, keeps it up to date, and lets the visitor drag the holes.
-const {CELL} = module5;
-const {Game} = module29;
-const {hooks} = module28;
-const {backdrop, items, view} = module32;
-const {drawHole} = module31;
-const {Effects} = module34;
-const {svgElement} = module33;
-const {play} = module3;
+const {CELL} = module6;
+const {Game} = module30;
+const {hooks} = module29;
+const {backdrop, items, view} = module33;
+const {drawHole} = module32;
+const {Effects} = module35;
+const {svgElement} = module34;
+const {play} = module4;
 
 let count = 0;
 const cellsOf = h => h.cells.map(([r, c]) => r + h.r + ',' + (c + h.c));
@@ -2384,9 +3463,9 @@ function shake(el) {
 }
 return {Player};
 })();
-const module36 = (() => { // board/map.js
+const module37 = (() => { // board/map.js
 // Reads boards written as a small map in the front matter of an entry. CONTRIBUTING.md explains the notation to authors.
-const {PIECES} = module28;
+const {PIECES} = module29;
 
 const TILES = new Map(PIECES.filter(p => p.tile).map(p => [p.tile.char, p.tile.make]));
 const wordsFor = what => Object.assign({}, ...PIECES.map(p => p.words?.[what]));
@@ -2464,21 +3543,24 @@ function connected(rows, r, c, seen) {
 }
 return {parseMap};
 })();
-const module37 = (() => { // board/index.js
+const module38 = (() => { // board/index.js
 // What the pages, the build and the tools use of the board code.
-const {NAMES} = module5;
-const {Game} = module29;
-const {Player} = module35;
-const {BOOSTERS} = module6;
-const {piecesOn} = module28;
-const {parseMap} = module36;
-const {ground, items, svg} = module32;
+const {NAMES} = module6;
+const {Game} = module30;
+const {Player} = module36;
+const {BOOSTERS} = module7;
+const {piecesOn} = module29;
+const {parseMap} = module37;
+const {ground, items, svg} = module33;
 return {NAMES, Game, Player, BOOSTERS, piecesOn, parseMap, ground, items, svg};
 })();
-const module38 = (() => { // site/demo.js
+const module39 = (() => { // site/demo.js
 // The boards to play with on the pages of the entries.
 const {$, $$} = module0;
-const {BOOSTERS, Player} = module37;
+const {BOOSTERS, Player} = module38;
+
+// A demo that is over (won or lost) starts again by itself after this many milliseconds, for the next reader.
+const AGAIN_AFTER = 4000;
 
 function initDemos() {
   $$('.demo').forEach(demo);
@@ -2489,6 +3571,7 @@ function demo(el) {
     text = hint.innerHTML,
     use = $('.use', el),
     {booster} = el.dataset;
+  let timer = 0;
   const player = new Player($('.stage', el), JSON.parse(el.dataset.board), {
     done(state) {
       el.classList.toggle('won', state === 'won');
@@ -2497,6 +3580,7 @@ function demo(el) {
         hint.textContent = player.game.lost
           ? 'Boom! Too many other holes were full. Start again and fill the one with dynamite sooner.'
           : 'Out of time! An angry cat waited too long. Start again and take it first.';
+      if (state === 'won' || state === 'lost') timer = setTimeout(restart, AGAIN_AFTER);
     },
   });
   const aiming = on => {
@@ -2511,18 +3595,20 @@ function demo(el) {
     use.disabled = true;
     hint.textContent = BOOSTERS[booster].aim;
   });
-  $('.again', el).addEventListener('click', () => {
+  const restart = () => {
+    clearTimeout(timer);
     player.aim(null);
     player.reset();
     aiming(false);
     if (use) use.disabled = false;
     el.classList.remove('won');
     hint.innerHTML = text;
-  });
+  };
+  $('.again', el).addEventListener('click', restart);
 }
 return {initDemos};
 })();
-const module39 = (() => { // site/level-list.js
+const module40 = (() => { // site/level-list.js
 // The filters on the page with all levels. The chosen ones are kept in the address, so that a filtered list can be shared.
 const {$, $$} = module0;
 
@@ -2570,10 +3656,10 @@ function fromAddress() {
 }
 return {initLevelList};
 })();
-const module40 = (() => { // site/level.js
+const module41 = (() => { // site/level.js
 // The page of one level: steps through the solution, or lets the visitor play the board.
 const {$, $$} = module0;
-const {Game, NAMES, Player} = module37;
+const {Game, NAMES, Player} = module38;
 
 const PAUSE = 1100; // ms between two steps of "Play"
 
@@ -2740,14 +3826,14 @@ function wayInWords(steps) {
 }
 return {initLevel};
 })();
-const module41 = (() => { // site/index.js
+const module42 = (() => { // site/index.js
 // The script of every page. Each part looks for its own elements and does nothing on pages without them.
-const {initSearch} = module1;
-const {initMenu} = module2;
-const {initSound} = module4;
-const {initDemos} = module38;
-const {initLevelList} = module39;
-const {initLevel} = module40;
+const {initSearch} = module2;
+const {initMenu} = module3;
+const {initSound} = module5;
+const {initDemos} = module39;
+const {initLevelList} = module40;
+const {initLevel} = module41;
 
 initSearch();
 initMenu();
