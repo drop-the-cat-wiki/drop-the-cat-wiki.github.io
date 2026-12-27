@@ -232,10 +232,14 @@ def parse(text):
         i = ord(letter.lower()) - ord("a")
         return colours[i] if i < len(colours) else None
 
-    rows = [r for r in text[head.end():].strip().split("\n") if re.fullmatch(r"[a-zA-Z.#~=]+", r)]
+    rows = [r for r in text[head.end():].strip().split("\n") if re.fullmatch(r"[a-zA-Z.#~=!?]+", r)]
     b = {"w": len(rows[0]), "h": len(rows), "walls": [], "cats": [], "holes": [], "boxes": [], "ties": []}
     for r, row in enumerate(rows):
         for c, letter in enumerate(row):
+            if letter == "!":  # a hidden cat: the text does not say its colour, and the reader only guesses it
+                raise Unreadable("the colour of a hidden cat is not in the reader's text")
+            if letter == "?":
+                raise Unreadable("a cell is not read")
             if letter == "#":
                 b["walls"].append([r, c])
             elif letter.islower():
