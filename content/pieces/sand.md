@@ -25,6 +25,7 @@ A **sand piece** is a block of speckled sand without a colour or a number. It is
 - It never disappears. Holes cannot pass over it.
 - From level 179 on it can have a fishbone, as an [[axis-lock]] has. Then it slides along that line only.
 - Ice can hide a block of sand, as it can hide a [[ice-hole|hole]] (first on [[level 304]]). Once the ice breaks, it is an ordinary block of sand.
+- From [[level 700]] on, a block of sand can have a castle built on it, see [[sandcastle]].
 
 ![A sand piece that only moves up and down](sand-axis-lock)
 
