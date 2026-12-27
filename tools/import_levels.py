@@ -22,6 +22,8 @@ LEVELS = ROOT / "data/levels.json"
 # The reader numbers what cats hold: 0 to 6 are keys, 7 is a paw, and from 8 on scissors.
 KEYS = [*"gnwrybu", "hand"]
 SCISSORS = "kbgwpourny"
+# The reader numbers the rocket of a Rocat from 18 on: 18 red, 19 blue, 20 green.
+ROCKETS = "rbg"
 SIDES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 WOOD = [(225, 175, 70), (195, 149, 48), (139, 105, 27), (165, 126, 39)]
 # What a scratcher hides where the picture of it is lost, but the log of the play still has the board as text.
@@ -38,7 +40,11 @@ class Unreadable(Exception):
 
 def held(number):
     number = int(number)
-    return {"key": KEYS[number]} if number < len(KEYS) else {"cut": SCISSORS[number - len(KEYS)]}
+    if number < len(KEYS):
+        return {"key": KEYS[number]}
+    if number >= len(KEYS) + len(SCISSORS):
+        return {"rocket": ROCKETS[number - len(KEYS) - len(SCISSORS)]}
+    return {"cut": SCISSORS[number - len(KEYS)]}
 
 
 def cat_at(b, r, c):
@@ -86,6 +92,11 @@ def held_in_box(b, colour, number, place):
 
 def held_on_floor(b, colour, number, r, c):
     cat_at(b, r, c).update(held(number))
+
+
+def rocket_blocks(b, colour, i, k, n):
+    # All star blocks of one colour: a group that a rocket of that colour clears, n of them.
+    b["holes"][int(i)].update(sand=True, rocket={"key": ROCKETS[int(k)], "n": int(n)})
 
 
 def rope(b, colour, i, strands, number):
@@ -177,6 +188,7 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
     (r"the cat at row (\d+) col (\d+) is frozen: (\d+) cats", frozen),
     (r"the barricade at row (\d+) col (\d+): (\d+) cats", barricade),
     (r"block (\d+) is a rope: (\d+) scissors of colour (\d+)", rope),
+    (r"block (\d+) is all star blocks of colour (\d): (\d+) rockets", rocket_blocks),
     (r"path for (no hole|\w+) at (.*)", path),
     (r"angry at row (\d+) col (\d+): (\d+)", angry),
     (r"hole (\d+) is under ice: (\d+)", ice),
