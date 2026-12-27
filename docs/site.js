@@ -3662,6 +3662,8 @@ const {$, $$} = module0;
 const {Game, NAMES, Player} = module38;
 
 const PAUSE = 1100; // ms between two steps of "Play"
+// After the last step, the replay goes back to the start by itself after this many milliseconds.
+const AGAIN_AFTER = 4000;
 
 function initLevel() {
   const data = $('#level-data');
@@ -3711,7 +3713,8 @@ function stepper(viewer, board, solution) {
     next = $('#next');
   const last = solution.length;
   let step = 0,
-    timer = null;
+    timer = null,
+    again = 0;
 
   const arrow = () => viewer.arrow(solution[step]?.p);
   const label = () => {
@@ -3739,6 +3742,7 @@ function stepper(viewer, board, solution) {
   };
   const pause = () => {
     clearInterval(timer);
+    clearTimeout(again);
     timer = null;
     run.textContent = 'Play';
   };
@@ -3762,12 +3766,16 @@ function stepper(viewer, board, solution) {
     jump(+slider.value);
   });
   run.addEventListener('click', () => {
+    clearTimeout(again);
     if (timer) return pause();
     if (step === last) jump(0);
     run.textContent = 'Pause';
     timer = setInterval(() => {
       forward();
-      if (step === last) pause();
+      if (step === last) {
+        pause();
+        again = setTimeout(() => jump(0), AGAIN_AFTER);
+      }
     }, PAUSE);
   });
 
