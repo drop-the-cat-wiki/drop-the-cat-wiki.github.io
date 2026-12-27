@@ -10,12 +10,13 @@ facts:
   You keep: All your [[coins]] and boosters
   Next try: The same board with the full time
 ---
-**Losing a level** means the time ran out. It costs one life and your win streak, and then you can try the same board again.
+**Losing a level** means the time ran out, or something on the board went off. It costs one life and your win streak, and then you can try the same board again.
 
 ## When you lose
 
 - The timer at the top reaches zero.
 - The countdown on an [[angry-cat]] reaches zero. This can happen while there is still time on the main clock.
+- The number on [[dynamite]] runs out because too many other holes were filled first.
 
 Being stuck does not end the level by itself. The board waits until the time is up.
 

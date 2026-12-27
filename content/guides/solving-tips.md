@@ -45,6 +45,7 @@ The order of hidden cats is hidden as well. A box or tower shows only its front 
 | [[hidden-hole]] | It takes nothing while it is grey, and every cat blocks it. Drag it out of the way, then fill the other holes until its number is used up. |
 | [[frozen-cat]] | The number on its ice counts cats that fall, in any hole. Take the free cats first, and leave a way to the frozen one. |
 | [[barricade]] | Every cat that falls makes it one square shorter, from the fish's head. Take the cats you can reach on each side first. |
+| [[dynamite]] | Its green number counts other holes that get full. Fill the dynamite hole before it runs out. |
 | [[extra-time-cat]] | Take it before the clock runs low. On a short limit, plan your first drags past one or two of them. |
 | [[sand]] | It blocks everything and never goes away. Push it into a corner that no hole needs, once. |
 

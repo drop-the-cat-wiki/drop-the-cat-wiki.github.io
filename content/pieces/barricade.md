@@ -25,6 +25,7 @@ A **barricade** is a fish bone that lies across striped squares. It starts at a 
 - Every [[cat]] that falls takes **one square** off the barricade. The colour of the cat and of the hole do not matter.
 - It gets shorter from the **head**. The square beside the grey block goes last.
 - A square that is free is ordinary floor. Holes can use it at once.
+- When the whole fish bone is gone, the paw turns **green**. The grey block stays where it is and still blocks its square.
 
 :::tip
 Look at the head's end first, because that is where the way opens. A hole that is three squares tall needs three cats before it fits through a barricade that runs down the board.
@@ -35,5 +36,5 @@ Start with the cats you can reach on each side. On level 550 there are three of 
 :::
 
 :::unknown
-What happens to the grey block when the whole fish bone is gone, and whether boosters can shorten a barricade.
+Whether boosters can shorten a barricade.
 :::
