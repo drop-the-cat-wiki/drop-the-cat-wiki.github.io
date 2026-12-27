@@ -2,8 +2,12 @@
 // index.js, written by the build, defines INDEX ([title, slug, icon, kind, summary, other words]) and LEVELS (all numbers).
 /* global INDEX, LEVELS */
 import {$} from './dom.js';
+import uFuzzy from './ufuzzy.js';
 
 const MOST = 8;
+// A word may have one letter wrong, missing, extra or swapped; the words may run together, as in "bountyhunt".
+const fuzzy = new uFuzzy({intraMode: 1});
+const finds = (text, query) => fuzzy.search([text, text.replace(/ /g, '')], query, true)[0]?.length > 0;
 
 export function initSearch() {
   for (const id of ['jump', 'stuck'])
@@ -21,14 +25,12 @@ export function initSearch() {
     const query = q => q.toLowerCase().trim().split(/\s+/).filter(Boolean),
       words = query(input.value);
     links = words.length ? find(input.value, words) : [];
+    const near = words.length && !links.length ? closest(input.value) : [];
+    if (near.length) links = near;
     chosen = 0;
-    hits.replaceChildren(...links);
+    hits.replaceChildren(...(near.length ? [para('Did you mean...')] : []), ...links);
     if (words.length && !links.length)
-      hits.append(
-        Object.assign(document.createElement('p'), {
-          textContent: 'Nothing found. Try the name of a piece, an event or a level number.',
-        }),
-      );
+      hits.append(para('Nothing found. Try the name of a piece, an event or a level number.'));
     hits.classList.toggle('on', words.length > 0);
     input.setAttribute('aria-expanded', words.length > 0);
     mark();
@@ -76,9 +78,8 @@ function openLevel(input) {
 // Best matches first: the title starts with the first word, the title has all words, the other words do, any text does.
 function find(text, words) {
   const rank = ([title, , , , summary, also]) => {
-    const has = s => words.every(w => s.toLowerCase().includes(w));
-    if (!has(`${title} ${also} ${summary}`)) return Infinity;
-    return title.toLowerCase().startsWith(words[0]) ? 0 : has(title) ? 1 : has(also) ? 2 : 3;
+    if (!finds(`${title} ${also} ${summary}`, text)) return Infinity;
+    return title.toLowerCase().startsWith(words[0]) ? 0 : finds(title, text) ? 1 : finds(also, text) ? 2 : 3;
   };
   const level = +(text.match(/\d+/)?.[0] ?? NaN);
   const entries = INDEX.map(e => [rank(e), e])
@@ -94,6 +95,33 @@ function find(text, words) {
     ),
   ];
 }
+
+// For "Did you mean...": the titles a few letters off what was typed, when nothing matched.
+function closest(text) {
+  const typed = text.toLowerCase().replace(/\s+/g, ''),
+    near = INDEX.map(e => [typos(typed, e[0].toLowerCase().replace(/\s+/g, '')), e])
+      .filter(([d]) => d <= Math.max(1, Math.floor(typed.length / 3)))
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, 3);
+  return near.map(([, [title, slug, icon, kind, summary]]) =>
+    hit(`${slug}.html`, icon || 'img/cat-b.svg', title, `${kind}. ${summary}`),
+  );
+}
+
+// The number of single-letter changes, missing, extra or swapped letters between two words.
+function typos(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+const para = textContent => Object.assign(document.createElement('p'), {textContent});
 
 function hit(href, icon, title, detail) {
   const a = Object.assign(document.createElement('a'), {href, role: 'option'}),
