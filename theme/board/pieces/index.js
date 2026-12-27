@@ -62,6 +62,7 @@ import catTower from './cat-tower.js';
 import angryCat from './angry-cat.js';
 import extraTimeCat from './extra-time-cat.js';
 import frozenCat from './frozen-cat.js';
+import rocat from './rocat.js';
 
 export const PIECES = [
   colorPath,
@@ -83,6 +84,7 @@ export const PIECES = [
   angryCat,
   extraTimeCat,
   frozenCat,
+  rocat,
 ];
 
 const found = new Map();
