@@ -2,6 +2,9 @@
 import {$, $$} from './dom.js';
 import {BOOSTERS, Player} from '../board/index.js';
 
+// A demo that is over (won or lost) starts again by itself after this many milliseconds, for the next reader.
+const AGAIN_AFTER = 4000;
+
 export function initDemos() {
   $$('.demo').forEach(demo);
 }
@@ -11,6 +14,7 @@ function demo(el) {
     text = hint.innerHTML,
     use = $('.use', el),
     {booster} = el.dataset;
+  let timer = 0;
   const player = new Player($('.stage', el), JSON.parse(el.dataset.board), {
     done(state) {
       el.classList.toggle('won', state === 'won');
@@ -19,6 +23,7 @@ function demo(el) {
         hint.textContent = player.game.lost
           ? 'Boom! Too many other holes were full. Start again and fill the one with dynamite sooner.'
           : 'Out of time! An angry cat waited too long. Start again and take it first.';
+      if (state === 'won' || state === 'lost') timer = setTimeout(restart, AGAIN_AFTER);
     },
   });
   const aiming = on => {
@@ -33,12 +38,14 @@ function demo(el) {
     use.disabled = true;
     hint.textContent = BOOSTERS[booster].aim;
   });
-  $('.again', el).addEventListener('click', () => {
+  const restart = () => {
+    clearTimeout(timer);
     player.aim(null);
     player.reset();
     aiming(false);
     if (use) use.disabled = false;
     el.classList.remove('won');
     hint.innerHTML = text;
-  });
+  };
+  $('.again', el).addEventListener('click', restart);
 }
