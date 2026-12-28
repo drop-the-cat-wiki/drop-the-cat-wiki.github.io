@@ -259,7 +259,7 @@ def from_hand(text, checked=False):
     for r, row in enumerate(rows):
         for c, letter in enumerate(row):
             if letter == "!":
-                raise Unreadable("the colour of a hidden cat is not known")
+                b["cats"].append({"r": r, "c": c, "k": None, "veiled": True})
             if letter == "?":
                 raise Unreadable("a cell is not read")
             if letter == "#":
@@ -296,6 +296,9 @@ def from_hand(text, checked=False):
                 if "bowl" in h:
                     raise Unreadable("a hole with two carriers")
                 h["bowl"] = {"k": cat["k"], "dr": r - h["r"], "dc": c - h["c"]}
+        elif word == "under":  # a cat that lies under a scratcher
+            r, c = spot(words[3])
+            b.setdefault("beneath", []).append({"r": r, "c": c, "k": colour(words[1])})
         elif word == "lockdown":
             b["holes"][int(words[1])]["lockdown"] = True
         elif word == "tie":
@@ -361,6 +364,13 @@ def read_hand(level):
     else:
         b, place = from_hand(draft(capture(level)))
     look_under(level, b, lambda picture: from_hand(draft(picture))[0])
+    for cat in b.pop("beneath", []):
+        block = next((h for h in b["holes"] if h.get("hands") and (cat["r"], cat["c"]) in cells_on_board(h)), None)
+        if not block:
+            raise Unreadable("a cat lies under a block that is no scratcher, which the wiki does not know")
+        under = block.setdefault("under", {"cats": [], "holes": []})
+        if all((q["r"], q["c"]) != (cat["r"], cat["c"]) for q in under["cats"]):
+            under["cats"].append(cat)
     towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
     b["walls"] = [q for q in b["walls"] if q not in towers]
     return b, place
@@ -406,8 +416,8 @@ def parse(text):
     b = {"w": len(rows[0]), "h": len(rows), "walls": [], "cats": [], "holes": [], "boxes": [], "ties": []}
     for r, row in enumerate(rows):
         for c, letter in enumerate(row):
-            if letter == "!":  # a hidden cat: the text does not say its colour, and the reader only guesses it
-                raise Unreadable("the colour of a hidden cat is not in the reader's text")
+            if letter == "!":  # a hidden cat: no reading says its colour, so solve.mjs has to prove it
+                b["cats"].append({"r": r, "c": c, "k": None, "veiled": True})
             if letter == "?":
                 raise Unreadable("a cell is not read")
             if letter == "#":
@@ -580,7 +590,7 @@ def way(place, planned, drags, surprises):
 
 # ---------- all levels ----------
 def solve(read):
-    run = subprocess.run(["node", ROOT / "tools/solve.mjs"], input=json.dumps(read), capture_output=True, text=True, check=True)
+    run = subprocess.run(["node", ROOT / "tools/solve.mjs"], input=json.dumps(read), stdout=subprocess.PIPE, text=True, check=True)
     return json.loads(run.stdout)
 
 
@@ -604,6 +614,9 @@ def main():
     again = {n: {"board": read[n]["board"], "ways": new_plan(n, read[n]["board"])} for n in read if "solution" not in solved[str(n)]}
     solved |= {n: level for n, level in solve(again).items() if "solution" in level}
     for n, level in solved.items():
+        if "solution" not in level and any(not q["k"] for q in level["board"]["cats"]):
+            print(f"level {n}: left out, the colours of its hidden cats are not proven")
+            continue
         if "solution" not in level and "solution" in levels.get(n, {}):
             print(f"level {n}: kept as it was, because the new reading has no solution")
             continue

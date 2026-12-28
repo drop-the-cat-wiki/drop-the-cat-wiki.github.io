@@ -36,16 +36,18 @@ function isBoard(g, text) {
       const i = g.holeAt(r, c),
         h = g.b.holes[i];
       if (!g.floor(r, c)) return ch === '#';
-      if (!h) return g.catAt(r, c) ? /[a-z]/.test(ch) : ch === '.';
+      // A barricade and its block are shut too, although the floor goes on under them.
+      if (g.b.barricades?.some(({block, cells}) => [block, ...cells].some(([y, x]) => y === r && x === c))) return ch === '#' || ch === '=';
+      if (!h) return g.catAt(r, c) ? /[a-z!]/.test(ch) : ch === '.';
       if (!seen.has(i)) seen.set(i, ch);
-      return seen.get(i) === ch && (h.ice > 0 ? /[A-Z~]/ : h.sand ? /~/ : /[A-Z]/).test(ch);
+      return seen.get(i) === ch && (h.ice > 0 ? /[A-Z~]/ : h.sand || h.hands ? /[~=]/ : /[A-Z]/).test(ch);
     }),
   );
 }
 // The cells of the cats on the floor of such a text, as 'r,c'.
 function catsOf(text) {
   const rows = text.split('/').filter(part => !/^[[(<{]/.test(part));
-  return new Set(rows.flatMap((row, r) => [...row].flatMap((ch, c) => (/[a-z]/.test(ch) ? [r + ',' + c] : []))));
+  return new Set(rows.flatMap((row, r) => [...row].flatMap((ch, c) => (/[a-z!]/.test(ch) ? [r + ',' + c] : []))));
 }
 
 // How many holes of each shape: of a text, or of a game with those that a scratcher still hides.
@@ -267,6 +269,10 @@ function* replay(node, {drags, surprises}, n, batch, budget) {
     for (const x of nodes)
       for (const end of played(x, rest, next.got, batch, budget))
         yield* replay(end, {drags, surprises}, n + next.done, batch + 1, budget);
+    // Seldom, one of the drags counted as done was lost after all (level 921): then the whole batch is open to doubt.
+    if (budget.loose)
+      for (const end of played(node, [...drags.slice(n, n + next.done), ...rest], next.got, batch, budget))
+        yield* replay(end, {drags, surprises}, n + next.done, batch + 1, budget);
     if (next.at !== undefined) return;
   } else if (next && next.at === n) return;
   if (n === drags.length) {
@@ -277,7 +283,12 @@ function* replay(node, {drags, surprises}, n, batch, budget) {
 }
 
 function solve(board, way) {
-  const budget = {left: LIMIT},
+  // First trusting the count of the drags that went as planned.
+  return solveAs(board, way, false) ?? (way.surprises.length ? solveAs(board, way, true) : null);
+}
+
+function solveAs(board, way, loose) {
+  const budget = {left: LIMIT, loose},
     things = unseen(board);
   // Only of the first cat in a box can the reader tell what it holds. So the rest can be with any of the others.
   for (let choices = []; choices;) {
@@ -305,6 +316,52 @@ function solve(board, way) {
   return null;
 }
 
+// The hidden cats on the floor have no letter in any reading. Their colours are proven only if the drags that were
+// really played clear the board with one way of giving them colours, and with no other. A plan proves nothing.
+const TRIES = 20000; // ways to colour them, at most
+function solveVeiled(board, way) {
+  const at = board.cats.flatMap((q, i) => (q.k ? [] : [i]));
+  if (!at.length) return solve(board, way);
+  if (way.planned) return null;
+  const places = {};
+  for (const h of board.holes.flatMap(h => [h, ...(h.under?.holes ?? [])])) {
+    if (h.sand) continue;
+    places[h.k] = (places[h.k] ?? 0) + (h.need ?? h.cells.length);
+    for (const l of h.layers ?? []) places[l.k] = (places[l.k] ?? 0) + (l.need ?? h.cells.length);
+  }
+  const known = [...board.cats, ...board.boxes.flatMap(b => b.queue), ...board.holes.flatMap(h => [...(h.under?.cats ?? []), ...(h.bowl ? [h.bowl] : [])])];
+  for (const q of known) if (q.k) places[q.k] = (places[q.k] ?? 0) - 1;
+  let tries = 0,
+    found = null,
+    second = false;
+  const start = structuredClone(board);
+  const colour = n => {
+    if (second || tries > TRIES) return;
+    if (n === at.length) {
+      tries++;
+      const best = solve(structuredClone(start), way);
+      if (!best) return;
+      if (found) second = true;
+      else found = {...best, veiled: at.map(i => start.cats[i].k)};
+      return;
+    }
+    for (const k of Object.keys(places))
+      if (places[k] > 0) {
+        places[k]--;
+        start.cats[at[n]].k = k;
+        colour(n + 1);
+        places[k]++;
+      }
+  };
+  colour(0);
+  if (second || tries > TRIES) {
+    console.error(second ? 'hidden cats: the play fits more than one way of colouring them' : 'hidden cats: too many ways to colour them');
+    return null;
+  }
+  if (found) at.forEach((i, n) => (board.cats[i].k = found.veiled[n]));
+  return found;
+}
+
 const out = {},
   trace = process.argv.includes('--trace'); // tells of which surprise each drag was a part
 for (const [level, {board, ways}] of Object.entries(JSON.parse(readFileSync(0)))) {
@@ -319,7 +376,7 @@ for (const [level, {board, ways}] of Object.entries(JSON.parse(readFileSync(0)))
   const hidden = board.boxes.some(b => b.queue.some(c => !c.k)) || unseen(board).length > 0;
   let guess = false;
   for (const w of ways)
-    if ((best = solve(board, w))) {
+    if ((best = solveVeiled(board, w))) {
       guess = w.planned && hidden;
       break;
     }
