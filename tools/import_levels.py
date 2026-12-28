@@ -516,7 +516,9 @@ def plays(level, place):
     # What was really played comes first; a plan was only worked out.
     if log.exists():
         play = json.loads(log.read_text())
-        found.append((False, play["drags"], play["surprises"]))
+        # A play that used a booster is no solution: only a plan of the solver is shown for such a level.
+        if not play.get("booster"):
+            found.append((False, play["drags"], play["surprises"]))
     if plan.exists():
         found.append((True, drags_of(plan.read_text()), []))
 
