@@ -1863,7 +1863,7 @@ const module12 = (() => { // draw/sprites.js
 // Pictures cut from the game by tools/make_sprites.py and tools/make_poses.py, in images/cats/.
 // Each one shows a cell and a tenth of a cell around it.
 const picture = (name, y = 0) =>
-  `<image href="img/cats/${name}.webp?v=85a026dd" x="-10" y="${y - 10}" width="120" height="120"/>`;
+  `<image href="img/cats/${name}.webp?v=5b1eeab9" x="-10" y="${y - 10}" width="120" height="120"/>`;
 
 const star = (x, y, scale) =>
   `<g transform="translate(${x} ${y}) scale(${scale}) translate(-73.500 -13)">${picture('star')}</g>`;
