@@ -146,7 +146,11 @@ def join_barricades(b):
     while left:
         n, first = left.pop(0)
         cells = [first]
-        while after := next((x for x in left if x[0] == n - len(cells) and beside(x[1], cells[-1])), None):
+        while found_next := [x for x in left if x[0] == n - len(cells) and beside(x[1], cells[-1])]:
+            # Where two barricades meet, this one goes on straight.
+            if len(cells) > 1:
+                found_next.sort(key=lambda x: x[1] != [2 * cells[-1][0] - cells[-2][0], 2 * cells[-1][1] - cells[-2][1]])
+            after = found_next[0]
             left.remove(after)
             cells.append(after[1])
         # Straight on backwards from the squares, if there are two, else any wall beside it.
@@ -205,17 +209,177 @@ LINES = [(re.compile(pattern), read) for pattern, read in [
 ]]
 
 
+# ---------- boards in the hand format ----------
+# From this level on the board is taken from the text of the solver project's `draft` command (see src/hand.rs there),
+# which has the carriers and the lockdown holes. A board corrected by hand goes before what the reader says.
+HAND_FROM = 851
+DRAFTER = SOLVER / "target/release/dropcat"
+
+
+def draft(picture):
+    return subprocess.run([DRAFTER, "draft", picture], capture_output=True, text=True, cwd=SOLVER, timeout=60).stdout
+
+
+def from_hand(text, checked=False):
+    """A board and (left, top, pitch) from the hand format. Unless checked by hand, any doubt of the reader stops it."""
+    lines = [s for s in (x.strip() for x in text.split("\n")) if s and not s.startswith("draft")]
+    if not checked and (doubts := [s for s in lines if s.startswith("# ")]):
+        raise Unreadable(doubts[0].lstrip("# ")[:120])
+    lines = [s.split("  #")[0].strip() for s in lines if not s.startswith("# ")]
+    colours, rows, rest, place, mapping = [], [], [], None, False
+    for line in lines:
+        words = line.split()
+        if mapping and len(words) == 1:
+            rows.append(words[0])
+            continue
+        mapping = words[0] == "map"
+        if words[0] == "grid":
+            place = tuple(map(float, words[1:4]))
+        elif words[0] == "colour":
+            # A colour without numbers is new to the reader: there is no telling which it is.
+            colours.append(nearest(", ".join(words[2:5])) + ("*" if words[-1] == "star" else "") if len(words) > 4 else None)
+        elif not mapping:
+            rest.append(words)
+    if not place or not rows:
+        raise Unreadable(text.strip().split("\n")[-1][:120])
+
+    def colour(letter):
+        k = colours[ord(letter.lower()) - ord("a")]
+        if not k:
+            raise Unreadable("a colour is not known")
+        return k
+
+    def spot(word):
+        return [int(x) for x in word.split(",")]
+
+    def at(words):
+        return [spot(w) for w in words[words.index("at") + 1:] if "," in w]
+
+    b = {"w": len(rows[0]), "h": len(rows), "walls": [], "cats": [], "holes": [], "boxes": [], "ties": []}
+    for r, row in enumerate(rows):
+        for c, letter in enumerate(row):
+            if letter == "!":
+                raise Unreadable("the colour of a hidden cat is not known")
+            if letter == "?":
+                raise Unreadable("a cell is not read")
+            if letter == "#":
+                b["walls"].append([r, c])
+            elif letter.islower():
+                b["cats"].append({"r": r, "c": c, "k": colour(letter)})
+    for words in rest:
+        word = words[0]
+        if word in ("hole", "sand"):
+            cells = at(words)
+            top, left = min(r for r, c in cells), min(c for r, c in cells)
+            h = {"r": top, "c": left, "k": "w", "need": 0, "cells": [[r - top, c - left] for r, c in cells]}
+            if word == "sand":
+                h["sand"] = True
+            else:
+                h.update(k=colour(words[2]), need=int(words[words.index("needs") + 1]))
+                if "up-down" in words:
+                    h["axis"] = "v"
+                if "left-right" in words:
+                    h["axis"] = "h"
+                if "then" in words:
+                    h["layers"] = [{"k": colour(x)} for x in words[words.index("then") + 1:] if len(x) == 1]
+                if all(rows[r][c] == "~" for r, c in cells):
+                    h["guess"] = True  # it lies under a block
+            b["holes"].append(h)
+        elif word == "fence":
+            r, c = spot(words[2])
+            fence(b, colour, words[1], words[3], r - b["holes"][int(words[1])]["r"], c - b["holes"][int(words[1])]["c"])
+        elif word == "carrier":
+            h = b["holes"][int(words[1])]
+            for r, c in at(words):
+                cat = cat_at(b, r, c)
+                b["cats"].remove(cat)
+                if "bowl" in h:
+                    raise Unreadable("a hole with two carriers")
+                h["bowl"] = {"k": cat["k"], "dr": r - h["r"], "dc": c - h["c"]}
+        elif word == "lockdown":
+            b["holes"][int(words[1])]["lockdown"] = True
+        elif word == "tie":
+            stitches(b, colour, words[1], words[2])
+        elif word == "lock":
+            h = b["holes"][int(words[1])]
+            if words[2] in ("ice", "hidden"):
+                h[words[2]] = int(words[3])
+                continue
+            key, n = int(words[3]), int(words[4].lstrip("x"))
+            if key == KEYS.index("hand"):
+                scratcher(b, colour, words[1], n)
+            elif key >= len(KEYS) + len(SCISSORS):
+                rocket_blocks(b, colour, words[1], key - len(KEYS) - len(SCISSORS), n)
+            elif key >= len(KEYS):
+                rope(b, colour, words[1], n, key)
+            else:
+                lock(b, colour, words[1], n, key)
+        elif word == "key":
+            for r, c in at(words):
+                # A carrier line stands before the keys, so the cat may sit in a bowl by now.
+                bowl = next((h["bowl"] for h in b["holes"] if "bowl" in h and (h["r"] + h["bowl"]["dr"], h["c"] + h["bowl"]["dc"]) == (r, c)), None)
+                (bowl if bowl else cat_at(b, r, c)).update(held(words[1]))
+        elif word in ("box", "tower"):
+            r, c = spot(words[1])
+            i = 2 if word == "tower" else 3
+            count, seen = int(words[i].lstrip("x")), words[i + 1].replace("-", "")
+            queue = [{"k": colour(x)} for x in seen] + [{"k": None} for _ in range(count - len(seen))]
+            for name, place_in in (("key", 0), ("second", 1)):
+                if name in words and (checked or name == "key"):
+                    queue[place_in].update(held(words[words.index(name) + 1]))
+            b["boxes"].append({"r": r, "c": c, "queue": queue, **({"tower": True} if word == "tower" else {"dir": words[2]})})
+        elif word == "dynamite":
+            dynamite(b, colour, words[1], words[2])
+        elif word == "fuse":
+            angry(b, colour, *spot(words[1]), words[2])
+        elif word == "frozen":
+            for r, c in at(words):
+                frozen(b, colour, r, c, words[1])
+        elif word == "barricade":
+            for r, c in at(words):
+                barricade(b, colour, r, c, int(words[1]) - at(words).index([r, c]))
+        elif word == "path":
+            if words[1] == "-":
+                raise Unreadable("a Color Path for no colour")
+            b.setdefault("paths", []).extend([r, c, colour(words[1][0])[0]] for r, c in at(words))
+        else:
+            raise Unreadable(f"the wiki does not know the line '{' '.join(words)}'")
+    join_barricades(b)
+    return b, place
+
+
+def by_hand(level):
+    log = SOLVER / f"levels/L{level:03}.json"
+    found = [h["board"] for h in json.loads(log.read_text()).get("by_hand", []) if h["at"] == 0] if log.exists() else []
+    return found[-1] if found else None
+
+
+def read_hand(level):
+    # A board written by hand for the start of the level. Those written later (at > 0) show a board that was played on.
+    if start := by_hand(level):
+        b, place = from_hand(start, True)
+    else:
+        b, place = from_hand(draft(capture(level)))
+    look_under(level, b, lambda picture: from_hand(draft(picture))[0])
+    towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
+    b["walls"] = [q for q in b["walls"] if q not in towers]
+    return b, place
+
+
 # ---------- one level ----------
 def read_level(level):
     """Returns the board and the recorded plays, see `plays`."""
-    place = grid(level)
-    b = parse(reading(level))
-    look_under(level, b)
-    towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
-    b["walls"] = [q for q in b["walls"] if q not in towers]
+    if level >= HAND_FROM or by_hand(level):
+        b, place = read_hand(level)
+    else:
+        place = grid(level)
+        b = parse(reading(level))
+        look_under(level, b)
+        towers = [[q["r"], q["c"]] for q in b["boxes"] if q.get("tower")]
+        b["walls"] = [q for q in b["walls"] if q not in towers]
     image = Image.open(capture(level)).convert("RGB")
     for q in b["boxes"]:
-        if not q.get("tower"):
+        if not q.get("tower") and "dir" not in q:
             q["dir"] = side_of_box(b, q, image, place)
     if level >= 500:  # the level that introduces them
         for q in b["cats"]:
@@ -265,7 +429,7 @@ def colours_of(text):
     return [nearest(rgb) + ("*" if star == "true" else "") for rgb, star in re.findall(r"\(\[(\d+, \d+, \d+)\], (true|false)\)", line)]
 
 
-def look_under(level, b):
+def look_under(level, b, board_of=lambda picture: parse(read(picture))):
     """Gives each scratcher the cats and holes it hides, from the first picture taken after it broke."""
     guesses, b["holes"] = [h for h in b["holes"] if "guess" in h], [h for h in b["holes"] if "guess" not in h]
     blocks = [h for h in b["holes"] if h.get("hands")]
@@ -277,7 +441,7 @@ def look_under(level, b):
     later = []
     for picture in sorted((SOLVER / "debug").glob(f"L{level:03}_surprise*.raw")):
         try:
-            later.append(parse(read(picture)))
+            later.append(board_of(picture))
         except Unreadable:
             pass
     known = [shape_of(h) for h in b["holes"]]
@@ -361,6 +525,13 @@ def plays(level, place):
 
 def new_plan(level, b):
     """A plan made now by the solver, which gets told what lies under the scratchers."""
+    if level >= HAND_FROM or by_hand(level):
+        # The solver project's own program knows the newest pieces, and reads the start picture by itself.
+        try:
+            run = subprocess.run([DRAFTER, "drags", capture(level)], capture_output=True, text=True, cwd=SOLVER, timeout=40)
+        except subprocess.TimeoutExpired:
+            return []
+        return [way(read_hand(level)[1], True, drags_of(run.stdout), [])]
     colours, lines = colours_of(reading(level)), []
 
     def number(k):
