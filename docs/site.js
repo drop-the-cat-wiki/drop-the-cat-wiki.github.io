@@ -1931,7 +1931,48 @@ const exported = {
 };
 return {default: exported};
 })();
-const module15 = (() => { // pieces/rope.js
+const module15 = (() => { // pieces/sandcastle.js
+// Sand with a castle on it, which never moves (level 700). For the rules it is wall: board.castles only lists which of
+// the walls are drawn this way.
+const {CELL} = module6;
+const sand = module14.default;
+
+const CASTLE =
+  '<g stroke="#8a6f4e" stroke-width="3" stroke-linejoin="round" fill="#b9a383">' +
+  '<path d="M-30 24V-2h9v7h8v-7h9v26ZM4 24V-2h9v7h8v-7h9v26Z"/><path d="M-14 24V-18h7v8h5v-8h4v8h5v-8h7v42Z"/>' +
+  '<path d="M-6 24V13a6 7 0 0 1 12 0v11Z" fill="#7a6244"/><path d="M0-18V-36" fill="none"/><path d="M1-36l15 5-15 6Z" fill="#e8413c"/></g>';
+
+// The cells that hang together.
+function blocks(cells) {
+  const left = [...cells],
+    out = [];
+  while (left.length) {
+    const block = [left.shift()];
+    for (const [r, c] of block)
+      for (let i = left.length - 1; i >= 0; i--)
+        if (Math.abs(left[i][0] - r) + Math.abs(left[i][1] - c) === 1) block.push(...left.splice(i, 1));
+    out.push(block);
+  }
+  return out;
+}
+
+const exported = {
+  name: 'sandcastle',
+  on: board => !!board.castles?.length,
+  floor: board =>
+    blocks(board.castles ?? [])
+      .map((cells, i) => {
+        // In the middle of the block, or on the cell nearest to it if the middle lies outside.
+        const mean = [0, 1].map(k => cells.reduce((n, q) => n + q[k], 0) / cells.length),
+          far = ([r, c]) => Math.hypot(r - mean[0], c - mean[1]),
+          [r, c] = cells.some(q => far(q) < 0.75) ? mean : cells.reduce((a, q) => (far(q) < far(a) ? q : a));
+        return sand.ground({sand: true, cells}, 'castle' + i + cells[0].join('-')) + `<g transform="translate(${c * CELL + 50} ${r * CELL + 50})">${CASTLE}</g>`;
+      })
+      .join(''),
+};
+return {default: exported};
+})();
+const module16 = (() => { // pieces/rope.js
 // Striped floor with a rope across it. It cannot be moved, and is gone once enough cats with scissors
 // of its colour have been taken.
 // hole.rope: {key: colour, n: strands left}. cat.cut: the colour of the scissors it holds.
@@ -2004,7 +2045,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module16 = (() => { // pieces/scratcher.js
+const module17 = (() => { // pieces/scratcher.js
 // A scratching board. It cannot be moved, and is gone once enough cats with a paw have been taken.
 // hole.hands: how many it still needs. cat.key: 'hand' marks such a cat.
 // hole.under: {cats, holes} hidden below it, which join the board when it breaks.
@@ -2055,7 +2096,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module17 = (() => { // pieces/ice-hole.js
+const module18 = (() => { // pieces/ice-hole.js
 // A frozen hole. It cannot be moved, and melts by one each time any hole is full. In a layered hole every layer counts.
 // hole.ice: how many holes or layers still have to be filled.
 const {outline, ring, number, perCell} = module9;
@@ -2091,7 +2132,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module18 = (() => { // pieces/dynamite.js
+const module19 = (() => { // pieces/dynamite.js
 // Dynamite on a hole. Each time another hole is full its number goes down by one, and at zero the level is lost.
 // hole.dynamite: how many other holes set it off.
 const {number} = module9;
@@ -2126,7 +2167,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module19 = (() => { // pieces/hidden-hole.js
+const module20 = (() => { // pieces/hidden-hole.js
 // A grey hole that does not show its colour until enough holes have been filled. It can be moved, but takes no cat until then.
 // hole.hidden: how many holes or layers still have to be filled.
 const {number, outline, perCell, ring} = module9;
@@ -2163,7 +2204,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module20 = (() => { // pieces/axis-lock.js
+const module21 = (() => { // pieces/axis-lock.js
 // A fish bone on a hole or a sand block: it can only be dragged along the bone.
 // hole.axis: 'v' (up and down) or 'h' (left and right).
 
@@ -2199,7 +2240,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module21 = (() => { // pieces/cat-gate.js
+const module22 = (() => { // pieces/cat-gate.js
 // Fences on some edges of a hole. No cat gets in over a fence.
 // hole.gates: [[y, x, side], ...] with the cell inside the hole and 'up', 'down', 'left' or 'right'.
 const {CELL, SIDES} = module6;
@@ -2241,7 +2282,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module22 = (() => { // pieces/key-and-lock.js
+const module23 = (() => { // pieces/key-and-lock.js
 // A chained hole. It cannot be moved until enough cats with a key of its colour have been taken.
 // hole.lock: {key: colour, n: keys still missing}. cat.key: the colour of the key it holds.
 const {CELL, inkOf} = module6;
@@ -2286,7 +2327,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module23 = (() => { // pieces/combined.js
+const module24 = (() => { // pieces/combined.js
 // Holes sewn together: they move as one until one of them closes.
 // board.ties: [[hole, hole], ...]
 const {CELL, SIDES} = module6;
@@ -2324,7 +2365,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module24 = (() => { // pieces/box.js
+const module25 = (() => { // pieces/box.js
 // A box at the edge of the board. Its cats jump out one by one when a hole of the right colour stops in front of it.
 // box: {r, c, dir, queue}. r and c are the cell in front of it, dir is the side of that cell it stands on.
 // queue: [{k, key, cut}, ...] with the front cat first. A cat without k is one nobody has seen yet.
@@ -2395,7 +2436,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module25 = (() => { // pieces/cat-tower.js
+const module26 = (() => { // pieces/cat-tower.js
 // A tower on the board with cats queueing on it. They jump into a matching hole on any side, also without a drag.
 // box: {r, c, tower: true, queue}. Nothing can move onto its cell. The queue is that of box.js.
 const {SIDES} = module6;
@@ -2437,7 +2478,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module26 = (() => { // pieces/angry-cat.js
+const module27 = (() => { // pieces/angry-cat.js
 // A cat with a countdown. The level is lost if it is still there when the time is up.
 // cat.angry: seconds left.
 const {number} = module9;
@@ -2468,7 +2509,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module27 = (() => { // pieces/extra-time-cat.js
+const module28 = (() => { // pieces/extra-time-cat.js
 // A cat with a stopwatch. Dropping it adds seconds to the level's timer, which the boards here do not have.
 // cat.clock: the seconds, one of 5, 10, 15, 20, 25 and 30.
 const {picture} = module12;
@@ -2487,7 +2528,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module28 = (() => { // pieces/frozen-cat.js
+const module29 = (() => { // pieces/frozen-cat.js
 // A cat in a block of ice. No hole can take it, and it is in the way of every hole, until enough other cats have fallen.
 // cat.ice: how many cats still have to fall. Cats out of boxes and towers count too.
 const {number} = module9;
@@ -2514,7 +2555,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module29 = (() => { // pieces/rocat.js
+const module30 = (() => { // pieces/rocat.js
 // Star blocks on the floor, all of one colour, that a rocket of that colour clears. A cat that holds a rocket is a
 // Rocat: when it falls into a hole, its rocket flies and takes one rocket's worth off every block group of its colour.
 // hole.rocket: {key: colour, n: rockets left}. cat.rocket: the colour of the rocket it holds.
@@ -2575,7 +2616,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module30 = (() => { // pieces/hidden-cat.js
+const module31 = (() => { // pieces/hidden-cat.js
 // A cat whose colour is hidden under a grey "?" (level 800). For the rules it is a cat of its true colour, which is
 // its letter in the map; the board only draws it grey. Its card: "If a hole of the same color is placed near it, the
 // hidden cat appears and drops into the hole." The board does not reveal it yet: how near "near" is has not been measured.
@@ -2595,7 +2636,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module31 = (() => { // pieces/carrier.js
+const module32 = (() => { // pieces/carrier.js
 // A cat in a bowl beside its hole (level 850 on). hole.bowl: {k, dr, dc, key?}: the cat's colour, where its bowl stands
 // from the hole's r, c (dr, dc), and a key it holds. The bowl has the colour of its hole and moves with it. The rules of
 // falling are in game.js. When the hole is full first, the bowl goes and the cat stays on the floor where the bowl was
@@ -2637,7 +2678,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module32 = (() => { // pieces/lockdown.js
+const module33 = (() => { // pieces/lockdown.js
 // A hole with a golden rim (level 900 on). When its last cat has fallen it does not leave: it stays where it is as a
 // golden plate, and is a wall from then on. hole.lockdown marks such a hole.
 const {CELL} = module6;
@@ -2675,7 +2716,7 @@ const exported = {
 };
 return {default: exported};
 })();
-const module33 = (() => { // pieces/index.js
+const module34 = (() => { // pieces/index.js
 // Every piece that can stand on a board, one file each. The file is named after the piece's page in content/pieces/.
 //
 // To add a piece: write its file, add it to PIECES, and write its page. Rules, drawing, the map notation, the
@@ -2727,24 +2768,25 @@ const barricade = module10.default;
 const layer = module11.default;
 const star = module13.default;
 const sand = module14.default;
-const rope = module15.default;
-const scratcher = module16.default;
-const iceHole = module17.default;
-const dynamite = module18.default;
-const hiddenHole = module19.default;
-const axisLock = module20.default;
-const catGate = module21.default;
-const keyAndLock = module22.default;
-const combined = module23.default;
-const box = module24.default;
-const catTower = module25.default;
-const angryCat = module26.default;
-const extraTimeCat = module27.default;
-const frozenCat = module28.default;
-const rocat = module29.default;
-const hiddenCat = module30.default;
-const carrier = module31.default;
-const lockdown = module32.default;
+const sandcastle = module15.default;
+const rope = module16.default;
+const scratcher = module17.default;
+const iceHole = module18.default;
+const dynamite = module19.default;
+const hiddenHole = module20.default;
+const axisLock = module21.default;
+const catGate = module22.default;
+const keyAndLock = module23.default;
+const combined = module24.default;
+const box = module25.default;
+const catTower = module26.default;
+const angryCat = module27.default;
+const extraTimeCat = module28.default;
+const frozenCat = module29.default;
+const rocat = module30.default;
+const hiddenCat = module31.default;
+const carrier = module32.default;
+const lockdown = module33.default;
 
 const PIECES = [
   colorPath,
@@ -2752,6 +2794,7 @@ const PIECES = [
   layer,
   star,
   sand,
+  sandcastle,
   rope,
   scratcher,
   iceHole,
@@ -2787,7 +2830,7 @@ const piecesOn = board =>
   PIECES.filter(p => (p.on ? p.on(board) : board.holes.some(h => p.applies(h)))).map(p => p.name);
 return {PIECES, hooks, boxKind, piecesOn};
 })();
-const module34 = (() => { // board/game.js
+const module35 = (() => { // board/game.js
 // The rules of the game, without any drawing. Also runs in node, where the build uses it to check every board.
 //
 // A board is plain data:
@@ -2800,7 +2843,7 @@ const module34 = (() => { // board/game.js
 // Pieces add their own fields to these. Each file in pieces/ describes the fields it adds.
 const {SIDES, sideOf} = module6;
 const {BOOSTERS} = module7;
-const {hooks, boxKind} = module33;
+const {hooks, boxKind} = module34;
 
 class Game {
   constructor(board) {
@@ -3026,8 +3069,8 @@ class Game {
 }
 return {Game};
 })();
-const module35 = (() => { // draw/cat.js
-const {hooks} = module33;
+const module36 = (() => { // draw/cat.js
+const {hooks} = module34;
 const {picture} = module12;
 
 const face = q => hooks('face').map(f => f(q)).find(Boolean) ?? picture(q.k[0]);
@@ -3042,9 +3085,9 @@ const drawCat = q =>
     .join('')}</g>`;
 return {held, drawCat};
 })();
-const module36 = (() => { // draw/hole.js
+const module37 = (() => { // draw/hole.js
 const {CELL, inkOf} = module6;
-const {hooks} = module33;
+const {hooks} = module34;
 const {layoutOf, number, outline, ring} = module9;
 
 const first = (name, ...args) => {
@@ -3100,13 +3143,13 @@ function drawHole(h, id = 'x') {
 }
 return {drawHole};
 })();
-const module37 = (() => { // draw/scene.js
+const module38 = (() => { // draw/scene.js
 // Puts a whole board together.
 const {CELL} = module6;
-const {Game} = module34;
-const {hooks, boxKind} = module33;
-const {drawCat, held} = module35;
-const {drawHole} = module36;
+const {Game} = module35;
+const {hooks, boxKind} = module34;
+const {drawCat, held} = module36;
+const {drawHole} = module37;
 const {outline} = module9;
 
 // Everything on the board that can move or change, from the lowest to the topmost: [key, svg, x, y].
@@ -3141,7 +3184,9 @@ function backdrop(game, kind = '') {
   const b = game.b,
     cells = [],
     [wall, edge, side] = FRAME[kind] ?? FRAME[''],
-    inside = new Set(b.walls.map(q => q + ''));
+    // Sandcastles are walls to the rules, but they stand on the floor.
+    castles = new Set((b.castles ?? []).map(q => q + '')),
+    inside = new Set(b.walls.map(q => q + '').filter(q => !castles.has(q)));
   for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) if (!inside.has(r + ',' + c)) cells.push([r, c]);
   const ring = outline(cells, 28, 28),
     at = (d, y, rest) => `<path d="${d}" transform="translate(0 ${y})" ${rest}/>`,
@@ -3185,7 +3230,7 @@ function svg(board, {kind = '', id = 'x', label = 'A board', arrow = ''} = {}) {
 }
 return {items, ground, backdrop, view, svg};
 })();
-const module38 = (() => { // board/svg-element.js
+const module39 = (() => { // board/svg-element.js
 function svgElement(tag, attributes = {}) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const name in attributes) el.setAttribute(name, attributes[name]);
@@ -3193,13 +3238,13 @@ function svgElement(tag, attributes = {}) {
 }
 return {svgElement};
 })();
-const module39 = (() => { // board/effects.js
+const module40 = (() => { // board/effects.js
 // Animations of a board. The times are measured in a 30 fps recording of the game; the movements themselves are in
 // styles/60-motion.css, which gets its times from here as CSS variables.
 const {CELL, inkOf} = module6;
-const {drawCat} = module35;
+const {drawCat} = module36;
 const {picture} = module12;
-const {svgElement} = module38;
+const {svgElement} = module39;
 const {play} = module4;
 
 // All in milliseconds.
@@ -3397,15 +3442,15 @@ function firework(x, y, size, wait) {
 }
 return {Effects};
 })();
-const module40 = (() => { // board/player.js
+const module41 = (() => { // board/player.js
 // A board on the page: shows a Game as SVG, keeps it up to date, and lets the visitor drag the holes.
 const {CELL} = module6;
-const {Game} = module34;
-const {hooks} = module33;
-const {backdrop, items, view} = module37;
-const {drawHole} = module36;
-const {Effects} = module39;
-const {svgElement} = module38;
+const {Game} = module35;
+const {hooks} = module34;
+const {backdrop, items, view} = module38;
+const {drawHole} = module37;
+const {Effects} = module40;
+const {svgElement} = module39;
 const {play} = module4;
 
 let count = 0;
@@ -3681,9 +3726,9 @@ function shake(el) {
 }
 return {Player};
 })();
-const module41 = (() => { // board/map.js
+const module42 = (() => { // board/map.js
 // Reads boards written as a small map in the front matter of an entry. CONTRIBUTING.md explains the notation to authors.
-const {PIECES} = module33;
+const {PIECES} = module34;
 
 const TILES = new Map(PIECES.filter(p => p.tile).map(p => [p.tile.char, p.tile.make]));
 const wordsFor = what => Object.assign({}, ...PIECES.map(p => p.words?.[what]));
@@ -3761,21 +3806,21 @@ function connected(rows, r, c, seen) {
 }
 return {parseMap};
 })();
-const module42 = (() => { // board/index.js
+const module43 = (() => { // board/index.js
 // What the pages, the build and the tools use of the board code.
 const {NAMES} = module6;
-const {Game} = module34;
-const {Player} = module40;
+const {Game} = module35;
+const {Player} = module41;
 const {BOOSTERS} = module7;
-const {piecesOn} = module33;
-const {parseMap} = module41;
-const {ground, items, svg} = module37;
+const {piecesOn} = module34;
+const {parseMap} = module42;
+const {ground, items, svg} = module38;
 return {NAMES, Game, Player, BOOSTERS, piecesOn, parseMap, ground, items, svg};
 })();
-const module43 = (() => { // site/demo.js
+const module44 = (() => { // site/demo.js
 // The boards to play with on the pages of the entries.
 const {$, $$} = module0;
-const {BOOSTERS, Player} = module42;
+const {BOOSTERS, Player} = module43;
 
 // A demo that is over (won or lost) starts again by itself after this many milliseconds, for the next reader.
 const AGAIN_AFTER = 4000;
@@ -3826,7 +3871,7 @@ function demo(el) {
 }
 return {initDemos};
 })();
-const module44 = (() => { // site/level-list.js
+const module45 = (() => { // site/level-list.js
 // The filters on the page with all levels. The chosen ones are kept in the address, so that a filtered list can be shared.
 const {$, $$} = module0;
 
@@ -3874,10 +3919,10 @@ function fromAddress() {
 }
 return {initLevelList};
 })();
-const module45 = (() => { // site/level.js
+const module46 = (() => { // site/level.js
 // The page of one level: steps through the solution, or lets the visitor play the board.
 const {$, $$} = module0;
-const {Game, NAMES, Player} = module42;
+const {Game, NAMES, Player} = module43;
 
 const PAUSE = 1100; // ms between two steps of "Play"
 // After the last step, the replay goes back to the start by itself after this many milliseconds.
@@ -4052,14 +4097,14 @@ function wayInWords(steps) {
 }
 return {initLevel};
 })();
-const module46 = (() => { // site/index.js
+const module47 = (() => { // site/index.js
 // The script of every page. Each part looks for its own elements and does nothing on pages without them.
 const {initSearch} = module2;
 const {initMenu} = module3;
 const {initSound} = module5;
-const {initDemos} = module43;
-const {initLevelList} = module44;
-const {initLevel} = module45;
+const {initDemos} = module44;
+const {initLevelList} = module45;
+const {initLevel} = module46;
 
 initSearch();
 initMenu();
