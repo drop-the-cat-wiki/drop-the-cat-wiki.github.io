@@ -176,7 +176,13 @@ def under_scratcher(b, colour, i):
     b["holes"][int(i)]["guess"] = True
 
 
+def carried(b, colour):
+    # A cat in a bowl that moves with its hole (level 850 on). The wiki's solver does not know the bowl, so no solution can be checked.
+    raise Unreadable("a hole carries a cat in a bowl, which the wiki's solver does not know yet")
+
+
 LINES = [(re.compile(pattern), read) for pattern, read in [
+    (r"hole \d+ carries the cat", carried),
     (r"hole \d+: (\S) at row (\d+) col (\d+), \d+ cells, needs (\d+)(.*)", hole),
     (r"cells (\d+): (.*)", cells),
     (r"fence on hole (\d+): (\w+) of its cell (\d+),(\d+)", fence),
