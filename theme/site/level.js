@@ -148,15 +148,20 @@ function replay(board, solution) {
     const game = new Game(states.at(-1).b),
       hole = game.b.holes[h],
       {k, sand} = hole,
-      before = game.left;
+      plate = k === 'm', // a cheese-covered hole
+      mice = () => game.b.cats.filter(q => q.k === 'm' && !q.gone).length,
+      before = game.left,
+      miceBefore = mice();
     game.drag(h, d);
-    const cats = before - game.left,
-      name = NAMES[k[0]];
+    const mouse = miceBefore - mice(),
+      cats = before - game.left - mouse,
+      name = NAMES[k[0]],
+      got = [mouse ? 'the mouse' : '', cats ? `${cats} cat${cats > 1 ? 's' : ''}` : ''].filter(Boolean);
     states.push(game);
     texts.push({
-      icon: sand ? '' : `<img src="img/cat-${k[0]}.svg" alt="">`,
-      what: `${sand ? 'Sand' : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
-      result: cats ? ` (${cats} cat${cats > 1 ? 's' : ''}${hole.gone ? ', done' : ''})` : '',
+      icon: sand || plate ? '' : `<img src="img/cat-${k[0]}.svg" alt="">`,
+      what: `${sand ? 'Sand' : plate ? 'Cheese plate' : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
+      result: got.length ? ` (${got.join(', ')}${hole.gone ? ', done' : ''})` : '',
     });
   }
   return {states, texts};

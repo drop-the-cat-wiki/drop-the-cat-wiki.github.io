@@ -4,7 +4,7 @@ import {inkOf} from '../constants.js';
 
 export default {
   name: 'layer',
-  applies: h => h.layers?.length > 0,
+  applies: h => h.layers?.length > (h.k === 'm' ? 1 : 0),
   refill(h) {
     const next = h.layers.shift();
     if (!next) return false;

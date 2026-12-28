@@ -26,6 +26,9 @@ export const INK = {
   g: ['#bbeb13', '#2f5813', '#599106', '#25460f'],
   y: ['#ffe74a', '#8b5608', '#cf8b03', '#623c06'],
   o: ['#f59b3a', '#6a3210', '#af4703', '#481e05'],
+  // Not a colour of cat: the mouse, and the cheese plate that only takes the mouse (level 1000). The outline is the
+  // colour by which the reader tells the two.
+  m: ['#ffffff', '#4d515a', '#eef0f2', '#c9ced4'],
 };
 export const inkOf = k => INK[k[0]];
 

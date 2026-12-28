@@ -68,6 +68,7 @@ import rocat from './rocat.js';
 import hiddenCat from './hidden-cat.js';
 import carrier from './carrier.js';
 import lockdown from './lockdown.js';
+import cheese from './cheese-and-mouse.js';
 
 export const PIECES = [
   colorPath,
@@ -94,6 +95,7 @@ export const PIECES = [
   hiddenCat,
   carrier,
   lockdown,
+  cheese,
 ];
 
 const found = new Map();

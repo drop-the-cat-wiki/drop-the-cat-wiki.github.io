@@ -637,7 +637,7 @@ def solve(read):
 def main():
     facts = json.loads((SOLVER / "wiki/levels.json").read_text())
     levels = json.loads(LEVELS.read_text()) if LEVELS.exists() else {}
-    captured = sorted(int(f.name[1:4]) for f in (SOLVER / "evidence").glob("L[0-9][0-9][0-9]_start.png"))
+    captured = sorted(int(m[1]) for f in (SOLVER / "evidence").glob("L*_start.png") if (m := re.fullmatch(r"L(\d+)_start\.png", f.name)))
     asked = [int(a) for a in sys.argv[1:] if a.isdigit()]
     todo = asked or [n for n in captured if "--all" in sys.argv or not levels.get(str(n), {}).get("solution")]
 

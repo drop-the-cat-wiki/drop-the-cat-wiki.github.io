@@ -68,7 +68,7 @@ export class Player {
     }
 
     const fell = this.game.fell.splice(0);
-    if (lively) for (const cat of fell) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
+    if (lively) for (const cat of fell.filter(q => q.k !== 'm')) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
 
     for (const [key, node] of this.nodes) {
       if (seen.has(key)) continue;

@@ -31,7 +31,7 @@ def facts(site, n, level):
         "Time limit": level["time"] or "Not noted yet",
         "Board": f'{board["w"]} × {board["h"]}',
         "Holes": sum(not h.get("sand") and not h.get("hands") for h in board["holes"]) + sum(len(u["holes"]) for u in hidden),
-        "Cats": len(board["cats"]) + sum(len(b["queue"]) for b in board["boxes"]) + sum(len(u["cats"]) for u in hidden),
+        "Cats": sum(q["k"] != "m" for q in board["cats"]) + sum(len(b["queue"]) for b in board["boxes"]) + sum(len(u["cats"]) for u in hidden),
     }
     if "solution" in level:
         rows["Solution"] = f'{len(level["solution"])} drags'
