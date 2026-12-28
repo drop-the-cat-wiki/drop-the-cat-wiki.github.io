@@ -54,6 +54,8 @@ All three kinds follow the same rules and pay the same 40 coins. The list of [[l
 | Icon | From level | What it is |
 |---|---|---|
 | Clouds | 30 | [[heavenchase]] |
+| Lava | Seen at 930 | [[lavachase]] |
+| Pharaoh cat | Seen at 930 | [[meowseum-dig]] |
 | Blue bar with a golden fish | 35 | [[smelt-festival]] |
 | Blue cooking pot | 45 | [[meow-chef]] |
 | White cat with balloons | 50 | [[sky-catstle]] |

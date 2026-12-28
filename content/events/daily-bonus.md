@@ -36,7 +36,9 @@ After your pick, all nine cats turn over, so you see what the others held. You g
 | Red | 200 coins | 15 minutes of unlimited lives |
 | Calico | 2 [[balloon|Balloons]] | 1 brown [[card-collection|card pack]] |
 
-Both days had 50, 100, 200 and 300 coins, and 15 minutes, 30 minutes and 1 hour of unlimited lives. The other two rewards were different.
+On 28 December we picked the black cat and got a [[rocket]]. The other eight held 50, 100 and 200 coins, two kinds of card pack, a Time Freeze, and 15 and 30 minutes of unlimited lives.
+
+On 26 and 27 December both days had 50, 100, 200 and 300 coins, and 15 minutes, 30 minutes and 1 hour of unlimited lives. The other two rewards were different.
 
 :::unknown
 Which other rewards can turn up, and at what time of day a new bonus is ready.

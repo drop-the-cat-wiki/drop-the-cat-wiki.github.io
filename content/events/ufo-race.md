@@ -16,12 +16,22 @@ facts:
 
 - Joining is free, and **Start** gives you 30 minutes of [[unlimited-lives]].
 - Five players race, you among them.
-- The chest of stage 1 holds 100 [[coins]], 15 minutes of unlimited lives and one blue [[card-collection|card pack]]. Tap the **i** on the chest to see it.
+- Tap the **i** on a chest to see what it holds.
+
+| Stage | Levels to beat | Chest |
+|---|---|---|
+| 1 | 3 | 100 [[coins]], 15 minutes of unlimited lives, a blue [[card-collection|card pack]] |
+| 2 | 5 | 300 coins, 45 minutes of unlimited lives, a green card pack |
+| 3 | 7 | 500 coins, 1 hour of unlimited lives, a [[time-freeze|Time Freeze]], a [[balloon|Balloon]], a [[churu|Churu]], a purple card pack |
+
+Each new stage has its own card with a **Start** button. After the third the card says "You completed all races!" We won all three on 28 December 2026, once.
+
+![The chest of stage 3](ufo-race-chest)
 
 :::tip
 The lives start at once, so join when you are about to play.
 :::
 
 :::unknown
-The chests of stages 2 and 3, and what the players who come second or later get.
+What the players who come second or later get.
 :::

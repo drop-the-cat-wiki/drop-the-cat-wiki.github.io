@@ -21,6 +21,10 @@ The **Piggy Bank** collects coins while you win levels. It showed 100 coins when
 - The game says you can open it and withdraw your coins at any time.
 - Close it with the red X.
 
+## When it is full
+
+On 28 December, around level 896, a card opened by itself: "Your Piggy Bank is completely full! Let's break it now!" It showed 1500 coins and a countdown of just under 12 hours. Breaking it is a paid offer. We have seen this once.
+
 :::cost
 Taking the coins out is a purchase: the game speaks of "the most Coins for your money". We did not press **Continue**, so we have not seen the price.
 :::

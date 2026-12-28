@@ -115,7 +115,7 @@ The row on the right belongs to people who buy the pass.
 
 ## Bonus Bank
 
-Below the last tier is the **Bonus Bank**, with a coin bar. It read 700 of 10,000 for us, and 3200 at level 544. The game says: "Activate DELUXE PASS to unlock the Bonus Bank at the end of the stages!" The free row does not open it.
+Below the last tier is the **Bonus Bank**, with a coin bar. It read 700 of 10,000 for us, 3200 at level 544, and was full at 10,000 on 28 December, still locked. The game says: "Activate DELUXE PASS to unlock the Bonus Bank at the end of the stages!" The free row does not open it.
 
 The shop's card for the pass shows a heart with 5 turning into a heart with 8, so a bought pass probably raises the most [[lives]] you can hold to 8.
 
