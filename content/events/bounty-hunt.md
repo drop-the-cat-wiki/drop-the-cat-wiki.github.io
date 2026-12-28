@@ -38,4 +38,5 @@ The number in brackets is the rats the mission pays. **Reach Step** shows the fi
 
 - Tap a green mission to collect its rats. They are not added until you do.
 - The stages are not locked. You can collect from stage 3 before stage 1 is done.
+- The red X asks **Quit BountyHunt?** Quit only leaves the page and takes you back to the home screen.
 - All 25 missions together pay exactly 3000 rats, so the gold chest needs every one of them, the ten adverts too. Without the adverts you can reach 2250, which is enough for the purple chest.
