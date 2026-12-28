@@ -16,7 +16,7 @@ A **sandcastle** is a block of [[sand]] with a little castle built on it. We fir
 - On the board it is drawn as sand, with the castle in the middle of the block. On level 700 the block is a square of four cells.
 - When level 700 is won, the game shows **You have unlocked the Sandcastle**, and under it: *Sand block has been stopped by the sandcastle!*
 
-- **It cannot be dragged.** On [[level 701]] we dragged the block towards free floor five times, and it never moved. Plan around it as if it were a wall.
+- **It cannot be dragged.** On [[level 701]] we dragged the block towards free floor five times, and it never moved. [[level 907]] showed the same. Plan around it as if it were a wall.
 
 :::unknown
 Whether anything in a level can take a sandcastle away or set its sand free.
