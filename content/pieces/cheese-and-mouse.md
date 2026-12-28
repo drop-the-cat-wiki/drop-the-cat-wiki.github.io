@@ -17,7 +17,19 @@ A **cheese-covered hole** is a [[hole]] under a white plate with a piece of chee
 - Move it over the mouse. The cheese and the mouse are gone at once.
 - The covered hole takes the mouse first. Only then does it show its real colour and number.
 - What is left is an ordinary hole of the same shape, with its full number. On level 1000 it was a purple hole for 4 cats, two cells by two.
-- We have seen plates of two cells by two (levels 1000, 1001 and 1004), of two cells in a row (level 1002) and in the shape of an L (level 1003).
+- Plates come in several shapes. Up to level 1050 we have seen these:
+
+| Plate | First seen on |
+|---|---|
+| Two cells by two | [[level 1000]] |
+| Two cells side by side | [[level 1002]] |
+| An L | [[level 1003]] |
+| A plus | [[level 1005]] |
+| Three cells, one above the other | [[level 1006]] |
+| Two cells, one above the other | [[level 1022]] |
+| A T | [[level 1047]] |
+
+- No level up to 1050 had more than one plate.
 
 :::tip
 The plate does not show the colour of the hole. On level 1000 there was one hole and one colour of cat, so there was nothing to guess.
