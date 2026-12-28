@@ -34,7 +34,7 @@
 //     onCat(cat)                 anything else on a cat that stands on the floor
 //     margins(board, margins)    make room outside the board: {left, right, top, bottom}
 //     floor(board)               on the floor, under everything else
-//     extras(board)              more things to draw: [[key, svg, x, y], ...]
+//     extras(board, {cat})       more things to draw: [[key, svg, x, y], ...]; cat(q) draws a cat
 //   Boxes of waiting cats
 //     isBox(box)                 is it this kind of box?
 //     doors(box), entry(box, door), alwaysOpen     where cats jump to, from which side, and if they also do unasked
@@ -65,6 +65,7 @@ import extraTimeCat from './extra-time-cat.js';
 import frozenCat from './frozen-cat.js';
 import rocat from './rocat.js';
 import hiddenCat from './hidden-cat.js';
+import carrier from './carrier.js';
 
 export const PIECES = [
   colorPath,
@@ -88,6 +89,7 @@ export const PIECES = [
   frozenCat,
   rocat,
   hiddenCat,
+  carrier,
 ];
 
 const found = new Map();

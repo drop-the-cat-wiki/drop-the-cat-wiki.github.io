@@ -115,6 +115,7 @@ function canEnd(g) {
     ...g.b.cats.filter(q => !q.gone),
     ...g.b.holes.flatMap(h => h.under?.cats ?? []),
     ...g.b.boxes.flatMap(b => b.queue),
+    ...g.b.holes.filter(h => !h.gone && h.bowl).map(h => h.bowl), // a cat in a bowl waits for its hole
   ];
   for (const q of waiting) q.k ? count(q.k, -1) : unknown.push(q);
   const free = Object.keys(places).filter(k => places[k] > 0);

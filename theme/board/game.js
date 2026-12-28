@@ -44,6 +44,7 @@ export class Game {
   get left() {
     return (
       this.b.cats.filter(c => !c.gone).length +
+      this.b.holes.filter(h => !h.gone && h.bowl).length +
       this.b.boxes.reduce((n, b) => n + b.queue.length, 0) +
       this.b.holes.reduce((n, h) => n + hooks('hidden').reduce((m, hidden) => m + hidden(h), 0), 0)
     );
@@ -71,7 +72,20 @@ export class Game {
     return !hooks('refuses').some(refuses => refuses(h, y, x, side));
   }
 
+  // The hole whose bowl stands on this cell, or -1.
+  bowlAt(r, c) {
+    return this.b.holes.findIndex(h => !h.gone && h.bowl && h.r + h.bowl.dr === r && h.c + h.bowl.dc === c);
+  }
+
+  // The cat in a hole's bowl, as it is when it stands on (r, c). `bowl` says which hole it leaves.
+  bowlCat(j, r, c) {
+    const {k, key} = this.b.holes[j].bowl;
+    return {k, r, c, bowl: j, ...(key ? {key} : {})};
+  }
+
   // Moves a hole and its group by one cell. Returns false and changes nothing if something is in the way.
+  // A cat in a bowl moves with its hole. It falls into the hole it reaches if that hole has its colour, whichever of the
+  // two moves, and a fence on that side blocks it. Then its bowl goes.
   step(i, dr, dc) {
     const group = this.group(i),
       ahead = sideOf(dr, dc),
@@ -84,6 +98,12 @@ export class Game {
         const r = h.r + y + dr,
           c = h.c + x + dc;
         if (!this.floor(r, c) || hooks('bars').some(bars => bars(this.b, h, r, c))) return false;
+        const carried = this.bowlAt(r, c);
+        if (carried >= 0 && !group.includes(carried)) {
+          if (h.sand || this.b.holes[carried].bowl.k !== h.k || this.shut(h) || ++count > h.need || !this.open(h, y, x, ahead)) return false;
+          caught.push([j, this.bowlCat(carried, r, c)]);
+          continue;
+        }
         const other = this.holeAt(r, c);
         if (other >= 0 && !group.includes(other)) return false;
         const cat = this.catAt(r, c);
@@ -92,6 +112,30 @@ export class Game {
         if (++count > h.need || !this.open(h, y, x, ahead)) return false;
         caught.push([j, cat]);
       }
+      if (h.bowl) {
+        // The bowl itself: where it goes, a hole of its colour may take the cat, or it is blocked.
+        const r = h.r + h.bowl.dr + dr,
+          c = h.c + h.bowl.dc + dc;
+        if (!this.floor(r, c) || hooks('bars').some(bars => bars(this.b, h, r, c))) return false;
+        const other = this.holeAt(r, c);
+        // A cell of the moving group is left by the same move, so the bowl may go where its own hole was.
+        if (other >= 0 && group.includes(other)) continue;
+        if (other >= 0) {
+          const t = this.b.holes[other],
+            cat = this.bowlCat(j, r, c);
+          if (t.sand || cat.k !== t.k || this.shut(t) || caught.filter(([k]) => k === other).length >= t.need) return false;
+          if (!this.open(t, r - t.r, c - t.c, ahead)) return false;
+          caught.push([other, cat]);
+        } else {
+          const there = this.bowlAt(r, c);
+          if (this.catAt(r, c) || (there >= 0 && !group.includes(there))) return false;
+        }
+      }
+    }
+    // Where each bowl was before this step: a hole that is full first leaves its cat there.
+    for (const j of group) {
+      const h = this.b.holes[j];
+      if (h.bowl) h.bowlBefore = [h.r + h.bowl.dr, h.c + h.bowl.dc];
     }
     for (const j of group) {
       this.b.holes[j].r += dr;
@@ -101,9 +145,11 @@ export class Game {
       const h = this.b.holes[j];
       cat.gone = true;
       cat.by = j;
+      if (cat.bowl !== undefined) this.b.holes[cat.bowl].bowl = null;
       this.fell.push({k: cat.k, j, r: cat.r - h.r, c: cat.c - h.c});
       this.took(j, cat);
     }
+    for (const j of group) delete this.b.holes[j].bowlBefore;
     return true;
   }
 

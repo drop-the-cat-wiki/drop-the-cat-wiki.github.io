@@ -12,7 +12,7 @@ export function items(game, id) {
   const b = game.b;
   return [
     ...b.holes.flatMap((h, i) => (h.gone ? [] : [['h' + i, drawHole(h, id + i), h.c * CELL, h.r * CELL]])),
-    ...hooks('extras').flatMap(extras => extras(b)),
+    ...hooks('extras').flatMap(extras => extras(b, {cat: drawCat})),
     ...b.cats.flatMap((q, i) => (q.gone ? [] : [['c' + i, drawCat(q), q.c * CELL, q.r * CELL]])),
     ...b.boxes.map((q, i) => {
       const kind = boxKind(q),
