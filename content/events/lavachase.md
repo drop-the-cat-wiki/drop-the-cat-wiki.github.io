@@ -29,6 +29,10 @@ facts:
 
 After a free start we had 24 hours to beat 7 levels without failing. 100 players took part, and the winners share the 10,000 coins.
 
+## Winning
+
+After the seventh win the event says **Congratulations!** In our run 17 of the 100 players got through, so the 10,000 coins were shared and each got **588 [[coins]]**. Tap to take them.
+
 :::unknown
-We have seen this event start once. How it ends, what a failed level does and when it comes back are not known yet.
+We have played this event once. What a failed level does and when it comes back are not known yet.
 :::

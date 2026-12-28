@@ -28,6 +28,7 @@ TILES = {
     "lockdown-hole": ("L900_card", (405, 855, 685, 1135)),
     "lavachase": ("events_1228/lavachase_offer", (186, 786, 891, 1491)),
     "meowseum-dig": ("events_1228/relics_offer", (285, 750, 795, 1260)),
+    "heavenhold": ("collect/28_110251", (335, 665, 505, 835)),
     "barricade": ("L550_card", (395, 850, 685, 1140)),
     "card-collection": ("tour_home2", (912, 2192, 1066, 2346)), "settings": ("tour_home2", (958, 138, 1046, 226)),
     "smelt": ("tour_home2", (230, 318, 318, 406)),
