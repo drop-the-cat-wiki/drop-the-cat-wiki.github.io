@@ -49,6 +49,7 @@ import barricade from './barricade.js';
 import layer from './layer.js';
 import star from './star.js';
 import sand from './sand.js';
+import sandcastle from './sandcastle.js';
 import rope from './rope.js';
 import scratcher from './scratcher.js';
 import iceHole from './ice-hole.js';
@@ -74,6 +75,7 @@ export const PIECES = [
   layer,
   star,
   sand,
+  sandcastle,
   rope,
   scratcher,
   iceHole,

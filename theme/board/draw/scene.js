@@ -38,7 +38,9 @@ export function backdrop(game, kind = '') {
   const b = game.b,
     cells = [],
     [wall, edge, side] = FRAME[kind] ?? FRAME[''],
-    inside = new Set(b.walls.map(q => q + ''));
+    // Sandcastles are walls to the rules, but they stand on the floor.
+    castles = new Set((b.castles ?? []).map(q => q + '')),
+    inside = new Set(b.walls.map(q => q + '').filter(q => !castles.has(q)));
   for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) if (!inside.has(r + ',' + c)) cells.push([r, c]);
   const ring = outline(cells, 28, 28),
     at = (d, y, rest) => `<path d="${d}" transform="translate(0 ${y})" ${rest}/>`,

@@ -351,7 +351,14 @@ def from_hand(text, checked=False):
     return b, place
 
 
+# Hand boards that stand in for a piece the reader did not know then, and so must not be drawn: 750 has ropes where
+# the game has the star blocks and rockets of the first Rocat level.
+STOOD_IN = {750}
+
+
 def by_hand(level):
+    if level in STOOD_IN:
+        return None
     log = SOLVER / f"levels/L{level:03}.json"
     found = [h["board"] for h in json.loads(log.read_text()).get("by_hand", []) if h["at"] == 0] if log.exists() else []
     return found[-1] if found else None
@@ -376,6 +383,37 @@ def read_hand(level):
     return b, place
 
 
+# ---------- sandcastles ----------
+# A block of sand with a castle on it (level 700 on) never moves. The reader and the solver take it for wall, and so do
+# the rules here; `castles` only says which of the walls are to be drawn as sand with a castle.
+SAND, CASTLE = (230, 220, 197), (185, 163, 131)
+
+
+def share(image, place, r, c, y0, y1, x0, x1, rgb, tol):
+    """How much of a part of a cell has about this colour."""
+    left, top, pitch = place
+    part = image.crop((int(left + (c + x0) * pitch), int(top + (r + y0) * pitch), int(left + (c + x1) * pitch), int(top + (r + y1) * pitch)))
+    pixels = part.resize((12, 12), Image.NEAREST).load()
+    return sum(all(abs(a - v) <= tol for a, v in zip(pixels[x, y], rgb)) for x in range(12) for y in range(12)) / 144
+
+
+def has_castle(image, place, r, c):
+    # The castle stands in the middle of the block or of one arm, so perhaps across cells (see reader.rs).
+    return any(share(image, place, r, c, y + 0.3, y + 0.5, x + 0.35, x + 0.65, CASTLE, 12) > 0.4 for y in (0, 0.5) for x in (0, 0.5))
+
+
+def castles(b, image, place):
+    # A block that was read as sand, but has a castle: older boards took it for sand that can be dragged.
+    for h in list(b["holes"]):
+        if h.get("sand") and not any(k in h for k in ("rope", "rocket", "hands")) and any(has_castle(image, place, *q) for q in cells_on_board(h)):
+            i = b["holes"].index(h)
+            b["holes"].pop(i)
+            b["ties"] = [[j - (j > i) for j in tie] for tie in b["ties"] if i not in tie]
+            b["walls"] += [list(q) for q in sorted(cells_on_board(h))]
+    if found := [w for w in b["walls"] if share(image, place, *w, 0.05, 0.95, 0.05, 0.95, SAND, 20) > 0.1]:
+        b["castles"] = found
+
+
 # ---------- one level ----------
 def read_level(level):
     """Returns the board and the recorded plays, see `plays`."""
@@ -391,6 +429,8 @@ def read_level(level):
     for q in b["boxes"]:
         if not q.get("tower") and "dir" not in q:
             q["dir"] = side_of_box(b, q, image, place)
+    if level >= 700:  # the level that introduces them
+        castles(b, image, place)
     if level >= 500:  # the level that introduces them
         for q in b["cats"]:
             if n := seconds(image, place, q["r"], q["c"]):

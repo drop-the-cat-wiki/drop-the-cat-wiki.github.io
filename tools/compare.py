@@ -10,13 +10,18 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 from common import ROOT, capture, grid
+from import_levels import by_hand, draft, from_hand
 S = 120  # pixels of a cell in the sheet
 a = argparse.ArgumentParser(); a.add_argument("level", nargs="+"); a.add_argument("-o", default="compare.png"); a = a.parse_args()
 data = json.loads((ROOT / "data/levels.json").read_text())
 
 def game(n):
     """The board of a level cut out of its capture, with half a cell around it."""
+    # Where the reader gives up, a board written by hand or a draft still knows where the cells are.
     place = grid(int(n))
+    if not place:
+        try: place = from_hand(by_hand(int(n)) or draft(capture(int(n))), True)[1]
+        except Exception as e: print(f"level {n}: {e}")
     if not place: print(f"level {n}: left out, its capture cannot be read"); return None
     x, y, p = place; b = data[n]["board"]
     return Image.open(capture(int(n))).convert("RGB").resize(((b["w"] + 1) * S, (b["h"] + 1) * S), Image.BICUBIC, box=(max(0, x - p / 2), y - p / 2, min(1080, x + (b["w"] + .5) * p), y + (b["h"] + .5) * p))
