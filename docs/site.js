@@ -2595,7 +2595,49 @@ const exported = {
 };
 return {default: exported};
 })();
-const module31 = (() => { // pieces/index.js
+const module31 = (() => { // pieces/carrier.js
+// A cat in a bowl beside its hole (level 850 on). hole.bowl: {k, dr, dc, key?}: the cat's colour, where its bowl stands
+// from the hole's r, c (dr, dc), and a key it holds. The bowl has the colour of its hole and moves with it. The rules of
+// falling are in game.js. When the hole is full first, the bowl goes and the cat stays on the floor where the bowl was
+// before that move.
+const {CELL, inkOf} = module6;
+
+// The bowl from its own cell: the cat sits in it, and the front of the bowl covers its lower part. cat(q) draws the cat.
+const bowlSvg = (h, cat) => {
+  const [fill, line] = inkOf(h.k),
+    {k, key} = h.bowl;
+  return (
+    cat({k, ...(key ? {key} : {})}) +
+    `<path d="M12 60H88Q84 94 50 95Q16 94 12 60Z" fill="${fill}" stroke="${line}" stroke-width="5" stroke-linejoin="round"/>`
+  );
+};
+
+const exported = {
+  name: 'carrier',
+  on: board => board.holes.some(h => h.bowl),
+  extras: (board, {cat}) =>
+    board.holes.flatMap((h, i) =>
+      h.gone || !h.bowl ? [] : [['o' + i, bowlSvg(h, cat), (h.c + h.bowl.dc) * CELL, (h.r + h.bowl.dr) * CELL]],
+    ),
+  holeClosed(game, j) {
+    const h = game.b.holes[j];
+    if (!h.bowl) return;
+    const {k, key} = h.bowl,
+      [r, c] = h.bowlBefore ?? [h.r + h.bowl.dr, h.c + h.bowl.dc];
+    game.b.cats.push({r, c, k, ...(key ? {key} : {})});
+    h.bowl = null;
+  },
+  words: {
+    hole: {
+      bowl(h, [k, dr, dc]) {
+        h.bowl = {k, dr: +dr, dc: +dc};
+      },
+    },
+  },
+};
+return {default: exported};
+})();
+const module32 = (() => { // pieces/index.js
 // Every piece that can stand on a board, one file each. The file is named after the piece's page in content/pieces/.
 //
 // To add a piece: write its file, add it to PIECES, and write its page. Rules, drawing, the map notation, the
@@ -2632,7 +2674,7 @@ const module31 = (() => { // pieces/index.js
 //     onCat(cat)                 anything else on a cat that stands on the floor
 //     margins(board, margins)    make room outside the board: {left, right, top, bottom}
 //     floor(board)               on the floor, under everything else
-//     extras(board)              more things to draw: [[key, svg, x, y], ...]
+//     extras(board, {cat})       more things to draw: [[key, svg, x, y], ...]; cat(q) draws a cat
 //   Boxes of waiting cats
 //     isBox(box)                 is it this kind of box?
 //     doors(box), entry(box, door), alwaysOpen     where cats jump to, from which side, and if they also do unasked
@@ -2663,6 +2705,7 @@ const extraTimeCat = module27.default;
 const frozenCat = module28.default;
 const rocat = module29.default;
 const hiddenCat = module30.default;
+const carrier = module31.default;
 
 const PIECES = [
   colorPath,
@@ -2686,6 +2729,7 @@ const PIECES = [
   frozenCat,
   rocat,
   hiddenCat,
+  carrier,
 ];
 
 const found = new Map();
@@ -2703,7 +2747,7 @@ const piecesOn = board =>
   PIECES.filter(p => (p.on ? p.on(board) : board.holes.some(h => p.applies(h)))).map(p => p.name);
 return {PIECES, hooks, boxKind, piecesOn};
 })();
-const module32 = (() => { // board/game.js
+const module33 = (() => { // board/game.js
 // The rules of the game, without any drawing. Also runs in node, where the build uses it to check every board.
 //
 // A board is plain data:
@@ -2716,7 +2760,7 @@ const module32 = (() => { // board/game.js
 // Pieces add their own fields to these. Each file in pieces/ describes the fields it adds.
 const {SIDES, sideOf} = module6;
 const {BOOSTERS} = module7;
-const {hooks, boxKind} = module31;
+const {hooks, boxKind} = module32;
 
 class Game {
   constructor(board) {
@@ -2750,6 +2794,7 @@ class Game {
   get left() {
     return (
       this.b.cats.filter(c => !c.gone).length +
+      this.b.holes.filter(h => !h.gone && h.bowl).length +
       this.b.boxes.reduce((n, b) => n + b.queue.length, 0) +
       this.b.holes.reduce((n, h) => n + hooks('hidden').reduce((m, hidden) => m + hidden(h), 0), 0)
     );
@@ -2777,7 +2822,20 @@ class Game {
     return !hooks('refuses').some(refuses => refuses(h, y, x, side));
   }
 
+  // The hole whose bowl stands on this cell, or -1.
+  bowlAt(r, c) {
+    return this.b.holes.findIndex(h => !h.gone && h.bowl && h.r + h.bowl.dr === r && h.c + h.bowl.dc === c);
+  }
+
+  // The cat in a hole's bowl, as it is when it stands on (r, c). `bowl` says which hole it leaves.
+  bowlCat(j, r, c) {
+    const {k, key} = this.b.holes[j].bowl;
+    return {k, r, c, bowl: j, ...(key ? {key} : {})};
+  }
+
   // Moves a hole and its group by one cell. Returns false and changes nothing if something is in the way.
+  // A cat in a bowl moves with its hole. It falls into the hole it reaches if that hole has its colour, whichever of the
+  // two moves, and a fence on that side blocks it. Then its bowl goes.
   step(i, dr, dc) {
     const group = this.group(i),
       ahead = sideOf(dr, dc),
@@ -2790,6 +2848,12 @@ class Game {
         const r = h.r + y + dr,
           c = h.c + x + dc;
         if (!this.floor(r, c) || hooks('bars').some(bars => bars(this.b, h, r, c))) return false;
+        const carried = this.bowlAt(r, c);
+        if (carried >= 0 && !group.includes(carried)) {
+          if (h.sand || this.b.holes[carried].bowl.k !== h.k || this.shut(h) || ++count > h.need || !this.open(h, y, x, ahead)) return false;
+          caught.push([j, this.bowlCat(carried, r, c)]);
+          continue;
+        }
         const other = this.holeAt(r, c);
         if (other >= 0 && !group.includes(other)) return false;
         const cat = this.catAt(r, c);
@@ -2798,6 +2862,30 @@ class Game {
         if (++count > h.need || !this.open(h, y, x, ahead)) return false;
         caught.push([j, cat]);
       }
+      if (h.bowl) {
+        // The bowl itself: where it goes, a hole of its colour may take the cat, or it is blocked.
+        const r = h.r + h.bowl.dr + dr,
+          c = h.c + h.bowl.dc + dc;
+        if (!this.floor(r, c) || hooks('bars').some(bars => bars(this.b, h, r, c))) return false;
+        const other = this.holeAt(r, c);
+        // A cell of the moving group is left by the same move, so the bowl may go where its own hole was.
+        if (other >= 0 && group.includes(other)) continue;
+        if (other >= 0) {
+          const t = this.b.holes[other],
+            cat = this.bowlCat(j, r, c);
+          if (t.sand || cat.k !== t.k || this.shut(t) || caught.filter(([k]) => k === other).length >= t.need) return false;
+          if (!this.open(t, r - t.r, c - t.c, ahead)) return false;
+          caught.push([other, cat]);
+        } else {
+          const there = this.bowlAt(r, c);
+          if (this.catAt(r, c) || (there >= 0 && !group.includes(there))) return false;
+        }
+      }
+    }
+    // Where each bowl was before this step: a hole that is full first leaves its cat there.
+    for (const j of group) {
+      const h = this.b.holes[j];
+      if (h.bowl) h.bowlBefore = [h.r + h.bowl.dr, h.c + h.bowl.dc];
     }
     for (const j of group) {
       this.b.holes[j].r += dr;
@@ -2807,9 +2895,11 @@ class Game {
       const h = this.b.holes[j];
       cat.gone = true;
       cat.by = j;
+      if (cat.bowl !== undefined) this.b.holes[cat.bowl].bowl = null;
       this.fell.push({k: cat.k, j, r: cat.r - h.r, c: cat.c - h.c});
       this.took(j, cat);
     }
+    for (const j of group) delete this.b.holes[j].bowlBefore;
     return true;
   }
 
@@ -2896,8 +2986,8 @@ class Game {
 }
 return {Game};
 })();
-const module33 = (() => { // draw/cat.js
-const {hooks} = module31;
+const module34 = (() => { // draw/cat.js
+const {hooks} = module32;
 const {picture} = module12;
 
 const face = q => hooks('face').map(f => f(q)).find(Boolean) ?? picture(q.k[0]);
@@ -2912,9 +3002,9 @@ const drawCat = q =>
     .join('')}</g>`;
 return {held, drawCat};
 })();
-const module34 = (() => { // draw/hole.js
+const module35 = (() => { // draw/hole.js
 const {CELL, inkOf} = module6;
-const {hooks} = module31;
+const {hooks} = module32;
 const {layoutOf, number, outline, ring} = module9;
 
 const first = (name, ...args) => {
@@ -2970,13 +3060,13 @@ function drawHole(h, id = 'x') {
 }
 return {drawHole};
 })();
-const module35 = (() => { // draw/scene.js
+const module36 = (() => { // draw/scene.js
 // Puts a whole board together.
 const {CELL} = module6;
-const {Game} = module32;
-const {hooks, boxKind} = module31;
-const {drawCat, held} = module33;
-const {drawHole} = module34;
+const {Game} = module33;
+const {hooks, boxKind} = module32;
+const {drawCat, held} = module34;
+const {drawHole} = module35;
 const {outline} = module9;
 
 // Everything on the board that can move or change, from the lowest to the topmost: [key, svg, x, y].
@@ -2985,7 +3075,7 @@ function items(game, id) {
   const b = game.b;
   return [
     ...b.holes.flatMap((h, i) => (h.gone ? [] : [['h' + i, drawHole(h, id + i), h.c * CELL, h.r * CELL]])),
-    ...hooks('extras').flatMap(extras => extras(b)),
+    ...hooks('extras').flatMap(extras => extras(b, {cat: drawCat})),
     ...b.cats.flatMap((q, i) => (q.gone ? [] : [['c' + i, drawCat(q), q.c * CELL, q.r * CELL]])),
     ...b.boxes.map((q, i) => {
       const kind = boxKind(q),
@@ -3055,7 +3145,7 @@ function svg(board, {kind = '', id = 'x', label = 'A board', arrow = ''} = {}) {
 }
 return {items, ground, backdrop, view, svg};
 })();
-const module36 = (() => { // board/svg-element.js
+const module37 = (() => { // board/svg-element.js
 function svgElement(tag, attributes = {}) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const name in attributes) el.setAttribute(name, attributes[name]);
@@ -3063,13 +3153,13 @@ function svgElement(tag, attributes = {}) {
 }
 return {svgElement};
 })();
-const module37 = (() => { // board/effects.js
+const module38 = (() => { // board/effects.js
 // Animations of a board. The times are measured in a 30 fps recording of the game; the movements themselves are in
 // styles/60-motion.css, which gets its times from here as CSS variables.
 const {CELL, inkOf} = module6;
-const {drawCat} = module33;
+const {drawCat} = module34;
 const {picture} = module12;
-const {svgElement} = module36;
+const {svgElement} = module37;
 const {play} = module4;
 
 // All in milliseconds.
@@ -3267,15 +3357,15 @@ function firework(x, y, size, wait) {
 }
 return {Effects};
 })();
-const module38 = (() => { // board/player.js
+const module39 = (() => { // board/player.js
 // A board on the page: shows a Game as SVG, keeps it up to date, and lets the visitor drag the holes.
 const {CELL} = module6;
-const {Game} = module32;
-const {hooks} = module31;
-const {backdrop, items, view} = module35;
-const {drawHole} = module34;
-const {Effects} = module37;
-const {svgElement} = module36;
+const {Game} = module33;
+const {hooks} = module32;
+const {backdrop, items, view} = module36;
+const {drawHole} = module35;
+const {Effects} = module38;
+const {svgElement} = module37;
 const {play} = module4;
 
 let count = 0;
@@ -3551,9 +3641,9 @@ function shake(el) {
 }
 return {Player};
 })();
-const module39 = (() => { // board/map.js
+const module40 = (() => { // board/map.js
 // Reads boards written as a small map in the front matter of an entry. CONTRIBUTING.md explains the notation to authors.
-const {PIECES} = module31;
+const {PIECES} = module32;
 
 const TILES = new Map(PIECES.filter(p => p.tile).map(p => [p.tile.char, p.tile.make]));
 const wordsFor = what => Object.assign({}, ...PIECES.map(p => p.words?.[what]));
@@ -3631,21 +3721,21 @@ function connected(rows, r, c, seen) {
 }
 return {parseMap};
 })();
-const module40 = (() => { // board/index.js
+const module41 = (() => { // board/index.js
 // What the pages, the build and the tools use of the board code.
 const {NAMES} = module6;
-const {Game} = module32;
-const {Player} = module38;
+const {Game} = module33;
+const {Player} = module39;
 const {BOOSTERS} = module7;
-const {piecesOn} = module31;
-const {parseMap} = module39;
-const {ground, items, svg} = module35;
+const {piecesOn} = module32;
+const {parseMap} = module40;
+const {ground, items, svg} = module36;
 return {NAMES, Game, Player, BOOSTERS, piecesOn, parseMap, ground, items, svg};
 })();
-const module41 = (() => { // site/demo.js
+const module42 = (() => { // site/demo.js
 // The boards to play with on the pages of the entries.
 const {$, $$} = module0;
-const {BOOSTERS, Player} = module40;
+const {BOOSTERS, Player} = module41;
 
 // A demo that is over (won or lost) starts again by itself after this many milliseconds, for the next reader.
 const AGAIN_AFTER = 4000;
@@ -3696,7 +3786,7 @@ function demo(el) {
 }
 return {initDemos};
 })();
-const module42 = (() => { // site/level-list.js
+const module43 = (() => { // site/level-list.js
 // The filters on the page with all levels. The chosen ones are kept in the address, so that a filtered list can be shared.
 const {$, $$} = module0;
 
@@ -3744,10 +3834,10 @@ function fromAddress() {
 }
 return {initLevelList};
 })();
-const module43 = (() => { // site/level.js
+const module44 = (() => { // site/level.js
 // The page of one level: steps through the solution, or lets the visitor play the board.
 const {$, $$} = module0;
-const {Game, NAMES, Player} = module40;
+const {Game, NAMES, Player} = module41;
 
 const PAUSE = 1100; // ms between two steps of "Play"
 // After the last step, the replay goes back to the start by itself after this many milliseconds.
@@ -3922,14 +4012,14 @@ function wayInWords(steps) {
 }
 return {initLevel};
 })();
-const module44 = (() => { // site/index.js
+const module45 = (() => { // site/index.js
 // The script of every page. Each part looks for its own elements and does nothing on pages without them.
 const {initSearch} = module2;
 const {initMenu} = module3;
 const {initSound} = module5;
-const {initDemos} = module41;
-const {initLevelList} = module42;
-const {initLevel} = module43;
+const {initDemos} = module42;
+const {initLevelList} = module43;
+const {initLevel} = module44;
 
 initSearch();
 initMenu();
