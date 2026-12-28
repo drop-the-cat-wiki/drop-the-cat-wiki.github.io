@@ -15,7 +15,7 @@ const bowlSvg = (h, cat) => {
 };
 
 export default {
-  name: 'carrier',
+  name: 'carrier-hole',
   on: board => board.holes.some(h => h.bowl),
   extras: (board, {cat}) =>
     board.holes.flatMap((h, i) =>
