@@ -301,6 +301,8 @@ def from_hand(text, checked=False):
             b.setdefault("beneath", []).append({"r": r, "c": c, "k": colour(words[1])})
         elif word == "lockdown":
             b["holes"][int(words[1])]["lockdown"] = True
+        elif word == "turns":  # the number on a fishbone: it goes down when another hole is full
+            b["holes"][int(words[1])]["turns"] = int(words[2])
         elif word == "tie":
             stitches(b, colour, words[1], words[2])
         elif word == "lock":

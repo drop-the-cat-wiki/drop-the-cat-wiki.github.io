@@ -23,6 +23,7 @@ TILES = {
     "dynamite": ("L600_card", (395, 850, 685, 1140)),
     "sandcastle": ("L700_card", (405, 855, 675, 1125)),
     "rocat": ("L750_start", (765, 1275, 925, 1435)),
+    "count-axis-lock": ("L1100_card", (390, 820, 690, 1120)),
     "hidden-cat": ("L800_card", (405, 850, 675, 1120)),
     "carrier-hole": ("L850_card", (380, 820, 700, 1140)),
     "lockdown-hole": ("L900_card", (405, 855, 685, 1135)),

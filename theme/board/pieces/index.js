@@ -56,6 +56,7 @@ import iceHole from './ice-hole.js';
 import dynamite from './dynamite.js';
 import hiddenHole from './hidden-hole.js';
 import axisLock from './axis-lock.js';
+import countAxisLock from './count-axis-lock.js';
 import catGate from './cat-gate.js';
 import keyAndLock from './key-and-lock.js';
 import combined from './combined.js';
@@ -83,6 +84,7 @@ export const PIECES = [
   dynamite,
   hiddenHole,
   axisLock,
+  countAxisLock,
   catGate,
   keyAndLock,
   combined,

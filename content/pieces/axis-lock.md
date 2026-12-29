@@ -26,6 +26,7 @@ An **axis lock** is a fishbone lying on a [[hole]]. The hole slides along the li
 - "One direction" means one line. The hole can go back and forth as often as you like.
 - In every other way it is an ordinary hole.
 - From level 179 on, a block of [[sand]] can have a fishbone too.
+- A fishbone with a number is a [[count axis lock]]: it holds only for a while.
 
 :::warning
 The bone can hide part of the number. A half-covered 3 looks like an 8. The number is never higher than the number of cells, so count those.
