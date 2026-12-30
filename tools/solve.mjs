@@ -86,7 +86,7 @@ function holesOf(text) {
 function unseen(board) {
   const missing = [];
   const holes = board.holes.flatMap(h => [h, ...(h.under?.holes ?? [])]),
-    cats = [...board.cats, ...board.holes.flatMap(h => h.under?.cats ?? []), ...board.boxes.flatMap(b => b.queue)];
+    cats = [...board.cats, ...holes.flatMap(h => [...(h.under?.cats ?? []), ...(h.bowl ? [h.bowl] : [])]), ...board.boxes.flatMap(b => b.queue)];
   const count = (field, value, n) => {
     for (let i = cats.filter(q => q[field] === value).length; i < n; i++) missing.push({[field]: value});
   };

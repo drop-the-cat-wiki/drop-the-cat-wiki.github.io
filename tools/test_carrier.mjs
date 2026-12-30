@@ -15,6 +15,19 @@ function bowlBeside(bowlColour, extra = {}) {
 }
 
 const tests = {
+  'scissors held by a cat in a bowl cut the rope': () => {
+    const g = new Game({
+      w: 4, h: 2, walls: [], ties: [], boxes: [],
+      cats: [{r: 1, c: 0, k: 'w'}],
+      holes: [
+        {r: 0, c: 0, k: 'g', need: 1, cells: [[0, 0]]},
+        {r: 0, c: 2, k: 'w', need: 1, cells: [[0, 0]], bowl: {k: 'g', dr: 0, dc: -1, cut: 'y'}},
+        {r: 1, c: 3, k: 'w', need: 0, sand: true, cells: [[0, 0]], rope: {key: 'y', n: 1}},
+      ],
+    });
+    assert.ok(g.drag(0, [[0, 1]]));
+    assert.ok(g.b.holes[2].gone, 'the rope is still there');
+  },
   'a bowl falls into a standing hole of its colour, and the carrier goes on': () => {
     const g = new Game(bowlBeside('u'));
     assert.equal(g.step(1, 0, -1), true);

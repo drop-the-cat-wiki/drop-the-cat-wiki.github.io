@@ -79,8 +79,8 @@ export class Game {
 
   // The cat in a hole's bowl, as it is when it stands on (r, c). `bowl` says which hole it leaves.
   bowlCat(j, r, c) {
-    const {k, key} = this.b.holes[j].bowl;
-    return {k, r, c, bowl: j, ...(key ? {key} : {})};
+    const {dr, dc, ...cat} = this.b.holes[j].bowl;
+    return {...cat, r, c, bowl: j};
   }
 
   // Moves a hole and its group by one cell. Returns false and changes nothing if something is in the way.
