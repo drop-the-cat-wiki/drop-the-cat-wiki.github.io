@@ -15,10 +15,11 @@ A **hidden hole** is grey, covered in question marks, and carries a number. Nobo
 ## How it works
 
 - The number counts the other holes that still have to be filled before the hole shows its colour. It is not a number of cats.
+- In a [[layer|layered hole]] every layer counts.
 - You can drag it from the start, while its colour is still hidden. An [[ice-hole]] cannot move at all.
 - While it is grey, no [[cat]] can drop into it, whatever the cat's colour. Every cat is in its way.
 - At zero it shows its colour and is an ordinary [[hole]].
 
 :::unknown
-Whether a finished [[layer|layer]] counts towards the number, and whether a grey hole can cross a [[color-path]].
+Whether a grey hole can cross a [[color-path]].
 :::

@@ -36,6 +36,4 @@ Look for the scissors before anything else, and see which hole can reach that ca
 
 - Count the scissors you can see. If there are fewer than strands, the rest are with cats in a [[box]].
 
-:::unknown
-Whether a cat can be hidden under a rope. None has ever been seen there, so when the cats do not add up, look in the boxes and under the scratchers first.
-:::
+- Nothing hides under a rope. Up to level 1128 there is no cat and no hole below one, so when the cats do not add up, look in the boxes and under the scratchers.

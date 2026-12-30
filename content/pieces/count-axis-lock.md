@@ -21,10 +21,6 @@ A **Count Axis Lock** is an [[axis lock]] with a number on its fishbone. We firs
 ## How it works
 
 - While the number is there, the hole slides only along the line of the bone.
-- Each time another [[hole]] is full, the number goes down by one. A single cat falling in does not change it.
+- Each time another [[hole]] is full, the number goes down by one. In a [[layer|layered hole]] every layer counts. A single cat falling in does not change it.
 - At 0 the fishbone is gone and the hole moves any way, like other holes.
 - On level 1100 the pink hole starts with a 1. Filling the purple hole set it free.
-
-:::unknown
-Whether each layer of a [[layer|layered hole]] counts by itself.
-:::

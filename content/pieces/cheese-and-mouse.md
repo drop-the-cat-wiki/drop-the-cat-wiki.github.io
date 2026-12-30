@@ -15,6 +15,8 @@ A **cheese-covered hole** is a [[hole]] under a white plate with a piece of chee
 
 - You can drag the covered hole like any other.
 - Move it over the mouse. The cheese and the mouse are gone at once.
+- Only a hole with cheese can take the mouse. For every other hole it is in the way.
+- One cheese needs one mouse. The mouse takes nothing off the number of the hole below.
 - The covered hole takes the mouse first. Only then does it show its real colour and number.
 - What is left is an ordinary hole of the same shape, with its full number. On level 1000 it was a purple hole for 4 cats, two cells by two.
 - Plates come in several shapes. Up to level 1050 we have seen these:
@@ -33,8 +35,4 @@ A **cheese-covered hole** is a [[hole]] under a white plate with a piece of chee
 
 :::tip
 The plate does not show the colour of the hole. On level 1000 there was one hole and one colour of cat, so there was nothing to guess.
-:::
-
-:::unknown
-Whether a hole without cheese can take the mouse, and whether one cheese can need several mice.
 :::

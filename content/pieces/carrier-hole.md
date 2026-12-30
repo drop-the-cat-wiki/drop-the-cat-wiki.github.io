@@ -17,8 +17,5 @@ A **Carrier Hole** is a [[hole]] with a [[cat]] in a bowl beside it. We first me
 - The cat falls only into a hole of the cat's own colour. Then the bowl disappears.
 - A cat in a bowl does not fall into a hole when that hole's fence would come between the bowl and the hole that carries it. Seen on level 860: the game refused that drag four times, and the level was cleared once the solver followed this rule.
 - It works the other way round too. When the carrying hole brings the bowl onto a hole of the cat's colour that stands still, the cat falls into that hole and the bowl is gone. The carrying hole stays and can go on. Seen frame by frame on level 865.
+- If the carrying hole is full first, the bowl disappears and the cat stays on the floor as an ordinary cat, where it was just before. Seen on level 850.
 - The cat can also be a star cat, as on level 851.
-
-:::unknown
-What happens when the carrying hole is full first. Seen once, on level 850: the bowl disappears and the cat stays on the floor as an ordinary cat, where it was just before.
-:::

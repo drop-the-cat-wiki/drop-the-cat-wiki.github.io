@@ -25,7 +25,8 @@ demo:
 - The green number counts **other holes**. Each time another hole gets full, it goes down by one.
 - It has nothing to do with time or with the number of cats.
 - When the dynamite hole is full, the dynamite is gone with it.
-- If the countdown runs out first, it explodes and the level is lost.
+- In a [[layer|layered hole]] every layer counts, so one such hole can take off two.
+- It explodes the moment the number reaches 0 while its hole is still there, and the level is lost.
 - A board can have several. [[level 601]] has two.
 
 :::warning
@@ -35,7 +36,7 @@ The white number in the corner is the number of cats the hole needs, as always. 
 ## Tips
 
 :::tip
-With a 3 on it, fill at most two other holes before it. Pick the ones that stand in its way.
+With a 3 on it, fill at most two other holes before it. The third sets it off. Pick the ones that stand in its way.
 :::
 
 :::tip
@@ -48,8 +49,4 @@ Look for its cats first, also in the [[box|boxes]]. If the last one sits behind 
 
 :::tip
 Too late for that? [[churu]] takes the hole away, the dynamite with it, and the cats it still needs come out of their boxes. That saved level 647 for us with a 1 on the dynamite.
-:::
-
-:::unknown
-Whether the last number itself already sets it off, and whether each colour of a [[layer|layered hole]] counts. The solutions here stay on the safe side of both.
 :::

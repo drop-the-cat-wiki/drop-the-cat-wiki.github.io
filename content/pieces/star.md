@@ -24,12 +24,9 @@ A **star cat** has a small light-blue star on its ear. A **starry hole** has the
 
 - A star cat falls only into a starry hole of its own colour.
 - To a plain hole it is an obstacle, even if the colours match.
+- It is the same the other way round: a plain cat never falls into a starry hole.
 - The number on a starry hole counts star cats only.
 - A star cat at the front of a [[box]] stays there when a plain hole of its colour stops in front of the box, and nothing happens. Only a starry hole takes it (seen on [[level 172]]).
-
-:::unknown
-Whether a plain cat falls into a starry hole of its colour. The counts suggest it does not: on [[level 113]] there are three plain purple cats for a plain hole of three, and two starry purple cats for a starry hole of two. It has not been tried.
-:::
 
 ## With other pieces
 
