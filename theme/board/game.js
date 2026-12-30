@@ -141,11 +141,12 @@ export class Game {
       this.b.holes[j].r += dr;
       this.b.holes[j].c += dc;
     }
+    // First, as a carrying hole that is full in this same step would put its cat on the floor as well.
+    for (const [, cat] of caught) if (cat.bowl !== undefined) this.b.holes[cat.bowl].bowl = null;
     for (const [j, cat] of caught) {
       const h = this.b.holes[j];
       cat.gone = true;
       cat.by = j;
-      if (cat.bowl !== undefined) this.b.holes[cat.bowl].bowl = null;
       this.fell.push({k: cat.k, j, r: cat.r - h.r, c: cat.c - h.c});
       this.took(j, cat);
     }
@@ -159,8 +160,9 @@ export class Game {
     for (const catTaken of hooks('catTaken')) catTaken(this, cat);
     h.need--;
     if (h.need > 0) return false;
-    if (hooks('refill').some(refill => refill(h))) this.filled();
-    else this.close(j);
+    if (!hooks('refill').some(refill => refill(h))) this.close(j);
+    // The mouse of a cheese does not count as a full hole for ice, dynamite and the like.
+    else if (cat.k !== 'm') this.filled();
     return true;
   }
 

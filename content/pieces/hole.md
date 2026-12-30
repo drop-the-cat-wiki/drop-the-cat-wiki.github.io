@@ -28,7 +28,7 @@ A **hole** is the only thing you move. Drag it over a [[cat]] of the same colour
 
 The number in the corner is how many cats the hole **still needs**. It goes down by one for each cat. At zero the hole closes and disappears, and its space is free.
 
-- At the start the number of a plain hole is the number of its cells: a 2 × 2 hole needs four cats. [[layer|Layered holes]] and holes under [[ice-hole|ice]] are the exceptions.
+- At the start the number of a plain hole is the number of its cells: a 2 × 2 hole needs four cats. [[layer|Layered holes]] and holes under [[ice-hole|ice]] are exceptions, and so are single holes on a few levels: on [[level 372]] a hole of three cells needs four cats, and on [[level 314]] one of two cells needs one. Go by the number, not by the size.
 - A hole keeps its full size until its last cat. A big one is in the way for a long time.
 
 :::tip

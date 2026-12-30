@@ -21,4 +21,11 @@ assert.equal(g.left, 0);
 
 const covered = new Game({...board, cats: [{r: 0, c: 1, k: 'r'}]});
 assert.equal(covered.step(0, 0, 1), false, 'a covered hole takes no cat');
+
+const iced = new Game({...board, h: 3, holes: [...board.holes, {r: 2, c: 0, k: 'r', need: 1, cells: [[0, 0]], ice: 2}]});
+iced.step(0, 0, 1);
+iced.step(0, 0, 1);
+assert.equal(iced.b.holes[1].ice, 2, 'the mouse does not count for the ice');
+iced.step(0, 0, 1);
+assert.equal(iced.b.holes[1].ice, 1, 'the full hole counts');
 console.log('cheese: all passed');

@@ -15,6 +15,18 @@ function bowlBeside(bowlColour, extra = {}) {
 }
 
 const tests = {
+  'a bowl cat that falls as its own hole is full is counted once': () => {
+    const g = new Game({
+      w: 4, h: 2, walls: [], ties: [], boxes: [],
+      cats: [{r: 1, c: 1, k: 'w'}],
+      holes: [
+        {r: 0, c: 0, k: 'g', need: 1, cells: [[0, 0]]},
+        {r: 0, c: 2, k: 'w', need: 1, cells: [[0, 0], [1, 0]], bowl: {k: 'g', dr: 0, dc: -1}},
+      ],
+    });
+    assert.ok(g.drag(1, [[0, -1]]));
+    assert.equal(g.left, 0);
+  },
   'scissors held by a cat in a bowl cut the rope': () => {
     const g = new Game({
       w: 4, h: 2, walls: [], ties: [], boxes: [],
