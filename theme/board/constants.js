@@ -29,7 +29,10 @@ export const INK = {
   // Not a colour of cat: the mouse, and the cheese plate that only takes the mouse (level 1000). The outline is the
   // colour by which the reader tells the two.
   m: ['#ffffff', '#4d515a', '#eef0f2', '#c9ced4'],
+  // The black mouse and its plate (level 2276).
+  M: ['#6b6f78', '#1f2228', '#4a4e57', '#2a2d34'],
 };
+export const isMouse = k => k === 'm' || k === 'M';
 export const inkOf = k => INK[k[0]];
 
 // Side length of one cell in SVG units.

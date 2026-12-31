@@ -28,4 +28,10 @@ iced.step(0, 0, 1);
 assert.equal(iced.b.holes[1].ice, 2, 'the mouse does not count for the ice');
 iced.step(0, 0, 1);
 assert.equal(iced.b.holes[1].ice, 1, 'the full hole counts');
+
+// The white plate does not take the black mouse, and the black one does not take the white.
+for (const [plate, mouse, fits] of [['m', 'M', false], ['M', 'm', false], ['M', 'M', true]]) {
+  const two = new Game({...board, cats: [{r: 0, c: 1, k: mouse}], holes: [{...board.holes[0], k: plate}]});
+  assert.equal(two.step(0, 0, 1), fits, `${plate} takes ${mouse}`);
+}
 console.log('cheese: all passed');

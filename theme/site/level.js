@@ -1,6 +1,6 @@
 // The page of one level: steps through the solution, or lets the visitor play the board.
 import {$, $$} from './dom.js';
-import {Game, NAMES, Player} from '../board/index.js';
+import {Game, NAMES, Player, isMouse} from '../board/index.js';
 
 const PAUSE = 1100; // ms between two steps of "Play"
 // After the last step, the replay goes back to the start by itself after this many milliseconds.
@@ -148,8 +148,8 @@ function replay(board, solution) {
     const game = new Game(states.at(-1).b),
       hole = game.b.holes[h],
       {k, sand} = hole,
-      plate = k === 'm', // a cheese-covered hole
-      mice = () => game.b.cats.filter(q => q.k === 'm' && !q.gone).length,
+      plate = isMouse(k), // a cheese-covered hole
+      mice = () => game.b.cats.filter(q => isMouse(q.k) && !q.gone).length,
       before = game.left,
       miceBefore = mice();
     game.drag(h, d);
@@ -160,7 +160,7 @@ function replay(board, solution) {
     states.push(game);
     texts.push({
       icon: sand || plate ? '' : `<img src="img/cat-${k[0]}.svg" alt="">`,
-      what: `${sand ? 'Sand' : plate ? 'Cheese plate' : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
+      what: `${sand ? 'Sand' : plate ? (k === 'M' ? 'Cheese plate of the black mouse' : 'Cheese plate') : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
       result: got.length ? ` (${got.join(', ')}${hole.gone ? ', done' : ''})` : '',
     });
   }

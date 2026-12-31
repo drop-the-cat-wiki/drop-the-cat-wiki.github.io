@@ -16,6 +16,7 @@ A **cheese-covered hole** is a [[hole]] under a white plate with a piece of chee
 - You can drag the covered hole like any other.
 - Move it over the mouse. The cheese and the mouse are gone at once.
 - Only a hole with cheese can take the mouse. For every other hole it is in the way.
+- Mice are white or black, and a cheese only takes the mouse of its own colour. [[level 2276]] is the first with both. We have not played one with a black mouse yet, so our drawing of it is a guess.
 - One cheese needs one mouse. The mouse takes nothing off the number of the hole below.
 - Taking the mouse does not count as filling a hole: [[ice-hole|ice]], [[dynamite]] and [[hidden-hole|hidden holes]] do not count down for it.
 - The covered hole takes the mouse first. Only then does it show its real colour and number.

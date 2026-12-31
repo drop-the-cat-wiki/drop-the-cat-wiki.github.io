@@ -8,7 +8,7 @@
 //   boxes     [{r, c, queue: [{k}, ...]}, ...]
 //   ties      [[hole, hole], ...]
 // Pieces add their own fields to these. Each file in pieces/ describes the fields it adds.
-import {SIDES, sideOf} from './constants.js';
+import {SIDES, isMouse, sideOf} from './constants.js';
 import {BOOSTERS} from './boosters.js';
 import {hooks, boxKind} from './pieces/index.js';
 
@@ -162,7 +162,7 @@ export class Game {
     if (h.need > 0) return false;
     if (!hooks('refill').some(refill => refill(h))) this.close(j);
     // The mouse of a cheese does not count as a full hole for ice, dynamite and the like.
-    else if (cat.k !== 'm') this.filled();
+    else if (!isMouse(cat.k)) this.filled();
     return true;
   }
 

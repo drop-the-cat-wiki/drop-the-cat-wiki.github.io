@@ -1,5 +1,5 @@
 // A board on the page: shows a Game as SVG, keeps it up to date, and lets the visitor drag the holes.
-import {CELL} from './constants.js';
+import {CELL, isMouse} from './constants.js';
 import {Game} from './game.js';
 import {hooks} from './pieces/index.js';
 import {backdrop, items, view} from './draw/scene.js';
@@ -68,7 +68,7 @@ export class Player {
     }
 
     const fell = this.game.fell.splice(0);
-    if (lively) for (const cat of fell.filter(q => q.k !== 'm')) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
+    if (lively) for (const cat of fell.filter(q => !isMouse(q.k))) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
 
     for (const [key, node] of this.nodes) {
       if (seen.has(key)) continue;
