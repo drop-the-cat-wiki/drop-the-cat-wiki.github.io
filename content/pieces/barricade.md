@@ -35,6 +35,4 @@ Look at the head's end first, because that is where the way opens. A hole that i
 Start with the cats you can reach on each side. On level 550 there are three of them, and three free squares are just enough to get across.
 :::
 
-:::unknown
-Whether boosters can shorten a barricade.
-:::
+No booster works on the barricade itself, but every cat that a booster takes away makes it one square shorter.

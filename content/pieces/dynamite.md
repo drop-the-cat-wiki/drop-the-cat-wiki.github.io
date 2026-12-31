@@ -26,7 +26,7 @@ demo:
 - It has nothing to do with time or with the number of cats.
 - When the dynamite hole is full, the dynamite is gone with it.
 - In a [[layer|layered hole]] every layer counts, so one such hole can take off two.
-- It explodes the moment the number reaches 0 while its hole is still there, and the level is lost.
+- It explodes the moment the number reaches 0 while its hole is still there, and the level is lost. Its own hole being full a moment later does not save it.
 - A board can have several. [[level 601]] has two.
 
 :::warning

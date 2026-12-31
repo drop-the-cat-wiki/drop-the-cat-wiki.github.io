@@ -7,7 +7,7 @@ export default {
   on: board => board.cats.some(q => q.ice > 0),
   keeps: q => q.ice > 0,
   catTaken(game) {
-    for (const q of game.b.cats) if (!q.gone && q.ice > 0) q.ice--;
+    for (const q of [...game.b.cats, ...game.b.holes.flatMap(h => h.under?.cats ?? [])]) if (!q.gone && q.ice > 0) q.ice--;
   },
   // The block sticks out of the cell by a fifth on each side.
   onCat: q =>

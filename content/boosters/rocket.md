@@ -22,7 +22,9 @@ The **Rocket** knocks one tile off a [[hole]]. It is the only thing that changes
 2. Tap the tile you want to lose.
 3. The hole needs one cat fewer, and one cat of its colour leaves with the tile.
 
-The game picks that cat, and it can come out of a [[box]]. If one particular cat is in your way, use a [[balloon]]. Using the Rocket starts the clock.
+On a hole under [[ice-hole|ice]] or with a [[key-and-lock|padlock]], the Rocket takes one off that number instead, and the hole keeps its tile. If you hit the middle of a hole, it can fall apart into two holes that share the number.
+
+The game picks the cat that leaves, and it can come out of a [[box]]. If one particular cat is in your way, use a [[balloon]]. Using the Rocket starts the clock.
 
 ![Before and after: the red hole loses its top right tile, and its number goes from 4 to 3](rocket-before-after)
 

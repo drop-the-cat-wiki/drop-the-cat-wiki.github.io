@@ -35,6 +35,10 @@ export class Game {
   floor(r, c) {
     return r >= 0 && c >= 0 && r < this.b.h && c < this.b.w && !this.wall.has(r + ',' + c);
   }
+  // Every hole, with those that a scratcher still hides: their numbers count down there too.
+  get allHoles() {
+    return this.b.holes.flatMap(h => [h, ...(h.under?.holes ?? [])]);
+  }
   holeAt(r, c) {
     return this.b.holes.findIndex(h => !h.gone && h.cells.some(([y, x]) => y + h.r === r && x + h.c === c));
   }

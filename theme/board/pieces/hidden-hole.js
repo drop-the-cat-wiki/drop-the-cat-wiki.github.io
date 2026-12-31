@@ -10,7 +10,7 @@ export default {
   applies: h => h.hidden > 0,
   shut: h => h.hidden > 0,
   holeFilled(game) {
-    for (const h of game.b.holes) if (h.hidden > 0) h.hidden--;
+    for (const h of game.allHoles) if (h.hidden > 0) h.hidden--;
   },
   cover(h, id, {centre: [x, y]}) {
     if (!(h.hidden > 0)) return '';

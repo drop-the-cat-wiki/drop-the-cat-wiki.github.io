@@ -23,6 +23,6 @@ The game names these events:
 
 HeavenHold and LavaChase do not run all the time, so you may not have seen them yet.
 
-:::unknown
-How to get more bubbles.
-:::
+## How to get more
+
+The first time you lose in one of these events, the game gives you a bubble and uses it for you. More are sold for money. One of the later free steps of [[offers-and-prices#rainbowtreasure|RainbowTreasure]] has one too.

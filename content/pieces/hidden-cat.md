@@ -15,8 +15,6 @@ A **Hidden Cat** is a [[cat]] whose colour is hidden. We first met it on [[level
 
 - Until it appears it is a grey cat with a question mark on it. The colour is not shown.
 - In play it is still a cat of its own colour. Holes of other colours are blocked by it, as by any other cat.
-- A hidden cat can carry something. On level 802 one carries the hand of a scratcher.
+- A hidden cat can carry something. On level 802 one carries the hand of a scratcher, on [[level 807]] one is also an [[angry-cat]], and on [[level 808]] one holds a key.
 
-:::unknown
-How near "near" is: whether a hole beside the hidden cat is enough, or the hole has to move onto it. Also not known: what the hidden cat does while it carries something. The wiki's board does not reveal the cat yet, so it stays grey there.
-:::
+A hole has to move onto the hidden cat, as with any other cat. Standing beside it does nothing.

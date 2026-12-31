@@ -25,9 +25,7 @@ A **Cat Gate** is an orange fence on one or more edges of a [[hole]]. A cat cann
 - Over every edge without a fence, cats fall in as usual. A hole can have fences on several of its sides.
 - The fence belongs to the hole and moves along with it.
 
-:::unknown
-Whether cats in a [[box]] or on a [[cat-tower]] can still jump in over a fence.
-:::
+Cats in a [[box]] or on a [[cat-tower]] cannot jump in over a fence either. Turn an open edge towards them.
 
 ## Tips
 

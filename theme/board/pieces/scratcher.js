@@ -18,14 +18,15 @@ export default {
   hidden: h => h.under?.cats.length ?? 0,
   catTaken(game, cat) {
     if (cat.key !== 'hand') return;
-    for (const h of game.b.holes)
-      if (h.hands > 0 && !--h.hands) {
-        h.gone = true;
-        if (!h.under) continue;
-        game.b.cats.push(...h.under.cats);
-        game.b.holes.push(...h.under.holes.map(q => ({layers: [], ...q})));
-        delete h.under;
-      }
+    // A paw goes to one block. With several, the game draws one of them; here it is the first, or the last if board.paws says so.
+    const blocks = game.b.holes.filter(h => h.hands > 0),
+      h = blocks.at(game.b.paws === 'last' ? -1 : 0);
+    if (!h || --h.hands) return;
+    h.gone = true;
+    if (!h.under) return;
+    game.b.cats.push(...h.under.cats);
+    game.b.holes.push(...h.under.holes.map(q => ({layers: [], ...q})));
+    delete h.under;
   },
   cover(h, id, {centre: [x, y]}) {
     if (!h.hands) return '';

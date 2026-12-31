@@ -27,9 +27,9 @@ A **path** is one or more squares of the floor in a bright colour. A [[hole|hole
 - Cats can stand on a path. On [[level 350]] three colours of path are used (pink, blue and yellow), and cats stand on two of them.
 - For a [[star|starry hole]] only its colour counts. A starry purple hole moves over a purple path. This first happens on [[level 352]].
 
-:::unknown
-How [[sand]] and a [[layer|layered hole]] behave on a path.
-:::
+- [[sand|Sand]] cannot move onto a path of any colour.
+- A [[layer|layered hole]] can use the path of its first, inner colour. That does not change when the next layer opens.
+- A [[hidden-hole]] can use the path of the colour it really has, even while it is grey.
 
 ## Tips
 

@@ -15,7 +15,7 @@ demo:
     ...b
     OO.o
 ---
-**Cats** are what you clear. The level is won the moment the last one is gone.
+**Cats** are what you clear. The level is won the moment the last hole is full.
 
 ## How it works
 

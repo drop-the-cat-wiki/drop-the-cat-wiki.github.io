@@ -27,6 +27,8 @@ The **Reward Wheel** is a set of quests in five stages. Finish all four quests o
 
 ## Quests
 
+These are the quests we had. The wheel has other sets too, with quests such as feeding fish, collecting cards or climbing HeavenHold. The chests are the same.
+
 | Quest | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 |
 |---|---|---|---|---|---|
 | Reach Step | 5 | 10 | 15 | 20 | 25 |
@@ -35,7 +37,7 @@ The **Reward Wheel** is a set of quests in five stages. Finish all four quests o
 | Win Super Hard levels | 1 | 3 | 6 | 9 | 14 |
 
 - **Reach Step** is about the steps of the [[smelt-festival]].
-- **Find formulas** belongs to [[meow-chef]].
+- **Find formulas** goes up by one for every level you win while [[meow-chef]] is running.
 - **Super Hard** levels have a red button with a skull. You can find them in the list of [[levels]].
 
 ## Chests

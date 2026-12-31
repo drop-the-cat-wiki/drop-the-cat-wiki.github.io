@@ -22,11 +22,11 @@ demo:
 1. **Drag a hole.** It slides up, down, left and right, and round corners in one go.
 2. **Match the colours.** A cat falls only into a hole of its own colour. To all others it is a wall.
 3. **Watch the number.** It says how many cats the hole still needs. At zero the hole is gone and its space is free.
-4. **Beat the clock.** It starts with your first move, so look as long as you like before that.
+4. **Beat the clock.** It starts when you first take hold of a hole, so look as long as you like before that.
 
 ## The clock
 
-- Levels 3 to 15 give you six minutes. From level 16 on it is mostly one to two and a half.
+- Levels 3 to 15 give you six minutes, only level 6 gives 5 minutes 40. From level 16 on it is mostly one to two and a half.
 - Moves are not counted. A detour costs only the time it takes to drag.
 - The pause button stops the clock. A lost [[no-internet|internet connection]] does not.
 

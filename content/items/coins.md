@@ -18,7 +18,7 @@ From 10,000 on, your total is shortened. 10,880 coins is shown as 10.88K.
 | Source | Coins |
 |---|---|
 | Winning a level | 40 |
-| **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] (not tried yet) |
+| **x2 Coin** on the win screen, from level 10 | 80 instead of 40, for watching an [[adverts|advert]] |
 | [[smelt-festival]] | 50 to 1000 a gift, and 5000 at the last step |
 | [[christmas-pass]], free row | 200 to 500 |
 | [[card-collection]] sets | 1000 to 2500, and 10,000 for the whole collection |
@@ -35,7 +35,12 @@ The win screen shows your total before the coins of that win are added.
 
 | Use | Price |
 |---|---|
-| **Keep Playing**: 20 more seconds when time runs out | 900 |
+| **Keep Playing**: 20 more seconds when time runs out | 900 the first time, then 1400, then 1900 each time, in one attempt |
+| 3 [[time-freeze|Time Freezes]], in a level when you have none | 900 |
+| 1 [[balloon]], the same way | 1400 |
+| 1 [[rocket]], the same way | 1400 |
+| 1 [[churu]], the same way | 1900 |
+| All your [[lives]] back, when you have none left | 900 |
 | Starting [[heavenchase]] with a doubled prize | 300 |
 
 :::tip

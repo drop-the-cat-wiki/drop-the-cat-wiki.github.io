@@ -2,7 +2,7 @@
 // hole.dynamite: how many other holes set it off.
 import {number} from '../draw/shapes.js';
 
-const armed = board => board.holes.filter(h => h.dynamite !== undefined && !h.gone);
+const armed = game => game.allHoles.filter(h => h.dynamite !== undefined && !h.gone);
 const stick = x =>
   `<rect x="${x - 9}" y="-34" width="18" height="80" rx="5" fill="#e52c33" stroke="#7d1420" stroke-width="3"/><rect x="${x - 5}" y="-30" width="5" height="70" rx="2" fill="#ff8f96"/>`;
 const STICKS =
@@ -14,9 +14,10 @@ export default {
   name: 'dynamite',
   applies: h => h.dynamite !== undefined,
   holeFilled(game) {
-    for (const h of armed(game.b)) h.dynamite--;
+    // It goes off at once, even if its own hole would be full a moment later in the same drag.
+    for (const h of armed(game)) if (--h.dynamite <= 0) h.blown = true;
   },
-  lost: game => armed(game.b).some(h => h.dynamite <= 0),
+  lost: game => game.allHoles.some(h => h.blown),
   over(h, {centre: [x, y]}) {
     if (h.dynamite === undefined) return '';
     const digits = number(0, 21, Math.max(0, h.dynamite), 32).replace('class="num"', 'class="num" style="fill:#04ff00"');

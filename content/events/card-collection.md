@@ -7,7 +7,7 @@ also: [cards, album, set]
 picture: card-collection
 picture_text: The game's own explanation of the Card Collection.
 facts:
-  Opens: Before level 95
+  Opens: Level 95
   Where: Cards tab, bottom right of the home screen
   A full set: 9 cards
   This collection: 135 cards, 15 sets
@@ -28,7 +28,7 @@ The **Card Collection** is an album. Card packs give you cards, a full set of ni
 
 ![The New Year Collection album](card-album)
 
-Completing all 15 sets wins 10,000 [[coins]], a profile picture or frame, and five of each booster.
+Completing all 15 sets wins 10,000 [[coins]], a profile picture and a frame, and five each of [[time-freeze|Time Freeze]], [[balloon]], [[rocket]] and [[churu]].
 
 ## The 15 sets
 
@@ -71,6 +71,7 @@ The **Bonus Chest** button at the top right says "Open chest with your extra car
 - The chests of [[sky-catstle]]
 - The chests of the [[bounty-hunt]]
 - The chest of the [[ufo-race]]
+- The later steps of [[meow-chef]] and [[meowseum-dig]]
 
 ## Card packs
 
@@ -84,10 +85,8 @@ The **Bonus Chest** button at the top right says "Open chest with your extra car
 | Pink | 4 |
 | Purple | 4 |
 
-Tap a pack to open it, then tap once more to claim the cards. Pink packs gave us two four-star cards, and purple packs two five-star cards.
+Tap a pack to open it, then tap once more to claim the cards. A pink pack always has a four-star card and a purple pack always a five-star card, and often there are two.
 
-Some packs hold a gold card that says **Swipe to Scratch!** Swipe over it to see what it is.
+Sometimes a gold card says **Swipe to Scratch!** Swipe over it: it is a card you are still missing. You get one for collecting enough repeats of the same star level.
 
-:::unknown
-How many stars an extra card gives. It is probably the number of stars on the card. We have not opened a Bonus Chest.
-:::
+An extra card gives as many stars as it has, one to five.

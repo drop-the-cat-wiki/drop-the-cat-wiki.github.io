@@ -24,7 +24,9 @@ A **scratcher** is a brown woven block with a white number. Some cats hold a sma
 - The number is how many cats **with a paw** still have to go. Other cats do not count.
 - A cat with a paw is an ordinary cat otherwise. A [[hole]] of its own colour swallows it.
 - **Cats can hide under the block.** On level 200 the two holes need four cats each, but only three of each colour are in sight.
-- **A whole hole can hide there too.** When the block on level 200 broke, a hole of a third colour lay under it, along with its two cats.
+- **A whole hole can hide there too.** When the block on level 200 broke, a hole of a third colour lay under it, along with its two cats. So can [[sand]], which stays on the board when the block is gone.
+- **What lies under the block waits there.** The clock of an [[angry-cat]] stands still, but the numbers on ice, dynamite, hidden holes and frozen cats go on counting.
+- If there are several blocks, each paw goes to one of them, by chance. Up to level 4000 that is so on levels 369, 1506, 1618 and 3333. Do not rely on one block breaking before the other.
 
 ## Tips
 

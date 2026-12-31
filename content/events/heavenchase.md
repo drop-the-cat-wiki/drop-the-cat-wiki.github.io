@@ -31,9 +31,9 @@ You do not have to join. The card often opens by itself before a level. Close it
 
 ## Good to know
 
-- The event has a countdown on its icon. It runs for about 24 hours.
+- Each try has 24 hours, with a countdown on the icon.
+- The event is open from Monday to Friday and takes turns with [[lavachase]], week by week.
 - If you lose, a [[bubble]] can keep your run going once.
 
-:::unknown
-Whether the Grand Prize is yours alone or shared between everybody who finishes, and whether you can start again after a loss.
-:::
+- Everybody who finishes shares the Grand Prize equally.
+- After a loss you can start again 30 minutes later, while the event is open.

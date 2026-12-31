@@ -72,20 +72,18 @@ The trolley tab opens the **Shop**. It has special offers, adverts removal, bund
 
 ![RainbowTreasure's chain of steps](rainbow-treasure)
 
-The cat in a box of coins on the home screen opens **RainbowTreasure**, a chain of six steps that runs for a few days. It mixes free steps with a paid one. Only the first step was open when we looked.
+The cat in a box of coins on the home screen opens **RainbowTreasure**, a long chain of steps that starts again every Monday. After three free steps comes a paid one, then always five free ones and another paid one. Only the first step was open when we looked.
 
 | Step | Price | What is in it |
 |---|---|---|
 | Top left | Free | 1 [[time-freeze]] |
 | Top right | Free, locked | 100 coins |
-| Middle right | Free, locked | A chest |
+| Middle right | Free, locked | A chest: 100 coins, 1 Time Freeze, 1 [[balloon]], 1 [[churu]] |
 | Middle left | R55.99 | 1500 coins, 1 Time Freeze, 1 [[churu]] |
 | Bottom left | Free, locked | 200 coins |
 | Bottom right | Free, locked | 1 Time Freeze, 1 [[balloon]], 1 Churu |
 
-:::unknown
-The order in which the steps open, and what the chest holds. We have not claimed the free step.
-:::
+The steps open one after another, from the top left. There are 51 in all, and you see six at a time. Later steps hold more: [[card-collection|card packs]], [[unlimited-lives]], [[bubble|a bubble]] and [[infinite-time-ticket|Infinite Time Tickets]]. Without paying you get the first three.
 
 ## Treasure Mine
 
@@ -94,13 +92,14 @@ The order in which the steps open, and what the chest holds. We have not claimed
 **Treasure Mine** appeared on the home screen after the win on level 450. It costs **R37.99** and ran out in just under three days.
 
 - It says: "Unlock the offer to earn up to 5000 coins!"
-- You pay first. The coins then come from winning levels.
-- The first four goals are to win 1, 2, 3 and 5 levels, for 50, 75, 100 and 125 coins. The rewards stay locked until the offer is bought.
+- The coins come from winning levels, and stay locked until the offer is bought.
 - Close it with the red X.
 
-:::unknown
-The goals further down the list, and how many wins it takes to get all 5000 coins.
-:::
+| Wins | 1 | 2 | 3 | 5 | 10 | 15 | 25 | 40 | 60 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Coins | 50 | 75 | 100 | 125 | 150 | 250 | 500 | 750 | 1000 | 2000 |
+
+The wins add up, so it takes 100 wins to get all 5000 coins.
 
 ## The pass
 
@@ -108,8 +107,8 @@ The goals further down the list, and how many wins it takes to get all 5000 coin
 
 | Pass | Price | What it adds |
 |---|---|---|
-| Premium | R189.99 | The rewards of the second row, and three times the pass keys |
-| Deluxe | R284.99 | Everything in Premium, 4.5 times the pass keys, and coins |
+| Premium | R189.99 | The rewards of the second row, and three times the pass keys from the 15th to the end of the month |
+| Deluxe | R284.99 | Everything in Premium, 1.5 times the pass keys until the 15th and 4.5 times after it, and the coins of the Bonus Bank |
 
 ## Infinite Time Tickets
 
@@ -150,4 +149,6 @@ These appear when you [[losing-a-level|lose a level]].
 | **Hard Level Pack** | R124.99 | 3600 coins, 1 of each booster, unlimited lives for 1 hour | None |
 | **Cheer Up!** | R55.99 | 1000 coins, 3 Time Freezes, unlimited lives for 30 minutes | None |
 
-**Keep Playing** on the same card costs 900 coins, not money.
+**Keep Playing** on the same card costs coins, not money: 900 the first time, 1400 the second and 1900 after that, in one attempt. It gives 20 seconds and takes all [[dynamite]] off the board.
+
+The Hard Level Pack comes on Hard and Super Hard levels. Cheer Up! comes now and then on ordinary levels, from level 20.

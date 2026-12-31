@@ -32,10 +32,15 @@ The page behind the **i** button is called **Raising Cat** and shows three steps
 
 Tap the gift beside the bar to see what the country pays. For Taiwan it is 1500 [[coins]] and 30 minutes of [[unlimited-lives]].
 
-The first five countries are the USA, Japan, Korea, Russia and the UK. The USA, Japan, Korea and the UK come back later with a different landscape.
+The USA, Japan, Korea and the UK come back later with a different landscape.
 
 | | Country | Fish | Coins | Unlimited lives | Also |
 |---|---|---|---|---|---|
+| 1 | USA | 60 | 100 | 15 minutes |  |
+| 2 | Japan | 140 | 300 | 15 minutes |  |
+| 3 | Korea | 400 | 500 | 30 minutes |  |
+| 4 | Russia | 600 | 900 | 30 minutes |  |
+| 5 | UK | 600 | 900 | 30 minutes |  |
 | 6 | Taiwan | 1000 | 1500 | 30 minutes |  |
 | 7 | Canada | 1000 | 1500 | 30 minutes |  |
 | 8 | Australia | 1500 | 2000 | 30 minutes |  |
@@ -66,12 +71,8 @@ The first five countries are the USA, Japan, Korea, Russia and the UK. The USA, 
 | 33 | Norway | 9000 | 5250 | 60 minutes | 3 [[time-freeze]] |
 | 34 | Saudi Arabia | 10,000 | 5500 | 60 minutes | 3 [[balloon]] |
 
-From Taiwan to Saudi Arabia takes 135,000 fish. After that the map says **Coming Soon**.
+Every win from level 17 on gives 20 fish. All 34 countries together take 136,800 fish, which is 6840 wins. After that the map says **Coming Soon**.
 
 :::tip
 Fish have no other use that we know of, so feed them whenever the map shows a red mark. Unlimited lives start as soon as the bar is full, so do it just before you play.
-:::
-
-:::unknown
-How many fish a level gives, and what the first five countries cost and pay. We had finished them before we started to write things down.
 :::

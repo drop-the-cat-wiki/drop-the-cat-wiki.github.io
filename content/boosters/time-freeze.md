@@ -24,6 +24,4 @@ It gives you time, not room. Save it for a level where you know the way and are 
 - To think without the clock running, use the pause button instead. It stops the clock and uses nothing.
 - Like the other three boosters, it is dark until your first move.
 
-:::unknown
-Whether it also stops the countdown of an [[angry-cat]].
-:::
+It also stops the countdown of every [[angry-cat]] for those ten seconds. While it runs, a second tap does nothing and uses nothing up.

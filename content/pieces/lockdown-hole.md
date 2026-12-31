@@ -16,6 +16,7 @@ A **Lockdown Hole** is a [[hole]] with a golden rim. We first met it on [[level 
 - Until it is full, drag it like any other hole.
 - When its last [[cat]] has fallen, it does not leave the board. It stays where it is as a golden plate.
 - From then on the plate is a wall. No hole can pass over it.
+- If the hole carries a cat in a bowl ([[carrier-hole]]), that cat stays beside the plate. A hole of its colour can still fetch it.
 
 ## Where to fill it
 

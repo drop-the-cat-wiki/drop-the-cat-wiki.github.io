@@ -5,7 +5,7 @@ export default {
   name: 'count-axis-lock',
   applies: h => h.turns !== undefined,
   holeFilled(game) {
-    for (const h of game.b.holes)
+    for (const h of game.allHoles)
       if (h.turns !== undefined && !h.gone && --h.turns <= 0) {
         delete h.turns;
         delete h.axis;

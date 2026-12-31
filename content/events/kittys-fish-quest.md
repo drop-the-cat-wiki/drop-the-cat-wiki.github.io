@@ -7,17 +7,27 @@ icon: kittys-fish-quest
 picture: kittys-fish-quest
 picture_text: The card that introduces the quest.
 facts:
-  First seen: Before level 451
+  Opens: Level 33, at weekends
   Where: White cat with a fishing rod, left side of the home screen
   Ran for: About 24 hours
 ---
-**Kitty's Fish Quest** is a timed event with three stages. Each stage is a row of five buoys, and every level you beat on your first try takes you one further.
+**Kitty's Fish Quest** is a timed event with three stages. The stages need 5, 7 and 10 wins, and every level you beat takes you one further.
 
 - Joining is free. The **Start** button gives nothing by itself.
 
 - Close the card with the red X.
 - The game names it as one of the events where a [[bubble]] works.
 
-:::unknown
-What the stages pay, and what a loss does. We have joined it but not finished a stage.
-:::
+## The coin game
+
+Each finished stage opens a small game with 12 covered tiles. Turn tiles until three are the same, and you win the coins of that picture.
+
+| Stage | Coin | Bag | Fish |
+|---|---|---|---|
+| 1 | 100 | 150 | 200 |
+| 2 | 100 | 200 | 500 |
+| 3 | 200 | 500 | 1000 |
+
+## If you lose a level
+
+A loss clears the stage you are in. Finished stages stay finished. A [[bubble]] saves the stage, once in each quest.

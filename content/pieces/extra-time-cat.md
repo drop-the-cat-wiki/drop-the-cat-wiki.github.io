@@ -15,8 +15,8 @@ An **extra time cat** carries a blue stopwatch with a number on it. Drop the cat
 ## How it works
 
 - It falls into a [[hole]] of its own colour, like any other [[cat]].
-- The stopwatch shows **+5**, **+10**, **+15**, **+20**, **+25** or **+30**. All six have been seen: +5 and +10 on [[level 500]], +15, +20 and +30 on [[level 507]], and +25 on [[level 509]].
+- The stopwatch shows **+5**, **+7**, **+10**, **+15**, **+20**, **+25** or **+30**. They first come like this: +5 and +10 on [[level 500]], +15, +20 and +30 on [[level 507]], +25 on [[level 509]] and +7 on [[level 1757]].
 - A [[scratcher]]'s paw can sit beside it, as on level 512, where the +10 cat has one at its left.
 - It can sit inside the ice of a [[frozen-cat]], as on level 539, where a +15 cat waits under the ice near the top right corner.
 
-Level 500 gives 20 seconds in total. The other levels from 500 on give between 1 minute 20 seconds and 5 minutes.
+Level 500 gives 20 seconds in total. The other levels with these cats, up to level 4000, give between 50 seconds and 6 minutes 40.

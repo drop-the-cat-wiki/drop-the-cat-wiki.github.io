@@ -20,6 +20,4 @@ A **hidden hole** is grey, covered in question marks, and carries a number. Nobo
 - While it is grey, no [[cat]] can drop into it, whatever the cat's colour. Every cat is in its way.
 - At zero it shows its colour and is an ordinary [[hole]].
 
-:::unknown
-Whether a grey hole can cross a [[color-path]].
-:::
+- It can cross the [[color-path]] of the colour it really has, even while it is grey. So a path can tell you its colour.

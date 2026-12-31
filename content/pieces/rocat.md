@@ -23,4 +23,4 @@ A **Rocat** is a [[cat]] that carries a rocket. We first met it on level 750. It
 - The rocket is red, blue or green. Its colour is that of the blocks it clears, not that of the cat: on level 750 the navy cat carries the blue rocket.
 - The blocks are orange-framed squares with a white star, in one colour. They stand on the floor and nothing moves over them.
 - One rocket clears **all** blocks of its colour. On level 750 the blue rocket took away both blue blocks.
-- Up to level 1128 no board has two rockets of the same colour.
+- Up to level 4000 only [[level 1454]] has two rockets of the same colour.

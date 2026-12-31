@@ -54,8 +54,8 @@ All three kinds follow the same rules and pay the same 40 coins. The list of [[l
 | Icon | From level | What it is |
 |---|---|---|
 | Clouds | 30 | [[heavenchase]] |
-| Lava | Seen at 930 | [[lavachase]] |
-| Pharaoh cat | Seen at 930 | [[meowseum-dig]] |
+| Lava | From level 30 | [[lavachase]] |
+| Pharaoh cat | From level 45 | [[meowseum-dig]] |
 | Blue bar with a golden fish | 35 | [[smelt-festival]] |
 | Blue cooking pot | 45 | [[meow-chef]] |
 | White cat with balloons | 50 | [[sky-catstle]] |
@@ -63,11 +63,11 @@ All three kinds follow the same rules and pay the same 40 coins. The list of [[l
 | Golden chest | 100 | [[reward-wheel]] |
 | Yellow cat, Daily Bonus | Seen from about 140 | [[daily-bonus]] |
 | Blue cat with bubbles | Seen from about 180 | [[bubble|Bubbles]] |
-| Flying saucer | Seen from 451 | [[ufo-race]] |
-| White cat with a fishing rod | Seen from 451 | [[kittys-fish-quest]] |
-| Detective cat | Seen from 451 | [[bounty-hunt]] |
-| Cat in a football shirt | Seen from 451 | [[world-cup-race]] |
-| Pink pig | Seen from 451 | [[piggy-bank]] |
+| Flying saucer | From level 80 | [[ufo-race]] |
+| White cat with a fishing rod | From level 33 | [[kittys-fish-quest]] |
+| Detective cat | From level 100 | [[bounty-hunt]] |
+| Cat in a football shirt | From level 120 | [[world-cup-race]] |
+| Pink pig | From level 15 | [[piggy-bank]] |
 | Mine | Seen from 451 | [[offers-and-prices#treasure-mine|Treasure Mine]] offer |
 
 ![Icons of running events](event-icons)
@@ -132,4 +132,4 @@ Use **Save** if you do not want to lose your progress when you change or reset y
 **Home** gives up the level you are playing. That probably costs a life.
 :::
 
-After level 18 a hand may point at **Save**, and nothing else can be tapped. If you do not want to save yet, close the game and open it again.
+After level 19 a hand may point at **Save**, and nothing else can be tapped. If you do not want to save yet, close the game and open it again.

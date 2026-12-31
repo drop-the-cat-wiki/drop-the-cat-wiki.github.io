@@ -7,9 +7,9 @@ icon: bounty-hunt
 picture: bounty-hunt
 picture_text: Stage 1 of the missions.
 facts:
-  First seen: Before level 451
+  Opens: Level 100
   Where: Detective cat, left side of the home screen
-  Ran for: About 3 days
+  Runs for: Friday to Monday
   Cost: No price is shown
 ---
 **Bounty Hunt** is a set of missions in five stages. Each finished mission pays **rats**, and the rats fill a bar with three chests on it.
@@ -40,3 +40,12 @@ The number in brackets is the rats the mission pays. **Reach Step** shows the fi
 - The stages are not locked. You can collect from stage 3 before stage 1 is done.
 - The red X asks **Quit BountyHunt?** Quit only leaves the page and takes you back to the home screen.
 - All 25 missions together pay exactly 3000 rats, so the gold chest needs every one of them, the ten adverts too. Without the adverts you can reach 2250, which is enough for the purple chest.
+
+## The other set of missions
+
+The missions come in two sets that take turns. The other set has no adverts and no Super Hard levels. It has these two instead:
+
+| Mission | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 |
+|---|---|---|---|---|---|
+| Feed fish | 50 (50 rats) | 150 (100) | 300 (150) | 500 (200) | 800 (250) |
+| Win on the first try | 5 (60) | 15 (120) | 30 (180) | 50 (240) | 70 (300) |

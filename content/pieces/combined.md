@@ -25,6 +25,7 @@ demo:
 - If something stops one half, the other stops too.
 - Each half has its own colour and number and takes only its own cats.
 - A cat has to match the half that reaches it. A yellow cat stops the white half, even if the other half is yellow.
+- Ice, a padlock or a fishbone on one half holds the whole pair.
 - When one half is full it disappears, stitches and all. The other then moves alone.
 
 ## With other pieces

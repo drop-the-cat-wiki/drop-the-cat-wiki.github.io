@@ -18,7 +18,7 @@ The **Balloon** takes one [[cat]] off the board. Unlike a [[time-freeze]], it ca
 ## How to use it
 
 1. Tap the Balloon. The board goes dark, and every cat you can pick stays lit.
-2. Tap a cat. The front cats of a [[box]] can be picked too.
+2. Tap a cat. The front cats of a [[box]] can be picked too. [[frozen-cat|Frozen]] and [[hidden-cat|hidden]] cats cannot, and there has to be a hole that takes the cat.
 3. A hole of that colour now needs one cat fewer.
 
 Using it starts the clock, even if you have not moved yet.
@@ -39,6 +39,6 @@ Use it on the cat that blocks the most holes, not on one that is easy to reach.
 | Cats that go | That one | All the hole still needs | One, picked by the game |
 | The hole | Needs one fewer | Is gone | Is one tile smaller and needs one fewer |
 
-:::unknown
-Sometimes a small yellow arrow points down at a booster under the board. It is probably a hint about which one would help here.
-:::
+## The small yellow arrow
+
+A small yellow arrow points at a booster you own when you have not touched the board for 3 seconds. With 50 seconds or less left it points at the [[time-freeze]]. It does not know which one would help.

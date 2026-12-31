@@ -8,7 +8,7 @@ says: Clear stages and collect smelt to earn more rewards!
 picture: smelt-festival
 picture_text: The Smelt Festival card and its first rewards.
 facts:
-  Opens: Before level 35
+  Opens: Level 35
   Where: Blue bar at the top of the home screen
   Joining: Automatic
   Cost: Free
@@ -68,11 +68,11 @@ If you lose a level, the streak starts again at 1. The smelts already in the bar
 | 24 | 500 | Unlimited lives, 2 hours |
 | 25 | 6000 | 5000 coins |
 
-The smelts of steps 21 to 25 are counted from the wins between two rewards, so each may be off by up to 100.
+All 25 steps together take 18,910 smelts.
 
 ## Seasons
 
-A festival has a countdown under its bar. When it ends, a new one can start straight away with an empty bar and the same rewards. Your win streak starts again too.
+A festival lasts one day, with a countdown under its bar. A new one starts every day at 08:00 UTC with an empty bar and the same rewards. Your win streak starts again too.
 
 ## Tips
 

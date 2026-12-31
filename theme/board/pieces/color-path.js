@@ -1,6 +1,6 @@
 // Coloured squares of the floor. Only holes of the same colour can move onto them. Cats stand on them as on any floor.
 // board.paths: [[r, c, colour], ...]
-import {CELL, inkOf} from '../constants.js';
+import {CELL, inkOf, isMouse} from '../constants.js';
 
 // Pink is the only colour seen so far whose edge differs from the rim of its holes.
 const EDGE = {p: '#ffb1db'};
@@ -30,7 +30,12 @@ function tile([r, c, k]) {
 export default {
   name: 'color-path',
   on: board => !!board.paths?.length,
-  bars: (board, h, r, c) => !!board.paths?.some(([y, x, k]) => y === r && x === c && (h.sand || h.hidden > 0 || k !== h.k[0])),
+  // Which paths a hole can use is settled at the start and never changes: the real colour of a hidden or cheese-covered hole,
+  // and the first, inner colour of a layered one.
+  prepare(game) {
+    if (game.b.paths?.length) for (const h of game.allHoles) h.path ??= (isMouse(h.k) ? h.layers[0].k : h.k)[0];
+  },
+  bars: (board, h, r, c) => !!board.paths?.some(([y, x, k]) => y === r && x === c && (h.sand || k !== h.path)),
   floor: board => (board.paths ?? []).map(tile).join(''),
   words: {
     line: {

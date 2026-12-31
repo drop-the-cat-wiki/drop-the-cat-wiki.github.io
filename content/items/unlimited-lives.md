@@ -15,7 +15,7 @@ facts:
 ## How it works
 
 - It starts as soon as you receive or claim it.
-- The time probably keeps running while the game is closed.
+- The time keeps running while the game is closed.
 - If you get more while it is running, the new time is added to what is left.
 - Your normal lives are kept for later.
 - Losing still ends your win streak in the [[smelt-festival]] and sets back [[sky-catstle]].

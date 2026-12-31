@@ -25,6 +25,4 @@ Keep it for a level that you have already lost to the clock.
 The only free ticket we have seen since is in the last chest of the [[bounty-hunt]]. Others cost real money. The [[offers-and-prices|price list]] shows what a pack costs.
 :::
 
-:::unknown
-Whether it also stops the countdown of an [[angry-cat]].
-:::
+It stops only the clock of the level. An [[angry-cat]] keeps counting, and a [[time-freeze]] does nothing while the ticket runs.

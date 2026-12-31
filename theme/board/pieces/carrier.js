@@ -25,7 +25,8 @@ export default {
     const h = game.b.holes[j];
     if (!h.bowl) return;
     const {dr, dc, ...cat} = h.bowl,
-      [r, c] = h.bowlBefore ?? [h.r + dr, h.c + dc];
+      // A full lockdown hole stays on the board, and so does the cat beside it.
+      [r, c] = (!h.lockdown && h.bowlBefore) || [h.r + dr, h.c + dc];
     game.b.cats.push({...cat, r, c});
     h.bowl = null;
   },

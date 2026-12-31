@@ -10,7 +10,7 @@ export default {
   applies: h => h.ice > 0,
   holds: h => h.ice > 0,
   holeFilled(game) {
-    for (const h of game.b.holes) if (h.ice > 0) h.ice--;
+    for (const h of game.allHoles) if (h.ice > 0) h.ice--;
   },
   cover(h, id, {centre: [x, y]}) {
     if (!(h.ice > 0)) return '';

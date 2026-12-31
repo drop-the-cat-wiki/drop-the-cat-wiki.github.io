@@ -23,7 +23,9 @@ export default {
   applies: h => !!h.lock,
   holds: h => h.lock?.n > 0,
   catTaken(game, cat) {
-    if (cat.key) for (const h of game.b.holes) if (h.lock?.key === cat.key && h.lock.n > 0) h.lock.n--;
+    // One key opens one padlock: the first hole in the level's own order that still has one of that colour (level 1697 has two).
+    const h = cat.key && game.b.holes.find(h => h.lock?.key === cat.key && h.lock.n > 0);
+    if (h) h.lock.n--;
   },
   over: (h, layout) => (h.lock?.n > 0 ? chains(h, layout) : ''),
   held: q => (q.key && q.key !== 'hand' ? picture('key-' + q.key) : ''),

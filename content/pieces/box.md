@@ -23,7 +23,7 @@ A **box** sits outside the wall and opens onto one cell of the board. It opens t
 
 - Stop any part of a [[hole]] on the cell in front of the box. If the front cat matches, it jumps in and the next one moves up.
 - The hole goes on swallowing until the front cat has another colour, the box is empty or the hole is full.
-- The number on the yarn ball is how many cats are left. With one cat left the yarn ball is gone. The longest queue up to level 1128 is 19 cats (levels 378, 729 and 952).
+- The number on the yarn ball is how many cats are left. With one cat left the yarn ball is gone. The longest queue up to level 4000 is 33 cats ([[level 1775]]).
 - The **colour** of the yarn ball is the colour of the second cat.
 - An empty box stays on the wall and does nothing.
 - Boxes can also stand in the middle of the board, back to back as on [[level 321]] or one above the other as on [[level 333]]. Each opens to its own side only.

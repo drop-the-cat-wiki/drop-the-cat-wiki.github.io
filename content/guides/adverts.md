@@ -7,7 +7,7 @@ also: [ads, video, no ads, remove ads]
 picture: advert-hint
 picture_text: The game shows where the close button of an advert can appear.
 facts:
-  Banner: From level 5
+  Banner: From level 5 for us
   After wins: From about level 24
   By choice: x2 Coin, from level 10
 ---
@@ -18,7 +18,7 @@ facts:
 | Kind | Where | Can you skip it? |
 |---|---|---|
 | Banner | A strip at the bottom of the level | No, but it does not interrupt you |
-| Full screen | After **Continue** on the win screen | Close it when the button appears |
+| Full screen | After **Continue** on the win screen, and sometimes after a loss or a restart | Close it when the button appears |
 | By choice | **x2 Coin** on the win screen | Yes. Tap **Continue** instead. |
 | Offers for other apps | [[free-coin]] | Yes. Leave them alone. |
 

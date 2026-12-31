@@ -1617,7 +1617,7 @@ return {BOOSTERS};
 const module8 = (() => { // pieces/color-path.js
 // Coloured squares of the floor. Only holes of the same colour can move onto them. Cats stand on them as on any floor.
 // board.paths: [[r, c, colour], ...]
-const {CELL, inkOf} = module6;
+const {CELL, inkOf, isMouse} = module6;
 
 // Pink is the only colour seen so far whose edge differs from the rim of its holes.
 const EDGE = {p: '#ffb1db'};
@@ -1647,7 +1647,12 @@ function tile([r, c, k]) {
 const exported = {
   name: 'color-path',
   on: board => !!board.paths?.length,
-  bars: (board, h, r, c) => !!board.paths?.some(([y, x, k]) => y === r && x === c && (h.sand || h.hidden > 0 || k !== h.k[0])),
+  // Which paths a hole can use is settled at the start and never changes: the real colour of a hidden or cheese-covered hole,
+  // and the first, inner colour of a layered one.
+  prepare(game) {
+    if (game.b.paths?.length) for (const h of game.allHoles) h.path ??= (isMouse(h.k) ? h.layers[0].k : h.k)[0];
+  },
+  bars: (board, h, r, c) => !!board.paths?.some(([y, x, k]) => y === r && x === c && (h.sand || k !== h.path)),
   floor: board => (board.paths ?? []).map(tile).join(''),
   words: {
     line: {
@@ -2072,14 +2077,15 @@ const exported = {
   hidden: h => h.under?.cats.length ?? 0,
   catTaken(game, cat) {
     if (cat.key !== 'hand') return;
-    for (const h of game.b.holes)
-      if (h.hands > 0 && !--h.hands) {
-        h.gone = true;
-        if (!h.under) continue;
-        game.b.cats.push(...h.under.cats);
-        game.b.holes.push(...h.under.holes.map(q => ({layers: [], ...q})));
-        delete h.under;
-      }
+    // A paw goes to one block. With several, the game draws one of them; here it is the first, or the last if board.paws says so.
+    const blocks = game.b.holes.filter(h => h.hands > 0),
+      h = blocks.at(game.b.paws === 'last' ? -1 : 0);
+    if (!h || --h.hands) return;
+    h.gone = true;
+    if (!h.under) return;
+    game.b.cats.push(...h.under.cats);
+    game.b.holes.push(...h.under.holes.map(q => ({layers: [], ...q})));
+    delete h.under;
   },
   cover(h, id, {centre: [x, y]}) {
     if (!h.hands) return '';
@@ -2115,7 +2121,7 @@ const exported = {
   applies: h => h.ice > 0,
   holds: h => h.ice > 0,
   holeFilled(game) {
-    for (const h of game.b.holes) if (h.ice > 0) h.ice--;
+    for (const h of game.allHoles) if (h.ice > 0) h.ice--;
   },
   cover(h, id, {centre: [x, y]}) {
     if (!(h.ice > 0)) return '';
@@ -2143,7 +2149,7 @@ const module19 = (() => { // pieces/dynamite.js
 // hole.dynamite: how many other holes set it off.
 const {number} = module9;
 
-const armed = board => board.holes.filter(h => h.dynamite !== undefined && !h.gone);
+const armed = game => game.allHoles.filter(h => h.dynamite !== undefined && !h.gone);
 const stick = x =>
   `<rect x="${x - 9}" y="-34" width="18" height="80" rx="5" fill="#e52c33" stroke="#7d1420" stroke-width="3"/><rect x="${x - 5}" y="-30" width="5" height="70" rx="2" fill="#ff8f96"/>`;
 const STICKS =
@@ -2155,9 +2161,10 @@ const exported = {
   name: 'dynamite',
   applies: h => h.dynamite !== undefined,
   holeFilled(game) {
-    for (const h of armed(game.b)) h.dynamite--;
+    // It goes off at once, even if its own hole would be full a moment later in the same drag.
+    for (const h of armed(game)) if (--h.dynamite <= 0) h.blown = true;
   },
-  lost: game => armed(game.b).some(h => h.dynamite <= 0),
+  lost: game => game.allHoles.some(h => h.blown),
   over(h, {centre: [x, y]}) {
     if (h.dynamite === undefined) return '';
     const digits = number(0, 21, Math.max(0, h.dynamite), 32).replace('class="num"', 'class="num" style="fill:#04ff00"');
@@ -2186,7 +2193,7 @@ const exported = {
   applies: h => h.hidden > 0,
   shut: h => h.hidden > 0,
   holeFilled(game) {
-    for (const h of game.b.holes) if (h.hidden > 0) h.hidden--;
+    for (const h of game.allHoles) if (h.hidden > 0) h.hidden--;
   },
   cover(h, id, {centre: [x, y]}) {
     if (!(h.hidden > 0)) return '';
@@ -2258,7 +2265,7 @@ const exported = {
   name: 'count-axis-lock',
   applies: h => h.turns !== undefined,
   holeFilled(game) {
-    for (const h of game.b.holes)
+    for (const h of game.allHoles)
       if (h.turns !== undefined && !h.gone && --h.turns <= 0) {
         delete h.turns;
         delete h.axis;
@@ -2342,7 +2349,9 @@ const exported = {
   applies: h => !!h.lock,
   holds: h => h.lock?.n > 0,
   catTaken(game, cat) {
-    if (cat.key) for (const h of game.b.holes) if (h.lock?.key === cat.key && h.lock.n > 0) h.lock.n--;
+    // One key opens one padlock: the first hole in the level's own order that still has one of that colour (level 1697 has two).
+    const h = cat.key && game.b.holes.find(h => h.lock?.key === cat.key && h.lock.n > 0);
+    if (h) h.lock.n--;
   },
   over: (h, layout) => (h.lock?.n > 0 ? chains(h, layout) : ''),
   held: q => (q.key && q.key !== 'hand' ? picture('key-' + q.key) : ''),
@@ -2572,7 +2581,7 @@ const exported = {
   on: board => board.cats.some(q => q.ice > 0),
   keeps: q => q.ice > 0,
   catTaken(game) {
-    for (const q of game.b.cats) if (!q.gone && q.ice > 0) q.ice--;
+    for (const q of [...game.b.cats, ...game.b.holes.flatMap(h => h.under?.cats ?? [])]) if (!q.gone && q.ice > 0) q.ice--;
   },
   // The block sticks out of the cell by a fifth on each side.
   onCat: q =>
@@ -2698,7 +2707,8 @@ const exported = {
     const h = game.b.holes[j];
     if (!h.bowl) return;
     const {dr, dc, ...cat} = h.bowl,
-      [r, c] = h.bowlBefore ?? [h.r + dr, h.c + dc];
+      // A full lockdown hole stays on the board, and so does the cat beside it.
+      [r, c] = (!h.lockdown && h.bowlBefore) || [h.r + dr, h.c + dc];
     game.b.cats.push({...cat, r, c});
     h.bowl = null;
   },
@@ -2943,6 +2953,10 @@ class Game {
 
   floor(r, c) {
     return r >= 0 && c >= 0 && r < this.b.h && c < this.b.w && !this.wall.has(r + ',' + c);
+  }
+  // Every hole, with those that a scratcher still hides: their numbers count down there too.
+  get allHoles() {
+    return this.b.holes.flatMap(h => [h, ...(h.under?.holes ?? [])]);
   }
   holeAt(r, c) {
     return this.b.holes.findIndex(h => !h.gone && h.cells.some(([y, x]) => y + h.r === r && x + h.c === c));

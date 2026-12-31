@@ -1,21 +1,22 @@
 ---
 title: UFO Race
-summary: Beat three levels before the others, in three stages.
+summary: A race in three stages. Be first to 3, 5 and then 7 levels.
 says: Beat 3 levels before others to win and advance to next stages for greater prizes!
 also: [ufo, space, race]
 icon: ufo-race
 picture: ufo-race
 picture_text: The card that introduces the race.
 facts:
-  First seen: Before level 451
+  Opens: From level 80, at weekends
   Where: Flying saucer, top of the left side of the home screen
-  Ran for: About 3 days
+  Runs for: Friday to Monday, 08:00 UTC
   Joining: The Start button
 ---
-**UFO Race** is a race against other players. Beat 3 levels before they do, and you move on to the next of three stages, with greater prizes.
+**UFO Race** is a race in three stages. Be the first in your group to beat the levels of a stage, and you move on to the next one, with greater prizes.
 
 - Joining is free, and **Start** gives you 30 minutes of [[unlimited-lives]].
-- Five players race, you among them.
+- Stage 1 has five racers, stage 2 four and stage 3 three, you among them.
+- A failed level does not take away the levels you have already beaten in the race.
 - Tap the **i** on a chest to see what it holds.
 
 | Stage | Levels to beat | Chest |
@@ -32,6 +33,6 @@ Each new stage has its own card with a **Start** button. After the third the car
 The lives start at once, so join when you are about to play.
 :::
 
-:::unknown
-What the players who come second or later get.
-:::
+## If you are not first
+
+Only first place gets the chest. If somebody else is first, you can start the same stage again.

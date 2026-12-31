@@ -23,7 +23,13 @@ demo:
 
 You can pick a hole with an [[axis-lock]] or with [[dynamite]] too. The dynamite goes with its hole and does not explode.
 
-Using Churu starts the clock, and the clock runs while you choose.
+Three cases are different:
+
+- On a hole with a [[key-and-lock|padlock]], Churu only opens the padlock, and the hole stays.
+- On a [[hidden-hole]] it only takes one off the number.
+- You cannot pick a hole if a cat of its colour is [[frozen-cat|frozen]].
+
+It also fetches cats out of boxes, towers and bowls. Using Churu starts the clock, and the clock runs while you choose.
 
 ## How to get it
 

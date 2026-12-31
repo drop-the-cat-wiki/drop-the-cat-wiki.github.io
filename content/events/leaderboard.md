@@ -2,19 +2,19 @@
 title: Leaderboard
 icon: leaderboard
 level: 40
-summary: A weekly race against a small group of players, with coins for the first three places.
+summary: A weekly ranking of ten, with coins for the first three places.
 also: [ranking, trophy, cup]
 picture: leaderboard
 picture_text: The game's own explanation of the Leaderboard.
 facts:
   Opens: Before level 40
   Where: Trophy tab at the bottom of the home screen
-  Runs for: About a week
+  Runs for: One week, until Sunday 12:00 UTC
   First prize: 1000 [[coins]]
   Joining: Automatic
   Cost: Free
 ---
-The **Leaderboard** is a weekly race between you and a small group of players. You move up by beating levels.
+The **Leaderboard** is a weekly ranking. You share a board of ten places and move up by beating levels.
 
 ## How it works
 
@@ -28,16 +28,13 @@ The **Leaderboard** is a weekly race between you and a small group of players. Y
 | Tab | Who is on it |
 |---|---|
 | **Weekly** | Your own group. This is the board with the prizes. |
-| **World** | Probably players from every country |
-| **Country** | Probably players from your country |
+| **World** | A long list, sorted by level |
+| **Country** | A second list of the same kind, which follows the language of your phone |
 
 **Weekly** shows a score. **World** and **Country** show the level each player has reached, with a badge that carries a number. Your own place is at the bottom of the list.
 
-On 25 December the top four on World and on Country all stood at level 5000, and the two tabs showed the same names. We read this as 5000 being the last level. The badge numbers, from 1171 to 1429, may count wins after it.
+On 25 December the top four on World and on Country all stood at level 5000, and the two tabs showed the same names. Level 5000 is the last one for now. The badge number is a score from the Endless League, which opens after it.
 
-:::unknown
-Whether level 5000 really is the last one, and what the badge number counts.
-:::
 
 ## Prizes
 
@@ -49,6 +46,6 @@ Whether level 5000 really is the last one, and what the badge number counts.
 
 First place is worth as much as winning 25 levels.
 
-:::unknown
-Whether Hard levels or win streaks give more points. A win is probably worth one point: our score once matched the number of levels won since the board opened.
-:::
+## Points
+
+Every win is one point. Hard levels and win streaks give nothing extra. If you are level with somebody, the better place is yours.

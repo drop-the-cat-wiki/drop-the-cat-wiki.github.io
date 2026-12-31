@@ -11,7 +11,7 @@ facts:
   Cost: No price is shown
   How often: Daily
 ---
-The **Daily Bonus** is a page with nine cats. Pick one to get your reward for the day.
+The **Daily Bonus** is a page with nine cats. Pick one to get your reward for the day. It makes no difference which one: the game draws the prize when you tap.
 
 ## How it works
 
@@ -40,6 +40,14 @@ On 28 December we picked the black cat and got a [[rocket]]. The other eight hel
 
 On 26 and 27 December both days had 50, 100, 200 and 300 coins, and 15 minutes, 30 minutes and 1 hour of unlimited lives. The other two rewards were different.
 
-:::unknown
-Which other rewards can turn up, and at what time of day a new bonus is ready.
-:::
+## When and what
+
+A new bonus is ready every day at 08:00 UTC, which is 10:00 in South Africa. It starts at level 20.
+
+These prizes can turn up. Unlimited lives and small amounts of coins are the most common, and large amounts and boosters are rare.
+
+- 50, 100, 200, 300 or 400 [[coins]], and 1000 while no [[card-collection|card season]] is running
+- 15, 30 or 60 minutes of [[unlimited-lives]]
+- One or two [[time-freeze|Time Freezes]] or [[balloon|Balloons]]
+- One [[rocket]] or one [[churu]]
+- From level 95, during a card season, one card pack
