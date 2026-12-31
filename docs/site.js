@@ -1550,7 +1550,10 @@ const INK = {
   // Not a colour of cat: the mouse, and the cheese plate that only takes the mouse (level 1000). The outline is the
   // colour by which the reader tells the two.
   m: ['#ffffff', '#4d515a', '#eef0f2', '#c9ced4'],
+  // The black mouse and its plate (level 2276).
+  M: ['#6b6f78', '#1f2228', '#4a4e57', '#2a2d34'],
 };
+const isMouse = k => k === 'm' || k === 'M';
 const inkOf = k => INK[k[0]];
 
 // Side length of one cell in SVG units.
@@ -1559,7 +1562,7 @@ const CELL = 100;
 // [row, column] step towards each side.
 const SIDES = {up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1]};
 const sideOf = (dr, dc) => Object.keys(SIDES).find(s => SIDES[s][0] === dr && SIDES[s][1] === dc);
-return {NAMES, INK, inkOf, CELL, SIDES, sideOf};
+return {NAMES, INK, isMouse, inkOf, CELL, SIDES, sideOf};
 })();
 const module7 = (() => { // board/boosters.js
 // The boosters that change the board. The key is the name of the booster's page in content/boosters/.
@@ -1839,11 +1842,11 @@ return {default: exported};
 const module11 = (() => { // pieces/layer.js
 // A hole under the hole: when the top one is full, the next colour opens.
 // hole.layers: [{k, need}, ...] from the top down. Without `need` a layer takes one cat for each cell.
-const {inkOf} = module6;
+const {inkOf, isMouse} = module6;
 
 const exported = {
   name: 'layer',
-  applies: h => h.layers?.length > (h.k === 'm' ? 1 : 0),
+  applies: h => h.layers?.length > (isMouse(h.k) ? 1 : 0),
   refill(h) {
     const next = h.layers.shift();
     if (!next) return false;
@@ -2749,7 +2752,8 @@ return {default: exported};
 })();
 const module35 = (() => { // pieces/cheese-and-mouse.js
 // A white plate with cheese over a hole, and the mouse it has to be brought to (level 1000). For the rules the mouse is
-// a cat of colour 'm', and the plate is a hole of that colour that takes one and has the real hole as its next layer.
+// a cat of colour 'm' ('M' for a black one, level 2276), and the plate is a hole of that colour that takes one and has the real hole as its next layer.
+const {isMouse} = module6;
 const {ring} = module9;
 
 const MOUSE =
@@ -2762,6 +2766,8 @@ const MOUSE =
   '<ellipse cx="25" cy="71" rx="7" ry="4" fill="#ffc3cf"/><ellipse cx="68" cy="71" rx="7" ry="4" fill="#ffc3cf"/>' +
   '<path d="M41 68l5 4 5-4" fill="none" stroke="#4d515a" stroke-width="3" stroke-linecap="round"/>';
 
+const BLACK = MOUSE.replaceAll('fill="#fff"', 'fill="#4a4e57"').replaceAll('#4d515a', '#1f2228').replaceAll('#3b4a8c', '#f4f6f8');
+
 const CHEESE =
   '<g stroke="#c9730f" stroke-width="3.500" stroke-linejoin="round"><path d="M-30-2L12-26Q30-18 30-2V22L-30 26Z" fill="#ffb627"/>' +
   '<path d="M-30-2L12-26Q30-18 30-2Z" fill="#ffd54a"/></g><circle cx="-14" cy="11" r="6" fill="#e8920f"/>' +
@@ -2769,16 +2775,16 @@ const CHEESE =
 
 const exported = {
   name: 'cheese-and-mouse',
-  applies: h => h.k === 'm',
+  applies: h => isMouse(h.k),
   cover: (h, id, {centre: [x, y]}) =>
-    h.k === 'm'
-      ? ring(h.cells, 0, '#7d848b') +
-        ring(h.cells, 3.4, '#ffffff') +
+    isMouse(h.k)
+      ? ring(h.cells, 0, h.k === 'M' ? '#1f2228' : '#7d848b') +
+        ring(h.cells, 3.4, h.k === 'M' ? '#5a5e68' : '#ffffff') +
         ring(h.cells, 11, '#dfe3e6') +
         ring(h.cells, 14, '#fbfcfd') +
         `<g transform="translate(${x} ${y})">${CHEESE}</g>`
       : '',
-  face: q => (q.k === 'm' ? MOUSE : ''),
+  face: q => (q.k === 'm' ? MOUSE : q.k === 'M' ? BLACK : ''),
 };
 return {default: exported};
 })();
@@ -2911,7 +2917,7 @@ const module37 = (() => { // board/game.js
 //   boxes     [{r, c, queue: [{k}, ...]}, ...]
 //   ties      [[hole, hole], ...]
 // Pieces add their own fields to these. Each file in pieces/ describes the fields it adds.
-const {SIDES, sideOf} = module6;
+const {SIDES, isMouse, sideOf} = module6;
 const {BOOSTERS} = module7;
 const {hooks, boxKind} = module36;
 
@@ -3065,7 +3071,7 @@ class Game {
     if (h.need > 0) return false;
     if (!hooks('refill').some(refill => refill(h))) this.close(j);
     // The mouse of a cheese does not count as a full hole for ice, dynamite and the like.
-    else if (cat.k !== 'm') this.filled();
+    else if (!isMouse(cat.k)) this.filled();
     return true;
   }
 
@@ -3516,7 +3522,7 @@ return {Effects};
 })();
 const module43 = (() => { // board/player.js
 // A board on the page: shows a Game as SVG, keeps it up to date, and lets the visitor drag the holes.
-const {CELL} = module6;
+const {CELL, isMouse} = module6;
 const {Game} = module37;
 const {hooks} = module36;
 const {backdrop, items, view} = module40;
@@ -3585,7 +3591,7 @@ class Player {
     }
 
     const fell = this.game.fell.splice(0);
-    if (lively) for (const cat of fell.filter(q => q.k !== 'm')) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
+    if (lively) for (const cat of fell.filter(q => !isMouse(q.k))) this.effects.fall(this.nodes.get('h' + cat.j), b.holes[cat.j], cat);
 
     for (const [key, node] of this.nodes) {
       if (seen.has(key)) continue;
@@ -3880,14 +3886,14 @@ return {parseMap};
 })();
 const module45 = (() => { // board/index.js
 // What the pages, the build and the tools use of the board code.
-const {NAMES} = module6;
+const {NAMES, isMouse} = module6;
 const {Game} = module37;
 const {Player} = module43;
 const {BOOSTERS} = module7;
 const {piecesOn} = module36;
 const {parseMap} = module44;
 const {ground, items, svg} = module40;
-return {NAMES, Game, Player, BOOSTERS, piecesOn, parseMap, ground, items, svg};
+return {NAMES, isMouse, Game, Player, BOOSTERS, piecesOn, parseMap, ground, items, svg};
 })();
 const module46 = (() => { // site/demo.js
 // The boards to play with on the pages of the entries.
@@ -3994,7 +4000,7 @@ return {initLevelList};
 const module48 = (() => { // site/level.js
 // The page of one level: steps through the solution, or lets the visitor play the board.
 const {$, $$} = module0;
-const {Game, NAMES, Player} = module45;
+const {Game, NAMES, Player, isMouse} = module45;
 
 const PAUSE = 1100; // ms between two steps of "Play"
 // After the last step, the replay goes back to the start by itself after this many milliseconds.
@@ -4142,8 +4148,8 @@ function replay(board, solution) {
     const game = new Game(states.at(-1).b),
       hole = game.b.holes[h],
       {k, sand} = hole,
-      plate = k === 'm', // a cheese-covered hole
-      mice = () => game.b.cats.filter(q => q.k === 'm' && !q.gone).length,
+      plate = isMouse(k), // a cheese-covered hole
+      mice = () => game.b.cats.filter(q => isMouse(q.k) && !q.gone).length,
       before = game.left,
       miceBefore = mice();
     game.drag(h, d);
@@ -4154,7 +4160,7 @@ function replay(board, solution) {
     states.push(game);
     texts.push({
       icon: sand || plate ? '' : `<img src="img/cat-${k[0]}.svg?v=3b035239" alt="">`,
-      what: `${sand ? 'Sand' : plate ? 'Cheese plate' : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
+      what: `${sand ? 'Sand' : plate ? (k === 'M' ? 'Cheese plate of the black mouse' : 'Cheese plate') : k[1] ? `Starry ${name}` : name[0].toUpperCase() + name.slice(1)}: ${wayInWords(d)}`,
       result: got.length ? ` (${got.join(', ')}${hole.gone ? ', done' : ''})` : '',
     });
   }
