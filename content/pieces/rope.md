@@ -36,4 +36,4 @@ Look for the scissors before anything else, and see which hole can reach that ca
 
 - Count the scissors you can see. If there are fewer than strands, the rest are with cats in a [[box]].
 
-- Nothing hides under a rope. Up to level 4000 there is no hole below one, and a cat only on [[level 2417]], so when the cats do not add up, look in the boxes and under the scratchers.
+- Nothing hides under a rope. Up to level 5000 there is no hole below one, and a cat only on [[level 2417]], so when the cats do not add up, look in the boxes and under the scratchers.

@@ -24,7 +24,7 @@ An **angry cat** has flames over its head and a number on its body. That number 
 
 - It falls into a [[hole]] of its own colour, like any other [[cat]].
 - Its countdown starts with your first move and runs as fast as the clock. It is always shorter than the time of the level.
-- Each angry cat has its own number. Most are between 15 and 60 seconds. The shortest up to level 4000 is 8 and the longest 200. The first 60 came on [[level 183]], and the first 45 on [[level 186]].
+- Each angry cat has its own number. Most are between 15 and 60 seconds. The shortest up to level 5000 is 8 and the longest 200. The first 60 came on [[level 183]], and the first 45 on [[level 186]].
 - If it runs out, you lose the level, however much time the clock at the top still shows. An [[extra-time-cat]] gives an angry cat no extra seconds.
 
 :::warning
